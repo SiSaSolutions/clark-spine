@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { buildContentSecurityPolicy } from "@/lib/security/headers";
+import {
+  buildContentSecurityPolicy,
+  HSTS_VALUE,
+  isHttpsRequest,
+} from "@/lib/security/headers";
 import { defaultLocale, isLocale, locales } from "@/i18n/locales";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
@@ -18,7 +22,12 @@ const LOCALE_COOKIE = "NEXT_LOCALE";
 export function middleware(request: NextRequest): NextResponse {
   const nonce = generateNonce();
   const isDev = process.env.NODE_ENV !== "production";
-  const csp = buildContentSecurityPolicy(nonce, isDev);
+  const isHttps = isHttpsRequest(
+    request.nextUrl,
+    request.headers.get("x-forwarded-proto"),
+  );
+  const csp = buildContentSecurityPolicy(nonce, isDev, isHttps);
+  const hsts = isHttps && !isDev;
 
   const { pathname } = request.nextUrl;
 
@@ -33,13 +42,13 @@ export function middleware(request: NextRequest): NextResponse {
     // Build a locale-prefixed pathname; `pathname` is same-origin by construction.
     url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
     const redirect = NextResponse.redirect(url);
-    applySecurityHeaders(redirect, csp);
+    applySecurityHeaders(redirect, csp, hsts);
     redirect.cookies.set(LOCALE_COOKIE, locale, {
       path: "/",
       maxAge: 60 * 60 * 24 * 365,
       sameSite: "lax",
       httpOnly: false,
-      secure: !isDev,
+      secure: isHttps,
     });
     return redirect;
   }
@@ -55,12 +64,13 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  applySecurityHeaders(response, csp);
+  applySecurityHeaders(response, csp, hsts);
   return response;
 }
 
-function applySecurityHeaders(response: NextResponse, csp: string): void {
+function applySecurityHeaders(response: NextResponse, csp: string, hsts: boolean): void {
   response.headers.set("Content-Security-Policy", csp);
+  if (hsts) response.headers.set("Strict-Transport-Security", HSTS_VALUE);
 }
 
 function resolveLocale(request: NextRequest): string {

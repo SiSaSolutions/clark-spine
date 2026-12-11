@@ -38,22 +38,28 @@ const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
+/**
+ * HSTS: enforce HTTPS for two years including subdomains. Deliberately NOT a
+ * static header — middleware sends it only on responses served over HTTPS (see
+ * `isHttpsRequest`). Keying it on NODE_ENV is not enough: `npm start` runs a
+ * production build over plain http://localhost, and Safari/WebKit applies HSTS
+ * to `localhost` and persists it for the full max-age, upgrading every request
+ * to https:// and breaking all asset loads until the entry is manually purged.
+ */
+export const HSTS_VALUE = "max-age=63072000; includeSubDomains; preload";
+
+/**
+ * True when the request reached the app over HTTPS. Vercel terminates TLS at
+ * the edge and forwards `x-forwarded-proto: https`; the URL protocol covers
+ * direct HTTPS. Plain-HTTP local servers (`next dev` / `next start`) are false.
+ */
+export function isHttpsRequest(url: URL, forwardedProto: string | null): boolean {
+  const proto = forwardedProto?.split(",")[0]?.trim().toLowerCase();
+  return proto === "https" || url.protocol === "https:";
+}
+
 export function staticSecurityHeaders(): { key: string; value: string }[] {
-  const isProduction = process.env.NODE_ENV === "production";
   return [
-    // HSTS: enforce HTTPS for two years including subdomains. Vercel serves
-    // over HTTPS in production. NEVER send this in development: the dev server is
-    // plain HTTP, and browsers (notably Safari/WebKit) apply HSTS to `localhost`
-    // and persist it for the full max-age, upgrading every request to https://
-    // and breaking all asset loads until the HSTS entry is manually purged.
-    ...(isProduction
-      ? [
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains; preload",
-          },
-        ]
-      : []),
     { key: "X-Content-Type-Options", value: "nosniff" },
     // Defense-in-depth against clickjacking alongside CSP `frame-ancestors`.
     { key: "X-Frame-Options", value: "DENY" },
@@ -72,8 +78,15 @@ export function staticSecurityHeaders(): { key: string; value: string }[] {
  * @param isDev  In development Next.js needs `unsafe-eval` for React Refresh /
  *               HMR and `ws:` for the dev socket. These relaxations are
  *               DEV-ONLY and never emitted in production.
+ * @param isHttps  Whether the request was served over HTTPS. Controls
+ *               `upgrade-insecure-requests`, which must never reach a plain-HTTP
+ *               origin (Safari would rewrite every asset to https://localhost).
  */
-export function buildContentSecurityPolicy(nonce: string, isDev: boolean): string {
+export function buildContentSecurityPolicy(
+  nonce: string,
+  isDev: boolean,
+  isHttps: boolean,
+): string {
   const scriptSrc = [
     "'self'",
     `'nonce-${nonce}'`,
@@ -100,10 +113,11 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "object-src": ["'none'"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    // Upgrade http subresources to https in production only. On the plain-HTTP
-    // dev server this would rewrite every asset/navigation request to https://
-    // localhost — which speaks no TLS — breaking styles and page loads entirely.
-    ...(isDev ? {} : { "upgrade-insecure-requests": [] }),
+    // Upgrade http subresources to https only when the page itself was served
+    // over HTTPS. On a plain-HTTP server (`next dev` or `next start`) this would
+    // rewrite every asset request to https://localhost — which speaks no TLS —
+    // breaking styles and scripts entirely (Safari does not exempt localhost).
+    ...(isHttps && !isDev ? { "upgrade-insecure-requests": [] } : {}),
   };
 
   return Object.entries(directives)
