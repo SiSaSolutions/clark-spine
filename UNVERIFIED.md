@@ -71,8 +71,9 @@ placeholders. Still pending from the practice:
   each one by setting its `source` path and `available` flag in
   `src/data/patient-forms.ts`.
 - The URL for the **New Patient Intake Form** (it will be an external online
-  form, not a PDF). Do not invent one — the card stays a placeholder until the
-  practice supplies it.
+  form, not a PDF). The practice **no longer uses ChiroTouch** (Dec 2026); its
+  portal link was removed and the card is back to an "online form coming soon"
+  placeholder. The replacement ("Aloha") is pending — do not invent a URL.
 - Confirmation that the preserved alpha form names and descriptions are still
   the names the office uses, and legal review of the Financial Policy & HIPAA
   Notice title/wording once the real document exists.
@@ -121,12 +122,43 @@ Content intentionally **removed** from the public page in this redesign:
 No board certification, specialty certification, or treatment-outcome guarantee
 is asserted anywhere on the page or in its structured data.
 
-## 8. Aetna participation wording — pending confirmation
+## 8. Insurance list — practice-supplied (Dec 2026)
 
-Aetna was added (user-provided requirement) alongside the existing verified
-providers on the Patient Center insurance section — always with qualified
-wording ("works with multiple insurance plans, including Aetna") and never as
-the sole or featured insurer. It no longer appears on the About page (item 7).
-Plan-level participation terminology (network tier, plan types) has not been
-confirmed by the practice; `src/data/insurance.ts` tracks Aetna as
-`verified: false` until the office confirms.
+The Patient Center plans list now matches the carrier list Dr. Garabo supplied:
+**Medicare, UnitedHealthcare, Horizon BC/BS NJ / OMNIA, and Hackensack Meridian
+(HMH) Inner Circle**. Still to confirm:
+
+- **UnitedHealthcare** participation terminology (network, plan types).
+  Tracked as `verified: false` in `src/data/insurance.ts`.
+- **Horizon OMNIA** — that the existing "Tier 1 Provider" note applies to the
+  OMNIA plans as listed.
+- **HMH hospital plans** — the practice's note says to check with Gail which
+  Hackensack Meridian hospital plans are accepted. Nothing beyond "Inner
+  Circle" is published until then.
+
+**Archived (removed from the site, kept for restoration):** Aetna and "Most
+Major Insurance Plans". Both live in `archivedInsuranceEntries` in
+`src/data/insurance.ts` with their EN/ES names and restore steps.
+
+## 9. Doctor-supplied content additions (Dec 2026) — pending sign-off
+
+Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch:
+
+- **Credentials** (About bio; "Advanced clinical training" and "Practice leadership" cards): MRI
+  qualified; mini-fellowship in neuroradiology; expert witness and courtroom
+  experience. Presented as training and experience, not as a board or
+  specialty certification, and not added to the Person structured data.
+- **"Hospital"** — the feedback lists "MRI Qualified/Hospital/Mini Fellowship
+  in Neuroradiology". The meaning of "Hospital" (privileges? hospital-based
+  training?) is unconfirmed, so it is **not** published yet.
+- **New conditions** (Services and Auto Accident Care): orthopedic injuries
+  (knees, shoulders, arms, hands, feet), concussion (mTBI/TBI), and anxiety.
+  Anxiety is deliberately worded as a symptom taken into account with referral
+  when appropriate — the site never claims chiropractic treats anxiety.
+- **Foot Levelers custom orthotics** (Services → Treatments).
+- **Specialist and MRI referrals** (Services callout, Auto Accident process
+  step, home auto-accident callout). The feedback says "our doctors"; copy
+  says "we" because the practice has one provider.
+- **Office hours**: Tuesday, Thursday, and Saturday are shown as "By
+  appointment only" (no set times, so they are omitted from the LocalBusiness
+  `openingHoursSpecification`). Mon/Wed/Fri hours are unchanged.

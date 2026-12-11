@@ -22,6 +22,7 @@ const es: Dictionary = {
     address: "Dirección",
     officeHours: "Horario de Oficina",
     closed: "Cerrado",
+    byAppointment: "Solo con cita",
     getDirections: "Cómo llegar",
     menu: "Menú",
     closeMenu: "Cerrar menú",
@@ -76,7 +77,7 @@ const es: Dictionary = {
       subtitle:
         "Atención con experiencia para el latigazo cervical, el dolor de cuello, el dolor de espalda, la ciática y otras lesiones tras un accidente de vehículo motorizado — además de atención quiropráctica habitual para la columna y el dolor.",
       provider: "Dr. James Garabo, DC",
-      providerNote: "Trauma Qualified · Más de 35 años de experiencia",
+      providerNote: "Trauma Qualified · MRI Qualified · Más de 35 años de experiencia",
       primaryCta: "Solicitar una Cita",
       secondaryCta: "Atención de Accidentes",
       callLabel: "o llame al",
@@ -100,12 +101,14 @@ const es: Dictionary = {
         "Dolor de espalda y rigidez",
         "Dolores de cabeza",
         "Dolor irradiado, entumecimiento u hormigueo",
+        "Concusiones y lesiones ortopédicas",
       ],
       provideLabel: "Evaluación y documentación en la oficina",
       provides: [
         "Rayos X en sitio y un examen físico y neurológico",
         "Interpretación de MRI, correlacionada con sus síntomas",
         "Registros e informes completos para aseguradoras y abogados",
+        "Referencias rápidas para MRI y a especialistas",
       ],
       note: "La práctica ha atendido a pacientes de accidentes de vehículo motorizado en Nueva Jersey por más de tres décadas.",
       primaryCta: "Atención de Accidentes",
@@ -201,7 +204,7 @@ const es: Dictionary = {
       role: "Propietario y Director Clínico",
       paragraphs: [
         "El Dr. James Garabo fundó Clark Spine and Pain Relief — Garabo Chiropractic Health Center, PC — en Clark, Nueva Jersey en 1991, y ha dirigido el consultorio desde entonces. Obtuvo su título de Doctor en Quiropráctica en el Palmer College of Chiropractic de Davenport, Iowa, en 1988, y tiene licencia en Nueva Jersey desde 1989.",
-        "Su trabajo diario se centra en el dolor mecánico de la columna: dolor de espalda y de cuello, ciática, dolores de cabeza y dolor irradiado, además de lesiones por accidentes automovilísticos y caídas. Buena parte de su formación continua se ha dedicado a las imágenes de la columna y a la atención de lesiones traumáticas.",
+        "Su trabajo diario se centra en el dolor mecánico de la columna: dolor de espalda y de cuello, ciática, dolores de cabeza y dolor irradiado, además de lesiones por accidentes automovilísticos y caídas. Buena parte de su formación continua se ha dedicado a las imágenes de la columna — está calificado en MRI y completó una mini-especialización (mini-fellowship) en neurorradiología — y a la atención de lesiones traumáticas, y aporta experiencia como perito y en tribunales a los casos de lesiones.",
         "Cada plan de atención comienza con un examen y una explicación sencilla de lo que significan los hallazgos. El tratamiento se adapta a cada persona, y se recomiendan estudios de imagen o la derivación a otro profesional cuando ese es el paso correcto.",
       ],
     },
@@ -250,6 +253,10 @@ const es: Dictionary = {
             main: "Doctor asociado",
             sub: "Delano Family Chiropractic Center · Bloomfield, NJ · 1989 – 1991",
           },
+          {
+            main: "Experiencia como perito y en tribunales",
+            sub: "Testimonio médico-legal en casos de lesiones",
+          },
         ],
       },
       training: {
@@ -259,6 +266,11 @@ const es: Dictionary = {
           {
             main: "Equipo de trauma de la Academy of Chiropractic",
             sub: "Miembro desde 2018",
+          },
+          { main: "Calificado en MRI", sub: "Interpretación de MRI de columna" },
+          {
+            main: "Mini-especialización en neurorradiología",
+            sub: "Estudio avanzado de imágenes",
           },
         ],
       },
@@ -400,6 +412,31 @@ const es: Dictionary = {
               "Radiculopatía de extremidad inferior",
             ],
           },
+          {
+            icon: "orthopedic",
+            title: "Lesiones ortopédicas",
+            body: "Evaluación y atención de lesiones en las articulaciones y extremidades, con referencia a un especialista ortopédico cuando sea necesario.",
+            conditions: ["Rodillas", "Hombros", "Brazos y manos", "Pies"],
+          },
+          {
+            icon: "concussion",
+            title: "Concusión (mTBI / TBI)",
+            body: "Evaluación de lesiones de cabeza y cuello tras una caída o colisión, con referencia rápida para estudios de imagen o a un especialista cuando los síntomas lo requieran.",
+            conditions: [
+              "Lesión cerebral traumática leve (mTBI)",
+              "Dolores post-concusión",
+              "Lesiones de cuello con trauma craneal",
+            ],
+          },
+          {
+            icon: "anxiety",
+            title: "Ansiedad",
+            body: "El estrés y la ansiedad suelen aparecer tras una lesión o un accidente. Tomamos en cuenta estos síntomas en su atención y lo referimos al proveedor adecuado cuando corresponde.",
+            conditions: [
+              "Ansiedad tras un accidente",
+              "Estrés relacionado con el dolor o la lesión",
+            ],
+          },
         ],
       },
       {
@@ -418,6 +455,12 @@ const es: Dictionary = {
             icon: "shockwave",
             title: "Terapia de ondas de choque",
             body: "La terapia de ondas de choque extracorpórea utiliza ondas de presión acústica para apoyar la curación de los tejidos blandos lesionados. La idoneidad se determina caso por caso.",
+            conditions: [],
+          },
+          {
+            icon: "orthotics",
+            title: "Ortesis a medida Foot Levelers",
+            body: "Ortesis Foot Levelers hechas a la medida que apoyan los arcos de los pies y ayudan a mejorar la postura y la alineación desde la base.",
             conditions: [],
           },
         ],
@@ -449,6 +492,10 @@ const es: Dictionary = {
         ],
       },
     ],
+    referral: {
+      title: "Referencias a especialistas",
+      body: "Trabajamos con especialistas para asegurarnos de que reciba la referencia adecuada para sus lesiones — incluidas referencias rápidas para MRI cuando sus síntomas lo requieran.",
+    },
     cta: {
       heading: "¿Sufre de dolor o se recupera de un accidente?",
       body: "Solicite una cita y le ayudaremos a encontrar un camino hacia el alivio.",
@@ -521,6 +568,21 @@ const es: Dictionary = {
           title: "Subluxaciones espinales",
           body: "Desalineaciones vertebrales que afectan el movimiento articular tras un trauma.",
         },
+        {
+          icon: "orthopedic",
+          title: "Lesiones ortopédicas",
+          body: "Lesiones en rodillas, hombros, brazos, manos y pies por el impacto o al apoyarse durante una colisión.",
+        },
+        {
+          icon: "concussion",
+          title: "Concusión (mTBI / TBI)",
+          body: "Lesión cerebral traumática leve a moderada por un golpe en la cabeza o una aceleración–desaceleración brusca.",
+        },
+        {
+          icon: "anxiety",
+          title: "Ansiedad tras un accidente",
+          body: "El estrés y la ansiedad después de una colisión son comunes. Los tomamos en cuenta y lo referimos para recibir apoyo cuando corresponde.",
+        },
       ],
     },
     process: {
@@ -536,7 +598,7 @@ const es: Dictionary = {
         },
         {
           title: "Diagnóstico y plan de tratamiento",
-          body: "Un diagnóstico preciso y un plan de cuidado enfocado en sus lesiones.",
+          body: "Un diagnóstico preciso y un plan de cuidado enfocado en sus lesiones — con referencias rápidas para MRI y a especialistas cuando sea necesario.",
         },
         {
           title: "Documentación en todo momento",
@@ -551,7 +613,7 @@ const es: Dictionary = {
         "Reportes de evaluación inicial de lesiones",
         "Reportes médicos narrativos",
         "Reportes de interpretación y datación de MRI",
-        "Testimonio experto y deposiciones",
+        "Testimonio como perito y en tribunales",
         "Reportes de progreso y estado final",
       ],
     },
@@ -661,7 +723,7 @@ const es: Dictionary = {
       eyebrow: "Información del seguro",
       heading: "Comprenda su cobertura",
       intro:
-        "Clark Spine and Pain Relief acepta la mayoría de los planes de seguro principales, incluidos Aetna, Medicare, Horizon Blue Cross Blue Shield de Nueva Jersey y los planes participantes de Hackensack Meridian Health. La cobertura, los beneficios, las referencias, los deducibles, los copagos y la responsabilidad del paciente varían según el plan.",
+        "Clark Spine and Pain Relief acepta Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield de Nueva Jersey (incluidos los planes OMNIA) y los planes Inner Circle de Hackensack Meridian Health. La cobertura, los beneficios, las referencias, los deducibles, los copagos y la responsabilidad del paciente varían según el plan.",
       intro2:
         "También trabajamos con casos de lesiones personales y ofrecemos opciones de pago para pacientes sin seguro o con seguro insuficiente. Comuníquese con su proveedor de seguro o con nuestra oficina antes del tratamiento para confirmar sus beneficios y cobertura individuales.",
       plansLabel: "Planes y Redes de Seguro",
@@ -670,10 +732,13 @@ const es: Dictionary = {
         "La participación y los beneficios del seguro pueden variar según el plan individual. Comuníquese con su proveedor de seguro o con nuestra oficina para confirmar la cobertura antes de su cita.",
       providers: [
         { id: "medicare", name: "Medicare", note: "" },
-        { id: "aetna", name: "Aetna", note: "" },
-        { id: "horizon-bcbs-nj", name: "Horizon BC/BS NJ", note: "Proveedor Nivel 1" },
+        { id: "unitedhealthcare", name: "UnitedHealthcare", note: "" },
+        {
+          id: "horizon-bcbs-nj",
+          name: "Horizon BC/BS NJ / OMNIA",
+          note: "Proveedor Nivel 1",
+        },
         { id: "hackensack-meridian", name: "Hackensack Meridian", note: "Inner Circle" },
-        { id: "major-plans", name: "La Mayoría de los Seguros", note: "" },
         { id: "personal-injury", name: "Lesiones Personales", note: "" },
         {
           id: "uninsured",
@@ -696,7 +761,7 @@ const es: Dictionary = {
         {
           question: "¿Aceptan mi seguro?",
           answer:
-            "Aceptamos la mayoría de los planes de seguro importantes incluyendo Medicare y Aetna. Somos un proveedor de Nivel 1 de Horizon BC/BS de NJ y proveedor “Inner Circle” para empleados de Hackensack Meridian. La participación del plan y los beneficios individuales pueden variar, así que llámenos al (908) 497-9440 para verificar su plan específico.",
+            "Aceptamos Medicare y UnitedHealthcare. Somos un proveedor de Nivel 1 de Horizon BC/BS de NJ, incluidos los planes OMNIA, y proveedor “Inner Circle” para empleados de Hackensack Meridian. La participación del plan y los beneficios individuales pueden variar, así que llámenos al (908) 497-9440 para verificar su plan específico.",
         },
         {
           question: "¿Cuánto duran los planes de tratamiento?",
@@ -740,7 +805,7 @@ const es: Dictionary = {
     infoHeading: "Información de la práctica",
     hoursHeading: "Horario de oficina",
     hoursNote:
-      "Llame para confirmar el horario de días feriados o disponibilidad el mismo día.",
+      "Las visitas de martes, jueves y sábado son solo con cita — llame para programarla. Llame para confirmar el horario de días feriados o disponibilidad el mismo día.",
     phoneLabel: "Teléfono",
     faxLabel: "Fax",
     addressLabel: "Dirección",

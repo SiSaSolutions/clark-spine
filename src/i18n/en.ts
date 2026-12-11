@@ -26,6 +26,7 @@ const en = {
     address: "Address",
     officeHours: "Office Hours",
     closed: "Closed",
+    byAppointment: "By appointment only",
     getDirections: "Get directions",
     menu: "Menu",
     closeMenu: "Close menu",
@@ -80,7 +81,7 @@ const en = {
       subtitle:
         "Experienced care for whiplash, neck pain, back pain, sciatica, and other injuries following a motor vehicle accident — plus everyday chiropractic care for spine and pain.",
       provider: "Dr. James Garabo, DC",
-      providerNote: "Trauma Qualified · More than 35 years of experience",
+      providerNote: "Trauma Qualified · MRI Qualified · More than 35 years of experience",
       primaryCta: "Request an Appointment",
       secondaryCta: "Auto Accident Care",
       callLabel: "or call",
@@ -104,12 +105,14 @@ const en = {
         "Back pain and stiffness",
         "Headaches",
         "Radiating pain, numbness, or tingling",
+        "Concussion and orthopedic injuries",
       ],
       provideLabel: "In-office evaluation and documentation",
       provides: [
         "On-site X-rays and a physical and neurological examination",
         "MRI interpretation, correlated with your symptoms",
         "Thorough records and reports for insurers and attorneys",
+        "Prompt referrals for MRI and to specialists",
       ],
       note: "The practice has cared for motor vehicle accident patients in New Jersey for more than three decades.",
       primaryCta: "Auto Accident Care",
@@ -201,7 +204,7 @@ const en = {
       role: "Owner and Clinic Director",
       paragraphs: [
         "Dr. James Garabo founded Clark Spine and Pain Relief — Garabo Chiropractic Health Center, PC — in Clark, New Jersey in 1991, and has led the practice ever since. He earned his Doctor of Chiropractic degree from Palmer College of Chiropractic in Davenport, Iowa in 1988 and has been licensed in New Jersey since 1989.",
-        "His day-to-day work centers on mechanical spine pain: back and neck pain, sciatica, headaches, and radiating pain, along with injuries from car accidents and falls. Much of his continued study has gone into spinal imaging and the care of trauma-related injuries.",
+        "His day-to-day work centers on mechanical spine pain: back and neck pain, sciatica, headaches, and radiating pain, along with injuries from car accidents and falls. Much of his continued study has gone into spinal imaging — he is MRI qualified and has completed a mini-fellowship in neuroradiology — and into the care of trauma-related injuries, and he brings expert witness and courtroom experience to injury cases.",
         "Every plan of care begins with an examination and a plain explanation of what the findings mean. Treatment is matched to the individual, and imaging or a referral to another provider is recommended when that is the right next step.",
       ],
     },
@@ -250,6 +253,10 @@ const en = {
             main: "Associate Doctor",
             sub: "Delano Family Chiropractic Center · Bloomfield, NJ · 1989 – 1991",
           },
+          {
+            main: "Expert witness and courtroom experience",
+            sub: "Medical-legal testimony in injury cases",
+          },
         ],
       },
       training: {
@@ -257,6 +264,8 @@ const en = {
         items: [
           { main: "Trauma qualified", sub: "Care for collision and injury cases" },
           { main: "Academy of Chiropractic trauma team", sub: "Member since 2018" },
+          { main: "MRI qualified", sub: "Spinal MRI interpretation" },
+          { main: "Mini-fellowship in neuroradiology", sub: "Advanced imaging study" },
         ],
       },
     },
@@ -397,6 +406,28 @@ const en = {
               "Lower-extremity radiculopathy",
             ],
           },
+          {
+            icon: "orthopedic",
+            title: "Orthopedic injuries",
+            body: "Evaluation and care for injuries to the joints and extremities, with referral to an orthopedic specialist when needed.",
+            conditions: ["Knees", "Shoulders", "Arms and hands", "Feet"],
+          },
+          {
+            icon: "concussion",
+            title: "Concussion (mTBI / TBI)",
+            body: "Evaluation of head and neck injuries after a fall or collision, with prompt referral for imaging or to a specialist when symptoms call for it.",
+            conditions: [
+              "Mild traumatic brain injury (mTBI)",
+              "Post-concussion headaches",
+              "Neck injuries with head trauma",
+            ],
+          },
+          {
+            icon: "anxiety",
+            title: "Anxiety",
+            body: "Stress and anxiety often follow an injury or accident. We take these symptoms into account in your care and refer you to the right provider when appropriate.",
+            conditions: ["Post-accident anxiety", "Stress related to pain or injury"],
+          },
         ],
       },
       {
@@ -415,6 +446,12 @@ const en = {
             icon: "shockwave",
             title: "Shock wave therapy",
             body: "Extracorporeal shock wave therapy uses acoustic pressure waves to support healing in injured soft tissues. Suitability is determined on a case-by-case basis.",
+            conditions: [],
+          },
+          {
+            icon: "orthotics",
+            title: "Foot Levelers custom orthotics",
+            body: "Custom-made Foot Levelers orthotics that support the arches of the feet and help improve posture and alignment from the ground up.",
             conditions: [],
           },
         ],
@@ -446,6 +483,10 @@ const en = {
         ],
       },
     ],
+    referral: {
+      title: "Referrals to specialists",
+      body: "We work with specialists to make sure you get a proper referral for your injuries — including prompt referrals for MRI when your symptoms call for it.",
+    },
     cta: {
       heading: "Struggling with pain or recovering from an accident?",
       body: "Request an appointment and we will help you find a path to relief.",
@@ -518,6 +559,21 @@ const en = {
           title: "Spinal subluxations",
           body: "Vertebral misalignments affecting joint motion following trauma.",
         },
+        {
+          icon: "orthopedic",
+          title: "Orthopedic injuries",
+          body: "Injuries to the knees, shoulders, arms, hands, and feet from impact or bracing during a collision.",
+        },
+        {
+          icon: "concussion",
+          title: "Concussion (mTBI / TBI)",
+          body: "Mild to moderate traumatic brain injury from a blow to the head or sudden acceleration–deceleration.",
+        },
+        {
+          icon: "anxiety",
+          title: "Post-accident anxiety",
+          body: "Stress and anxiety after a collision are common. We take them into account and refer you for support when appropriate.",
+        },
       ],
     },
     process: {
@@ -533,7 +589,7 @@ const en = {
         },
         {
           title: "Diagnosis & treatment plan",
-          body: "An accurate diagnosis and a focused care plan tailored to your injuries.",
+          body: "An accurate diagnosis and a focused care plan tailored to your injuries — with prompt MRI and specialist referrals when needed.",
         },
         {
           title: "Documentation throughout",
@@ -548,7 +604,7 @@ const en = {
         "Initial injury evaluation reports",
         "Narrative medical reports",
         "MRI interpretation and age-dating reports",
-        "Expert testimony and depositions",
+        "Expert witness and courtroom testimony",
         "Progress and final status reports",
       ],
     },
@@ -663,7 +719,7 @@ const en = {
       eyebrow: "Insurance Information",
       heading: "Understanding your coverage",
       intro:
-        "Clark Spine and Pain Relief accepts most major insurance plans, including Aetna, Medicare, Horizon Blue Cross Blue Shield of New Jersey, and participating Hackensack Meridian Health plans. Coverage, benefits, referrals, deductibles, copayments, and patient responsibility vary by plan.",
+        "Clark Spine and Pain Relief accepts Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield of New Jersey (including OMNIA plans), and Hackensack Meridian Health Inner Circle plans. Coverage, benefits, referrals, deductibles, copayments, and patient responsibility vary by plan.",
       intro2:
         "We also work with personal injury cases and offer payment options for uninsured or underinsured patients. Contact your insurance provider or our office before treatment to confirm your individual benefits and coverage.",
       plansLabel: "Insurance Plans & Networks",
@@ -672,13 +728,17 @@ const en = {
         "Insurance participation and benefits can vary by individual plan. Please contact your insurance provider or our office to confirm coverage before your appointment.",
       // Pairs by id (and order) with src/data/insurance.ts. Plans/networks first,
       // then additional coverage & payment options. Names preserved from the
-      // original Patient Center section, plus Aetna and Payment Plans.
+      // practice's current carrier list (Dr. Garabo, Dec 2026), plus Payment Plans.
+      // Retired entries are archived in src/data/insurance.ts.
       providers: [
         { id: "medicare", name: "Medicare", note: "" },
-        { id: "aetna", name: "Aetna", note: "" },
-        { id: "horizon-bcbs-nj", name: "Horizon BC/BS NJ", note: "Tier 1 Provider" },
+        { id: "unitedhealthcare", name: "UnitedHealthcare", note: "" },
+        {
+          id: "horizon-bcbs-nj",
+          name: "Horizon BC/BS NJ / OMNIA",
+          note: "Tier 1 Provider",
+        },
         { id: "hackensack-meridian", name: "Hackensack Meridian", note: "Inner Circle" },
-        { id: "major-plans", name: "Most Major Insurance Plans", note: "" },
         { id: "personal-injury", name: "Personal Injury Cases", note: "" },
         { id: "uninsured", name: "Uninsured & Underinsured Patients", note: "" },
         { id: "payment-plans", name: "Payment Plans", note: "" },
@@ -698,7 +758,7 @@ const en = {
         {
           question: "Do you accept my insurance?",
           answer:
-            "We accept most major insurance plans including Medicare and Aetna. We are a Tier 1 provider for Horizon BC/BS of NJ and an “Inner Circle” provider for Hackensack Meridian employees. Plan participation and individual benefits can vary, so call us at (908) 497-9440 to verify your specific plan.",
+            "We accept Medicare and UnitedHealthcare. We are a Tier 1 provider for Horizon BC/BS of NJ, including OMNIA plans, and an “Inner Circle” provider for Hackensack Meridian employees. Plan participation and individual benefits can vary, so call us at (908) 497-9440 to verify your specific plan.",
         },
         {
           question: "How long are treatment plans?",
@@ -741,7 +801,8 @@ const en = {
       "Have a question, need directions, or want to schedule an appointment? Contact Clark Spine and Pain Relief and our team will be happy to assist you.",
     infoHeading: "Practice information",
     hoursHeading: "Office hours",
-    hoursNote: "Call to confirm holiday hours or same-day availability.",
+    hoursNote:
+      "Tuesday, Thursday, and Saturday visits are by appointment only — please call to schedule. Call to confirm holiday hours or same-day availability.",
     phoneLabel: "Phone",
     faxLabel: "Fax",
     addressLabel: "Address",

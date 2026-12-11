@@ -17,6 +17,11 @@ export interface OpeningHours {
   closes: string | null;
   /** Human-readable range shown in the UI, or null when closed. */
   display: string | null;
+  /**
+   * True on days the office has no set hours but sees patients by appointment
+   * only. Such days carry no times, so they are omitted from structured data.
+   */
+  byAppointment?: boolean;
 }
 
 export const practice = {
@@ -84,7 +89,14 @@ export const practice = {
       closes: "18:00",
       display: "8:30 AM – 6:00 PM",
     },
-    { day: "tuesday", schemaDay: "Tuesday", opens: null, closes: null, display: null },
+    {
+      day: "tuesday",
+      schemaDay: "Tuesday",
+      opens: null,
+      closes: null,
+      display: null,
+      byAppointment: true,
+    },
     {
       day: "wednesday",
       schemaDay: "Wednesday",
@@ -92,7 +104,14 @@ export const practice = {
       closes: "18:00",
       display: "8:30 AM – 6:00 PM",
     },
-    { day: "thursday", schemaDay: "Thursday", opens: null, closes: null, display: null },
+    {
+      day: "thursday",
+      schemaDay: "Thursday",
+      opens: null,
+      closes: null,
+      display: null,
+      byAppointment: true,
+    },
     {
       day: "friday",
       schemaDay: "Friday",
@@ -100,7 +119,14 @@ export const practice = {
       closes: "18:00",
       display: "8:30 AM – 6:00 PM",
     },
-    { day: "saturday", schemaDay: "Saturday", opens: null, closes: null, display: null },
+    {
+      day: "saturday",
+      schemaDay: "Saturday",
+      opens: null,
+      closes: null,
+      display: null,
+      byAppointment: true,
+    },
     { day: "sunday", schemaDay: "Sunday", opens: null, closes: null, display: null },
   ] satisfies OpeningHours[],
 } as const;
