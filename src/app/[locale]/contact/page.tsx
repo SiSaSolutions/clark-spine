@@ -157,6 +157,10 @@ export default async function ContactPage({
                   <dd className="min-w-0 text-right">
                     {h.display ? (
                       <span className="text-ink-soft">{h.display}</span>
+                    ) : h.byAppointment ? (
+                      <span className="text-brand-700 bg-brand-50 rounded-full px-2.5 py-0.5 text-sm font-medium">
+                        {dict.common.byAppointment}
+                      </span>
                     ) : (
                       <span className="text-muted bg-surface-subtle rounded-full px-2.5 py-0.5 text-sm font-medium">
                         {dict.common.closed}

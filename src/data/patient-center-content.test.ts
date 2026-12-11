@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { insuranceEntries } from "./insurance";
+import { archivedInsuranceEntries, insuranceEntries } from "./insurance";
 import { patientForms } from "./patient-forms";
 import { practice } from "./practice";
 import en from "@/i18n/en";
@@ -10,8 +10,8 @@ import { indexablePages, localePath, primaryNav } from "@/lib/routes";
 /**
  * Guards the user-provided requirements for the Patient Center rebuild:
  * the original (alpha) Patient Center content is preserved, placeholder
- * resources never point at missing files, and Aetna is added alongside — never
- * instead of — the existing insurance providers.
+ * resources never point at missing files, and the insurance list matches the
+ * carriers the practice supplied (retired entries are archived, not shown).
  */
 
 describe("preserved original Patient Center content", () => {
@@ -58,15 +58,13 @@ describe("patient form resource registry", () => {
     expect(es.patientCenter.resources.items.map((i) => i.id)).toEqual(registryIds);
   });
 
-  it("models the New Patient Intake Form as a live external resource (ChiroTouch)", () => {
+  it("keeps the New Patient Intake Form as a pending external placeholder", () => {
+    // ChiroTouch is retired; the replacement intake URL is not yet supplied.
     const intake = patientForms.find((form) => form.id === "new-patient-intake");
     expect(intake?.type).toBe("external");
-    expect(intake?.source.en).toBe(
-      "https://intake.mychirotouch.com/en-US/?clinic=GCHC0001",
-    );
-    expect(intake?.source.es).toBe("https://intake.mychirotouch.com/es?clinic=GCHC0001");
-    expect(intake?.available.en).toBe(true);
-    expect(intake?.available.es).toBe(true);
+    expect(intake?.source).toEqual({ en: null, es: null });
+    expect(intake?.available).toEqual({ en: false, es: false });
+    expect(JSON.stringify(patientForms)).not.toContain("chirotouch");
   });
 
   it("never marks a resource available without a source, and never uses broken URLs", () => {
@@ -106,21 +104,39 @@ describe("form submission", () => {
 });
 
 describe("insurance providers", () => {
-  it("keeps every original provider and coverage category, in both locales", () => {
+  it("lists exactly the practice's carriers, in order, then the coverage options", () => {
+    expect(insuranceEntries.map((entry) => entry.id)).toEqual([
+      "medicare",
+      "unitedhealthcare",
+      "horizon-bcbs-nj",
+      "hackensack-meridian",
+      "personal-injury",
+      "uninsured",
+      "payment-plans",
+    ]);
     const enNames = en.patientCenter.insurance.providers.map((p) => p.name);
-    expect(enNames).toContain("Medicare");
-    expect(enNames).toContain("Horizon BC/BS NJ");
-    expect(enNames).toContain("Hackensack Meridian");
-    expect(enNames).toContain("Most Major Insurance Plans");
-    expect(enNames).toContain("Uninsured & Underinsured Patients");
-    expect(enNames).toContain("Personal Injury Cases");
-    expect(enNames).toContain("Payment Plans");
+    expect(enNames.slice(0, 4)).toEqual([
+      "Medicare",
+      "UnitedHealthcare",
+      "Horizon BC/BS NJ / OMNIA",
+      "Hackensack Meridian",
+    ]);
 
     const esNames = es.patientCenter.insurance.providers.map((p) => p.name);
-    expect(esNames).toContain("Medicare");
-    expect(esNames).toContain("La Mayoría de los Seguros");
     expect(esNames).toContain("Lesiones Personales");
     expect(esNames).toContain("Planes de Pago");
+  });
+
+  it("keeps retired carriers archived and off every page", () => {
+    const archivedIds = archivedInsuranceEntries.map((entry) => entry.id);
+    expect(archivedIds).toEqual(["aetna", "major-plans"]);
+    const liveIds: string[] = insuranceEntries.map((entry) => entry.id);
+    for (const id of archivedIds) expect(liveIds).not.toContain(id);
+    for (const dict of [en, es]) {
+      const text = JSON.stringify(dict);
+      expect(text).not.toContain("Aetna");
+      expect(text).not.toContain("Most Major Insurance Plans");
+    }
   });
 
   it("separates insurance plans/networks from additional coverage & payment options", () => {
@@ -131,17 +147,13 @@ describe("insurance providers", () => {
     expect(groupOf("uninsured")).toBe("options");
     expect(groupOf("payment-plans")).toBe("options");
     // Named insurers/networks belong to the plans group.
-    for (const id of ["medicare", "aetna", "horizon-bcbs-nj", "hackensack-meridian"]) {
+    for (const id of [
+      "medicare",
+      "unitedhealthcare",
+      "horizon-bcbs-nj",
+      "hackensack-meridian",
+    ]) {
       expect(groupOf(id)).toBe("plans");
-    }
-  });
-
-  it("adds Aetna alongside the existing providers — never alone and never first", () => {
-    for (const dict of [en, es]) {
-      const names = dict.patientCenter.insurance.providers.map((p) => p.name);
-      expect(names).toContain("Aetna");
-      expect(names.length).toBeGreaterThan(1);
-      expect(names[0]).not.toBe("Aetna");
     }
   });
 
@@ -153,9 +165,9 @@ describe("insurance providers", () => {
 
   it("keeps carrier names off the About page so the registry stays the only source", () => {
     // The About page used to repeat the carrier list as a hand-maintained
-    // credential group, which meant Aetna's qualified wording had to be kept
-    // in sync in two places. It now links to the Patient Center instead.
-    const carriers = ["Medicare", "Aetna", "Horizon", "Hackensack"];
+    // credential group, which meant carrier wording had to be kept in sync in
+    // two places. It now links to the Patient Center instead.
+    const carriers = ["Medicare", "UnitedHealthcare", "Horizon", "Hackensack"];
     for (const dict of [en, es]) {
       const aboutText = JSON.stringify(dict.about);
       for (const carrier of carriers) {
@@ -185,5 +197,27 @@ describe("patient center routing", () => {
   it("has localized navigation labels", () => {
     expect(en.nav.patientCenter).toBe("Patient Center");
     expect(es.nav.patientCenter).toBe("Centro del Paciente");
+  });
+});
+
+describe("office hours", () => {
+  it("marks Tuesday, Thursday, and Saturday as by appointment only, with no set times", () => {
+    const byAppointment = practice.hours.filter(
+      (h) => "byAppointment" in h && h.byAppointment,
+    );
+    expect(byAppointment.map((h) => h.day)).toEqual(["tuesday", "thursday", "saturday"]);
+    for (const h of byAppointment) {
+      expect(h.opens).toBeNull();
+      expect(h.closes).toBeNull();
+    }
+  });
+
+  it("keeps the Monday, Wednesday, and Friday hours unchanged", () => {
+    const open = practice.hours.filter((h) => h.opens);
+    expect(open.map((h) => [h.day, h.opens, h.closes])).toEqual([
+      ["monday", "08:30", "18:00"],
+      ["wednesday", "08:30", "18:00"],
+      ["friday", "08:30", "18:00"],
+    ]);
   });
 });

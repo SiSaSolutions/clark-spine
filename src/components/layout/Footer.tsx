@@ -108,7 +108,8 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <div key={h.day} className="flex min-w-0 justify-between gap-3">
                   <dt className="text-brand-200">{dict.footer.days[h.day]}</dt>
                   <dd className="min-w-0 text-right text-white">
-                    {h.display ?? dict.common.closed}
+                    {h.display ??
+                      (h.byAppointment ? dict.common.byAppointment : dict.common.closed)}
                   </dd>
                 </div>
               ))}

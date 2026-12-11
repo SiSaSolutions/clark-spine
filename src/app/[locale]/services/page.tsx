@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AnimateIn } from "@/components/ui/AnimateIn";
+import { Icon } from "@/components/ui/Icon";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { FeatureCard } from "@/components/sections/FeatureCard";
@@ -86,6 +87,20 @@ export default async function ServicesPage({
           </div>
         </Section>
       ))}
+
+      <Section tone="subtle" ariaLabelledby="referral-heading">
+        <div className="border-line bg-surface shadow-card flex min-w-0 flex-col gap-4 rounded-lg border p-6 sm:flex-row sm:items-start sm:p-8">
+          <span className="bg-brand-50 text-brand-600 flex size-12 shrink-0 items-center justify-center rounded-md">
+            <Icon name="referral" className="size-6" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="referral-heading" className="text-2xl">
+              {services.referral.title}
+            </h2>
+            <p className="text-ink-soft mt-2">{services.referral.body}</p>
+          </div>
+        </div>
+      </Section>
 
       <CtaBand
         heading={services.cta.heading}

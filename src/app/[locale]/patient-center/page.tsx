@@ -105,7 +105,12 @@ export default async function PatientCenterPage({
     .map((entry) => {
       const provider = pc.insurance.providers.find((p) => p.id === entry.id);
       return provider
-        ? { group: entry.group, icon: entry.icon, name: provider.name, note: provider.note }
+        ? {
+            group: entry.group,
+            icon: entry.icon,
+            name: provider.name,
+            note: provider.note,
+          }
         : null;
     })
     .filter((tile): tile is NonNullable<typeof tile> => tile !== null);
@@ -128,9 +133,7 @@ export default async function PatientCenterPage({
             ]}
           />
         }
-        cta={
-          <p className="text-text-on-dark-muted max-w-2xl">{pc.heroNote}</p>
-        }
+        cta={<p className="text-text-on-dark-muted max-w-2xl">{pc.heroNote}</p>}
       />
 
       {/* New bilingual form workflow. */}
@@ -235,7 +238,7 @@ export default async function PatientCenterPage({
       </Section>
 
       {/* Insurance information — accepted plans/networks split from the practice's
-          other coverage & payment options; Aetna sits among the plans, not alone. */}
+          other coverage & payment options. */}
       <Section ariaLabelledby="insurance-heading">
         <SectionHeading
           id="insurance-heading"
