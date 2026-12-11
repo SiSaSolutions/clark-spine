@@ -21,9 +21,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { practice, formattedAddress } from "@/data/practice";
-import { turnstileSiteKey } from "@/lib/public-env";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { localePath } from "@/lib/routes";
+import { contactFormSiteKey } from "@/lib/turnstile";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
 
@@ -321,7 +321,12 @@ export default async function ContactPage({
           </div>
 
           <div className="border-line bg-surface shadow-card min-w-0 rounded-lg border p-6 sm:p-8 lg:col-span-3">
-            <InquiryForm locale={locale} copy={contactForm} siteKey={turnstileSiteKey} />
+            <InquiryForm
+              locale={locale}
+              copy={contactForm}
+              siteKey={contactFormSiteKey()}
+              phone={practice.phone}
+            />
           </div>
         </div>
       </Section>

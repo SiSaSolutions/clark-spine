@@ -24,7 +24,7 @@ Relief website and the controls implemented against the OWASP Top 10.
 | Third-party script trust | Vendor loaders (`src/lib/integrations/reviewwave.ts`) are injected by first-party code carrying the per-request nonce; their dependent scripts are trusted via `strict-dynamic`. The vendor renders into the host page (no iframe) and has full DOM access there — an accepted supply-chain trust in the provider. Scripts are not proxied or rewritten. |
 | XSS | React auto-escaping; no `dangerouslySetInnerHTML` except escaped JSON-LD. No user HTML is rendered by first-party code. |
 | Open redirect | Locale routing only ever redirects to an allow-listed locale segment; retired `/inquiry` paths redirect (308) to the fixed localized `/schedule` path. |
-| Indexing | Preview/development deployments return `Disallow: /`. |
+| Indexing | Only the host of `NEXT_PUBLIC_SITE_URL` is indexable; all other hosts get `X-Robots-Tag: noindex` + robots `noindex` meta (`src/lib/seo/indexing.ts`). robots.txt stays crawlable so the directive can be read. Public URLs never come from the Host header. |
 
 ### Third-party CSP origins (Aloha rows derived from the vendor loaders and observed parent-page requests)
 

@@ -100,6 +100,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       `[inquiry] turnstile failed (request ${requestId}):`,
       turnstile.errorCodes,
     );
+    // Missing server configuration is not the visitor's fault: retrying the
+    // challenge cannot help, so tell the form to show the phone fallback.
+    if (turnstile.errorCodes.includes("not-configured")) {
+      return json(503, { ok: false, error: "verification_unavailable" });
+    }
     return json(400, { ok: false, error: "captcha" });
   }
 

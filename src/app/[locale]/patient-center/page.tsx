@@ -170,6 +170,7 @@ export default async function PatientCenterPage({
       <Section ariaLabelledby="bring-heading">
         <SectionHeading
           id="bring-heading"
+          titleClassName="scroll-mt-32"
           eyebrow={pc.bring.eyebrow}
           title={pc.bring.heading}
           description={pc.bring.body}
@@ -189,6 +190,7 @@ export default async function PatientCenterPage({
       <Section ariaLabelledby="insurance-heading">
         <SectionHeading
           id="insurance-heading"
+          titleClassName="scroll-mt-32"
           eyebrow={pc.insurance.eyebrow}
           title={pc.insurance.heading}
         />

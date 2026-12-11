@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AnimateIn } from "@/components/ui/AnimateIn";
@@ -29,6 +30,8 @@ export async function generateMetadata({
     description: dict.services.metaDescription,
     siteName: dict.meta.siteName,
     ogImageAlt: dict.meta.ogImageAlt,
+    // The title already carries the short brand ("… | Clark Spine").
+    absoluteTitle: true,
   });
 }
 
@@ -81,10 +84,32 @@ export default async function ServicesPage({
                   body={item.body}
                   conditions={item.conditions}
                   conditionsLabel={services.conditionsLabel}
+                  action={
+                    // The accident entry leads to the dedicated accident page.
+                    item.icon === "car" ? (
+                      <Link
+                        href={localePath(locale, "autoAccidents")}
+                        className={textLinkClass}
+                      >
+                        {services.accidentLink}
+                      </Link>
+                    ) : undefined
+                  }
                 />
               </AnimateIn>
             ))}
           </div>
+          {category.id === "diagnostics" ? (
+            <p className="text-ink-soft mt-8 max-w-3xl">
+              {services.credentialsNote.body}{" "}
+              <Link
+                href={`${localePath(locale, "about")}#credentials-heading`}
+                className={textLinkClass}
+              >
+                {services.credentialsNote.linkLabel}
+              </Link>
+            </p>
+          ) : null}
         </Section>
       ))}
 
@@ -112,3 +137,6 @@ export default async function ServicesPage({
     </>
   );
 }
+
+const textLinkClass =
+  "text-link hover:text-link-hover inline-flex min-h-11 items-center font-medium underline underline-offset-4";

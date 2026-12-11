@@ -35,7 +35,7 @@ Read only the section for the current task. Checks come from [verification.md](v
 ## SEO, routing, and brand
 
 1. Route changes: update `PageKey`/`localePath`/`indexablePages` in `src/lib/routes.ts`, nav, sitemap, and per-page metadata together.
-2. Keep canonical, hreflang, and `x-default` consistent via `src/lib/seo/metadata.ts`; robots stays production-only.
+2. Keep canonical, hreflang, and `x-default` consistent via `src/lib/seo/metadata.ts`; indexing stays canonical-host-only (`src/lib/seo/indexing.ts`); never derive public URLs from the Host header.
 3. Structured data (`src/lib/seo/structured-data.ts`) uses verified `src/data/` facts only; no ratings or reviews.
 4. Run `npm run brand:assets` only for an explicit brand-asset task; it rewrites committed files.
 
