@@ -827,6 +827,9 @@ const es: Dictionary = {
       submitting: "Enviando…",
       privacyNote: "Usamos su información únicamente para responder a su mensaje.",
       turnstileLabel: "Verificación de seguridad",
+      unavailableTitle: "Los mensajes en línea no están disponibles temporalmente",
+      unavailableBody:
+        "Por favor llame a la oficina al {phone} durante el horario de atención. También puede programar una cita en línea.",
       errorSummaryTitle: "Por favor revise el formulario",
       errors: {
         required: "Este campo es obligatorio.",
@@ -838,6 +841,8 @@ const es: Dictionary = {
         tooLong: "Este valor es demasiado largo.",
         messageTooShort: "Ingrese al menos 10 caracteres.",
         captcha: "Por favor complete la verificación de seguridad.",
+        verificationUnavailable:
+          "La verificación de seguridad no se pudo cargar. Actualice la página e inténtelo de nuevo, o llame a la oficina al {phone}.",
         rateLimit: "Espere {seconds} segundos antes de intentar de nuevo.",
         server: "Algo salió mal de nuestro lado. Intente de nuevo o llámenos.",
         network:

@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { EmergencyNotice } from "@/components/ui/EmergencyNotice";
@@ -33,25 +34,35 @@ const TURNSTILE_SRC =
  * honeypot, schema, Turnstile, generic errors, no-store). On success it shows
  * an inline confirmation instead of navigating, so no success URL exists that
  * could be bookmarked or revisited.
+ *
+ * `siteKey` is read per request on the server and is empty unless both the
+ * Turnstile site key and secret are configured. Without it the form cannot be
+ * verified, so a localized "call the office" notice replaces it — the form is
+ * never offered in a state that can not submit, and verification is never
+ * skipped. If the widget itself fails (script blocked, hostname not allowed),
+ * the same phone fallback is shown next to the form.
  */
 export function InquiryForm({
   locale,
   copy,
   siteKey,
+  phone,
 }: {
   locale: Locale;
   copy: ContactFormCopy;
   siteKey: string;
+  phone: { display: string; href: string };
 }) {
   const form = copy.form;
   const messages = form.errors;
 
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
-  const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<ReactNode>(null);
+  const [verificationUnavailable, setVerificationUnavailable] = useState(false);
 
   const submittingRef = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -72,9 +83,15 @@ export function InquiryForm({
       sitekey: siteKey,
       language: locale,
       theme: "auto",
-      callback: (t) => setToken(t),
+      callback: (t) => {
+        setToken(t);
+        setVerificationUnavailable(false);
+      },
       "expired-callback": () => setToken(""),
-      "error-callback": () => setToken(""),
+      "error-callback": () => {
+        setToken("");
+        setVerificationUnavailable(true);
+      },
     });
   }, [locale, siteKey]);
 
@@ -90,6 +107,20 @@ export function InquiryForm({
   }, []);
 
   // --- Helpers -----------------------------------------------------------
+  /** Render a `{phone}` template with the office number as a call link. */
+  function withPhone(template: string): ReactNode {
+    const [before, after] = template.split("{phone}");
+    return (
+      <>
+        {before}
+        <a href={phone.href} className="font-semibold whitespace-nowrap underline">
+          {phone.display}
+        </a>
+        {after}
+      </>
+    );
+  }
+
   function setField(name: FieldName, value: string) {
     setValues((v) => ({ ...v, [name]: value }));
     if (errors[name]) setErrors((e) => ({ ...e, [name]: undefined }));
@@ -140,7 +171,11 @@ export function InquiryForm({
       }
       // A missing token surfaces as a form-level captcha notice.
       if (fieldErrors.turnstileToken && Object.keys(fieldErrors).length === 1) {
-        setFormError(messages.captcha);
+        setFormError(
+          verificationUnavailable
+            ? withPhone(messages.verificationUnavailable)
+            : messages.captcha,
+        );
         focusSummary();
         return;
       }
@@ -183,6 +218,9 @@ export function InquiryForm({
           messages.rateLimit.replace("{seconds}", String(result.retryAfter ?? 60)),
         );
         focusSummary();
+      } else if (result.error === "verification_unavailable") {
+        setFormError(withPhone(messages.verificationUnavailable));
+        focusSummary();
       } else if (result.error === "captcha") {
         setFormError(messages.captcha);
         focusSummary();
@@ -207,9 +245,26 @@ export function InquiryForm({
     requestAnimationFrame(() => document.getElementById(fieldId("firstName"))?.focus());
   }
 
+  if (!siteKey) {
+    return (
+      <>
+        <EmergencyNotice message={copy.emergencyNotice} compact className="mb-6" />
+        <div role="note" className="border-line bg-surface-subtle rounded-lg border p-6">
+          <h3 className="text-xl">{form.unavailableTitle}</h3>
+          <p className="text-ink-soft mt-2">{withPhone(form.unavailableBody)}</p>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <Script src={TURNSTILE_SRC} strategy="afterInteractive" onLoad={renderWidget} />
+      <Script
+        src={TURNSTILE_SRC}
+        strategy="afterInteractive"
+        onLoad={renderWidget}
+        onError={() => setVerificationUnavailable(true)}
+      />
 
       <EmergencyNotice message={copy.emergencyNotice} compact className="mb-6" />
 
@@ -356,6 +411,11 @@ export function InquiryForm({
         <div className="mt-6">
           <span className="sr-only">{form.turnstileLabel}</span>
           <div ref={widgetRef} />
+          {verificationUnavailable ? (
+            <p role="status" className="text-ink-soft mt-3 text-sm">
+              {withPhone(messages.verificationUnavailable)}
+            </p>
+          ) : null}
         </div>
 
         <div className="mt-6">

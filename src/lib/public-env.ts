@@ -28,8 +28,10 @@ function resolveSiteUrl(): string {
   return "http://localhost:3000";
 }
 
-/** Public Cloudflare Turnstile site key (safe to expose). */
-export const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+// The Turnstile site key (NEXT_PUBLIC_TURNSTILE_SITE_KEY) is intentionally not
+// read here: a build-time inlined value was empty on Vercel and disabled the
+// form. The Contact page reads it per request via `contactFormSiteKey()`
+// (src/lib/turnstile.ts) and passes it to the form as a prop.
 
 function normalizeOrigin(value: string): string {
   return value.replace(/\/+$/, "");

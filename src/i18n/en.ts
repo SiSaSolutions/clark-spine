@@ -817,6 +817,9 @@ const en = {
       submitting: "Sending…",
       privacyNote: "We use your information only to respond to your message.",
       turnstileLabel: "Security verification",
+      unavailableTitle: "Online messages are temporarily unavailable",
+      unavailableBody:
+        "Please call the office at {phone} during office hours. You can also schedule an appointment online.",
       errorSummaryTitle: "Please review the form",
       errors: {
         required: "This field is required.",
@@ -828,6 +831,8 @@ const en = {
         tooLong: "This value is too long.",
         messageTooShort: "Please enter at least 10 characters.",
         captcha: "Please complete the security verification.",
+        verificationUnavailable:
+          "The security verification could not load. Please refresh the page and try again, or call the office at {phone}.",
         rateLimit: "Please wait {seconds} seconds before trying again.",
         server: "Something went wrong on our end. Please try again or call us.",
         network:
