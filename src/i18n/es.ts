@@ -336,13 +336,18 @@ const es: Dictionary = {
   },
 
   services: {
-    metaTitle: "Servicios",
+    metaTitle: "Servicios Quiroprácticos en Clark, NJ | Clark Spine",
     metaDescription:
       "Servicios quiroprácticos en Clark Spine and Pain Relief: atención para el dolor de espalda y cuello, ciática, dolores de cabeza, lesiones por accidentes de auto y diagnóstico en sitio.",
     heroEyebrow: "Lo Que Hacemos",
     heroTitle: "Nuestros servicios",
     heroSubtitle: "Atención quiropráctica integral, bajo un mismo techo.",
     conditionsLabel: "Condiciones que atendemos",
+    accidentLink: "Atención por lesiones en accidentes de auto",
+    credentialsNote: {
+      body: "El Dr. James Garabo, DC está calificado en MRI y en trauma, y completó una mini-especialización (mini-fellowship) en neurorradiología.",
+      linkLabel: "Vea la formación y credenciales del Dr. Garabo",
+    },
     categories: [
       {
         id: "conditions",
@@ -421,7 +426,7 @@ const es: Dictionary = {
           },
           {
             icon: "concussion",
-            title: "Concusión (mTBI / TBI)",
+            title: "Concusión (TBI leve)",
             body: "Evaluación de lesiones de cabeza y cuello tras una caída o colisión, con referencia rápida para estudios de imagen o a un especialista cuando los síntomas lo requieran.",
             conditions: [
               "Lesión cerebral traumática leve (mTBI)",
@@ -505,11 +510,11 @@ const es: Dictionary = {
   },
 
   autoAccidents: {
-    metaTitle: "Atención por Lesiones en Accidentes de Auto",
+    metaTitle: "Quiropráctico para Accidentes de Auto en Clark, NJ | Clark Spine",
     metaDescription:
       "Atención quiropráctica y documentación de las lesiones por accidentes de vehículo motorizado en Clark, NJ — desde la primera visita hasta la resolución del caso.",
     heroEyebrow: "Atención por Lesiones en Accidentes de Auto",
-    heroTitle: "Atención por lesiones en accidentes de auto",
+    heroTitle: "Atención quiropráctica para accidentes de auto en Clark, NJ",
     heroSubtitle:
       "Tratamiento quiropráctico y documentación médico-legal completa — desde la primera visita hasta la resolución del caso.",
     urgency: {
@@ -576,8 +581,8 @@ const es: Dictionary = {
         },
         {
           icon: "concussion",
-          title: "Concusión (mTBI / TBI)",
-          body: "Lesión cerebral traumática leve a moderada por un golpe en la cabeza o una aceleración–desaceleración brusca.",
+          title: "Concusión (TBI leve)",
+          body: "La concusión es una lesión cerebral traumática leve (mTBI) causada por un golpe en la cabeza o una sacudida brusca. Evaluamos las lesiones de cabeza y cuello y lo referimos rápidamente para estudios de imagen o a un especialista cuando sus síntomas lo requieran.",
         },
         {
           icon: "anxiety",
@@ -607,6 +612,29 @@ const es: Dictionary = {
         },
       ],
     },
+    prepare: {
+      heading: "Cómo prepararse para su primera visita después de un accidente",
+      subtitle: "Algunos pasos prácticos ayudan a la oficina a comenzar su evaluación.",
+      items: [
+        {
+          title: "Traiga su identificación, tarjeta de seguro e imágenes",
+          body: "Por favor traiga una identificación válida con foto, su tarjeta de seguro y cualquier imagen (rayos X, MRI) o informes relacionados con su lesión.",
+          linkLabel: "Vea qué traer a su cita",
+        },
+        {
+          title: "Complete sus formularios para pacientes en línea",
+          body: "Llene en línea los formularios de admisión del consultorio antes de llegar.",
+          linkLabel: "Complete sus formularios para pacientes",
+        },
+        {
+          title: "Revise su cobertura",
+          body: "La práctica trabaja con casos de lesiones personales. La cobertura, los beneficios y la responsabilidad del paciente varían según el plan, así que confirme su cobertura antes del tratamiento.",
+          linkLabel: "Seguros y opciones de pago",
+        },
+      ],
+      confirm:
+        "Cada caso de accidente es diferente. Llame a la oficina al {phone} antes de su primera cita para confirmar lo que la oficina necesita para su caso específico.",
+    },
     legal: {
       heading: "Documentación para su caso",
       body: "La práctica ha atendido a pacientes de accidentes de auto y a la comunidad legal de Nueva Jersey por más de tres décadas, y entiende lo que las aseguradoras, los abogados y los médicos de referencia necesitan de un proveedor tratante.",
@@ -617,6 +645,7 @@ const es: Dictionary = {
         "Testimonio como perito y en tribunales",
         "Reportes de progreso y estado final",
       ],
+      credentialsLink: "La formación del Dr. Garabo en trauma e imágenes",
     },
     cta: {
       heading: "¿Estuvo en un accidente?",
@@ -710,7 +739,7 @@ const es: Dictionary = {
         {
           question: "¿Cuánto duran los planes de tratamiento?",
           answer:
-            "Abogamos por planes de tratamiento enfocados a corto plazo diseñados para brindarle alivio y corrección de manera eficiente. La mayoría de los pacientes ven una mejoría significativa en unas pocas semanas.",
+            "Abogamos por planes de tratamiento enfocados a corto plazo diseñados para brindarle alivio y corrección de manera eficiente. La duración del cuidado y su progreso dependen de su condición y de cómo responda al tratamiento; después de su examen le explicamos qué esperar.",
         },
         {
           question: "¿Cómo completo mis formularios para pacientes?",
@@ -914,8 +943,9 @@ const es: Dictionary = {
     metaDescription:
       "Cómo Clark Spine and Pain Relief maneja la información que usted proporciona a través de este sitio web, su formulario de contacto y sus herramientas de citas, formularios para pacientes y chat.",
     title: "Política de Privacidad",
-    lastUpdatedLabel: "Última actualización",
-    lastUpdated: "Esta política está en revisión y pendiente de aprobación final.",
+    lastUpdatedLabel: "Estado",
+    lastUpdated:
+      "Borrador pendiente de aprobación por la práctica. Se agregará una fecha de vigencia una vez que la política sea aprobada.",
     intro:
       "Esta Política de Privacidad explica cómo Clark Spine and Pain Relief maneja la información que usted proporciona a través de este sitio web. Se aplica únicamente a este sitio web y no reemplaza el Aviso de Prácticas de Privacidad que la práctica entrega a sus pacientes.",
     sections: [

@@ -32,6 +32,8 @@ export function EducationCredentials({
     <Section tone="subtle" ariaLabelledby="credentials-heading">
       <SectionHeading
         id="credentials-heading"
+        // Linked from Services and Auto Accident Care; clear the sticky header.
+        titleClassName="scroll-mt-32"
         eyebrow={eyebrow}
         title={heading}
         description={intro}

@@ -1,9 +1,11 @@
 import { Check } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 
 /**
- * Icon + title + body card, with an optional list of related conditions.
+ * Icon + title + body card, with an optional list of related conditions and an
+ * optional trailing action (e.g. a link to a page with more detail).
  * Semantic: the title is a heading (level configurable so each page keeps a
  * correct outline). Equal-height friendly via flex column.
  */
@@ -14,6 +16,7 @@ export function FeatureCard({
   conditions,
   conditionsLabel,
   headingLevel = "h3",
+  action,
 }: {
   icon: string;
   title: string;
@@ -21,6 +24,7 @@ export function FeatureCard({
   conditions?: string[];
   conditionsLabel?: string;
   headingLevel?: "h3" | "h4";
+  action?: ReactNode;
 }) {
   const Heading = headingLevel;
   return (
@@ -53,6 +57,7 @@ export function FeatureCard({
           </ul>
         </div>
       ) : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }

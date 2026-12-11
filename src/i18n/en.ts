@@ -330,13 +330,18 @@ const en = {
   },
 
   services: {
-    metaTitle: "Services",
+    metaTitle: "Chiropractic Services in Clark, NJ | Clark Spine",
     metaDescription:
       "Chiropractic services at Clark Spine and Pain Relief: care for back and neck pain, sciatica, headaches, auto accident injuries, plus on-site diagnostics.",
     heroEyebrow: "What We Do",
     heroTitle: "Our services",
     heroSubtitle: "Comprehensive chiropractic care, all under one roof.",
     conditionsLabel: "Conditions addressed",
+    accidentLink: "Auto accident injury care",
+    credentialsNote: {
+      body: "Dr. James Garabo, DC is MRI qualified, trauma qualified, and has completed a mini-fellowship in neuroradiology.",
+      linkLabel: "See Dr. Garabo’s training and credentials",
+    },
     categories: [
       {
         id: "conditions",
@@ -415,7 +420,7 @@ const en = {
           },
           {
             icon: "concussion",
-            title: "Concussion (mTBI / TBI)",
+            title: "Concussion (mild TBI)",
             body: "Evaluation of head and neck injuries after a fall or collision, with prompt referral for imaging or to a specialist when symptoms call for it.",
             conditions: [
               "Mild traumatic brain injury (mTBI)",
@@ -496,11 +501,11 @@ const en = {
   },
 
   autoAccidents: {
-    metaTitle: "Auto Accident Injury Care",
+    metaTitle: "Auto Accident Chiropractor in Clark, NJ | Clark Spine",
     metaDescription:
       "Chiropractic care and documentation for motor vehicle accident injuries in Clark, NJ — from the first visit through case resolution.",
     heroEyebrow: "Auto Accident Injury Care",
-    heroTitle: "Auto accident injury care",
+    heroTitle: "Auto accident chiropractic care in Clark, NJ",
     heroSubtitle:
       "Chiropractic treatment and thorough medical-legal documentation — from the first visit through case resolution.",
     urgency: {
@@ -567,8 +572,8 @@ const en = {
         },
         {
           icon: "concussion",
-          title: "Concussion (mTBI / TBI)",
-          body: "Mild to moderate traumatic brain injury from a blow to the head or sudden acceleration–deceleration.",
+          title: "Concussion (mild TBI)",
+          body: "A concussion is a mild traumatic brain injury (mTBI) from a blow to the head or a sudden jolt. We evaluate head and neck injuries and refer you promptly for imaging or to a specialist when your symptoms call for it.",
         },
         {
           icon: "anxiety",
@@ -598,6 +603,29 @@ const en = {
         },
       ],
     },
+    prepare: {
+      heading: "Preparing for your first visit after an accident",
+      subtitle: "A few practical steps help the office get started with your evaluation.",
+      items: [
+        {
+          title: "Bring your ID, insurance card, and imaging",
+          body: "Please bring a valid photo ID, your insurance card, and any imaging (X-ray, MRI) films or reports related to your injury.",
+          linkLabel: "See what to bring to your appointment",
+        },
+        {
+          title: "Complete your patient forms online",
+          body: "Fill out the office’s patient intake paperwork online before you arrive.",
+          linkLabel: "Complete your patient forms",
+        },
+        {
+          title: "Review your coverage",
+          body: "The practice works with personal injury cases. Coverage, benefits, and patient responsibility vary by plan, so confirm your coverage before treatment.",
+          linkLabel: "Insurance and payment options",
+        },
+      ],
+      confirm:
+        "Every accident case is different. Call the office at {phone} before your first appointment to confirm what the office needs for your specific case.",
+    },
     legal: {
       heading: "Documentation for your case",
       body: "The practice has served auto accident patients and the New Jersey legal community for over three decades, and understands what insurers, attorneys, and referring physicians need from a treating provider.",
@@ -608,6 +636,7 @@ const en = {
         "Expert witness and courtroom testimony",
         "Progress and final status reports",
       ],
+      credentialsLink: "Dr. Garabo’s trauma and imaging training",
     },
     cta: {
       heading: "Involved in an accident?",
@@ -701,7 +730,7 @@ const en = {
         {
           question: "How long are treatment plans?",
           answer:
-            "We advocate for short-term, focused treatment plans designed to get you relief and correction as efficiently as possible. Most patients see significant improvement within a few weeks.",
+            "We advocate for short-term, focused treatment plans designed to get you relief and correction as efficiently as possible. How long care lasts and how quickly you progress depend on your condition and how you respond to treatment; after your examination, we explain what to expect.",
         },
         {
           question: "How do I complete my patient forms?",
@@ -903,8 +932,9 @@ const en = {
     metaDescription:
       "How Clark Spine and Pain Relief handles information you provide through this website, its contact form, and its scheduling, patient form, and chat tools.",
     title: "Privacy Policy",
-    lastUpdatedLabel: "Last updated",
-    lastUpdated: "This policy is under review and pending final approval.",
+    lastUpdatedLabel: "Status",
+    lastUpdated:
+      "Draft pending practice approval. An effective date will be added once the policy is approved.",
     intro:
       "This Privacy Policy explains how Clark Spine and Pain Relief handles information you provide through this website. It applies to this website only and is not a substitute for the practice's Notice of Privacy Practices provided to patients.",
     sections: [
