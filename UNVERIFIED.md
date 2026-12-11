@@ -9,11 +9,13 @@ Inner Circle). Those are now treated as verified and live in
 
 The following items remain open:
 
-## 1. Public inquiry email
+## 1. Public email address and Contact form recipient
 
-No public inbox address is displayed. The inquiry form delivers server-side to
-`INQUIRY_OWNER_EMAIL`; `practice.email` stays `null` until the practice supplies
-a public-facing address to show in the UI.
+No public inbox address is displayed; `practice.email` stays `null` until the
+practice supplies one. The general Contact form (Contact page) delivers
+server-side to `INQUIRY_OWNER_EMAIL`; confirm that inbox is monitored. The
+former forms-submission address was removed with the document workflow; it is
+not used for Aloha submissions.
 
 ## 2. Provider portrait
 
@@ -43,7 +45,12 @@ Office" About section will be added once they are supplied.
 ## 3. Final Privacy Policy / legal review
 
 Privacy Policy copy must be reviewed by the practice (and counsel where
-appropriate) before launch, especially any HIPAA-adjacent statements.
+appropriate) before launch, especially any HIPAA-adjacent statements. The policy
+now describes the Aloha (Review Wave) scheduling, patient form, and chat tools.
+Not verified: a business associate agreement or other contractual protections
+with the provider, the provider's data retention, and whether chat/scheduling
+consent language meets the practice's obligations. The site makes no HIPAA
+compliance claim.
 
 ## 4. Rights for future testimonials or photography
 
@@ -57,32 +64,40 @@ The hero eyebrow now displays "Accepting new patients · Clark, NJ". Confirm wit
 the practice that they are actively accepting new patients before launch; remove
 or reword the eyebrow if that is not current.
 
-## 6. Patient Center documents and intake URL — pending
+## 6. Aloha (Review Wave) scheduling, patient forms, and chat
 
-The Patient Center (`/en/patient-center`, `/es/patient-center`) preserves the
-form list from the original (alpha) Patient Center page: **New Patient Intake
-Form, Personal Injury Questionnaire, Insurance Patient Form, Financial Policy &
-HIPAA Notice**. All resources currently render as intentional disabled
-placeholders. Still pending from the practice:
+**Decided (Dec 2026):** the practice relies entirely on Aloha for patient forms.
+The website no longer hosts or lists downloadable documents, and no additional
+PDFs (Personal Injury Questionnaire, Insurance Patient Form, Financial Policy &
+HIPAA Notice, or others) are outstanding. The fax number `(908) 497-9442`
+remains an office contact detail only.
 
-- Final editable PDF files (English **and** Spanish) for the Personal Injury
-  Questionnaire, Insurance Patient Form, and Financial Policy & HIPAA Notice.
-  Files go under `public/documents/patient-forms/en/` and `.../es/`; activate
-  each one by setting its `source` path and `available` flag in
-  `src/data/patient-forms.ts`.
-- The URL for the **New Patient Intake Form** (it will be an external online
-  form, not a PDF). The practice **no longer uses ChiroTouch** (Dec 2026); its
-  portal link was removed and the card is back to an "online form coming soon"
-  placeholder. The replacement ("Aloha") is pending — do not invent a URL.
-- Confirmation that the preserved alpha form names and descriptions are still
-  the names the office uses, and legal review of the Financial Policy & HIPAA
-  Notice title/wording once the real document exists.
+**Supplied by the practice:** the embed codes for the online scheduler
+(`114919a20c8f5a8a84d51be2ddd96a7ea3a98`), the patient intake form
+(`1149186218c737f42429eaf7b9c955d9556d0`), and web chat (`4bb48c2176488f`),
+configured in `src/lib/integrations/reviewwave.ts`. Pages: `/schedule`,
+`/patient-forms`; chat on every page.
 
-Treated as user-provided requirements (not invented): preserve the original
-Patient Center content; forms-submission email `Garabochiro@gmail.com`
-(`practice.formsEmail`); the intake form will be an external link; the other
-forms will be bilingual editable PDFs. The fax number used is the verified
-`(908) 497-9442` from `src/data/practice.ts`.
+Observed from the vendor loaders and public embed configuration (Dec 2026),
+not confirmed with the provider:
+
+- Scheduler and intake display in **English** (`language` unset / `en_us`). The
+  vendor ships Spanish strings, but language is a per-embed provider setting with
+  no page-level control. Spanish pages say so and offer the office phone.
+- Chat strings are hard-coded **English**; the chat collects name/phone/message
+  and the office replies **by text message** (SMS), per the vendor's own copy.
+- The scheduler configuration's confirmation text reads "Your appointment is
+  scheduled…". Site copy does not promise instant confirmation or availability.
+- The Aloha scheduler info card lists Mon/Wed/Fri 8:30 AM–1:00 PM and
+  3:00–6:00 PM; the site shows 8:30 AM–6:00 PM. Reconcile with the practice.
+- Widgets rendered on `http://localhost` without domain allow-listing; confirm
+  with the provider that the production and preview domains need no setup.
+- Aloha CAPTCHA is disabled in the embed configuration; enabling it would need a
+  CSP review (see `SECURITY.md`).
+
+Still open: Spanish-language embeds (or a provider setting) if the practice wants
+Spanish widgets; the intake form's specific contents and acknowledgments are the
+provider's and the practice's responsibility and are not described on the site.
 
 ## 7. About page claims — practice-supplied, pending written sign-off
 

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -5,19 +6,15 @@ import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { PageHero } from "@/components/sections/PageHero";
-import { PatientForms } from "@/components/sections/PatientForms";
+import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { insuranceEntries } from "@/data/insurance";
-import { practice } from "@/data/practice";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
 import { localePath } from "@/lib/routes";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-
-/** Restrained icons for the four workflow steps, in step order. */
-const WORKFLOW_ICONS = ["exam", "download", "document", "fax"];
 
 interface InsuranceTile {
   icon: string;
@@ -95,9 +92,18 @@ export default async function PatientCenterPage({
   const dict = await getDictionary(locale);
   const pc = dict.patientCenter;
 
-  const emailHref = `${practice.formsEmail.href}?subject=${encodeURIComponent(
-    pc.submission.email.subject,
-  )}`;
+  const actions = [
+    {
+      icon: "clock",
+      href: localePath(locale, "schedule"),
+      ...pc.actions.schedule,
+    },
+    {
+      icon: "exam",
+      href: localePath(locale, "patientForms"),
+      ...pc.actions.forms,
+    },
+  ];
 
   // Join the locale-neutral registry (order, group, icon) with the localized
   // provider names/notes, then split into the two labeled coverage groups.
@@ -133,107 +139,48 @@ export default async function PatientCenterPage({
             ]}
           />
         }
-        cta={<p className="text-text-on-dark-muted max-w-2xl">{pc.heroNote}</p>}
       />
 
-      {/* New bilingual form workflow. */}
-      <Section tone="subtle" ariaLabelledby="workflow-heading">
+      {/* Primary actions: scheduling and patient forms (both Aloha-hosted). */}
+      <Section tone="subtle" ariaLabelledby="actions-heading">
         <SectionHeading
-          id="workflow-heading"
-          eyebrow={pc.workflow.eyebrow}
-          title={pc.workflow.heading}
-          description={pc.workflow.body}
+          id="actions-heading"
+          eyebrow={pc.actions.eyebrow}
+          title={pc.actions.heading}
         />
-        <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {pc.workflow.steps.map((step, index) => (
-            <li key={step.title} className="min-w-0">
-              <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="bg-brand-900 inline-flex size-10 shrink-0 items-center justify-center rounded-full font-serif text-lg text-white"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="bg-brand-50 text-brand-600 inline-flex size-10 shrink-0 items-center justify-center rounded-md">
-                    <Icon name={WORKFLOW_ICONS[index] ?? "document"} className="size-5" />
-                  </span>
-                </div>
-                <h3 className="mt-4 text-lg">{step.title}</h3>
-                <p className="text-ink-soft mt-2 text-sm">{step.body}</p>
+        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+          {actions.map((action) => (
+            <li key={action.href} className="min-w-0">
+              <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6 sm:p-8">
+                <span className="bg-brand-50 text-brand-600 inline-flex size-12 items-center justify-center rounded-md">
+                  <Icon name={action.icon} />
+                </span>
+                <h3 className="mt-4 text-xl">{action.title}</h3>
+                <p className="text-ink-soft mt-2 flex-1">{action.body}</p>
+                <ButtonLink href={action.href} size="lg" className="mt-6 self-start">
+                  {action.button}
+                </ButtonLink>
               </div>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
-      {/* Preserved original forms list, rendered from the typed resource
-          registry — unavailable documents show intentional placeholders. */}
-      <Section ariaLabelledby="forms-heading">
+      {/* What to bring — preserved from the verified first-visit guidance. */}
+      <Section ariaLabelledby="bring-heading">
         <SectionHeading
-          id="forms-heading"
-          eyebrow={pc.resources.eyebrow}
-          title={pc.resources.heading}
-          description={pc.resources.body}
+          id="bring-heading"
+          eyebrow={pc.bring.eyebrow}
+          title={pc.bring.heading}
+          description={pc.bring.body}
         />
-        <div className="mt-10">
-          <PatientForms
-            locale={locale}
-            items={pc.resources.items}
-            labels={pc.resources}
-          />
-        </div>
-      </Section>
-
-      {/* Form-submission options. */}
-      <Section tone="subtle" ariaLabelledby="submission-heading">
-        <SectionHeading
-          id="submission-heading"
-          eyebrow={pc.submission.eyebrow}
-          title={pc.submission.heading}
-        />
-        <ul className="mt-10 grid gap-6 md:grid-cols-3">
-          <li className="min-w-0">
-            <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6">
-              <span className="bg-brand-50 text-brand-600 inline-flex size-12 items-center justify-center rounded-md">
-                <Icon name="mail" />
-              </span>
-              <h3 className="mt-4 text-xl">{pc.submission.email.title}</h3>
-              <p className="text-ink-soft mt-2 flex-1">{pc.submission.email.body}</p>
-              <a
-                href={emailHref}
-                aria-label={pc.submission.email.linkAriaLabel.replace(
-                  "{address}",
-                  practice.formsEmail.display,
-                )}
-                className="text-link hover:text-link-hover mt-4 inline-flex min-h-11 items-center font-medium break-all underline-offset-2 hover:underline"
-              >
-                {practice.formsEmail.display}
-              </a>
-            </div>
-          </li>
-          <li className="min-w-0">
-            <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6">
-              <span className="bg-brand-50 text-brand-600 inline-flex size-12 items-center justify-center rounded-md">
-                <Icon name="fax" />
-              </span>
-              <h3 className="mt-4 text-xl">{pc.submission.fax.title}</h3>
-              <p className="text-ink-soft mt-2 flex-1">{pc.submission.fax.body}</p>
-              <p className="text-ink mt-4 flex min-h-11 items-center font-semibold">
-                <span className="sr-only">{dict.common.fax}: </span>
-                {practice.fax.display}
-              </p>
-            </div>
-          </li>
-          <li className="min-w-0">
-            <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6">
-              <span className="bg-brand-50 text-brand-600 inline-flex size-12 items-center justify-center rounded-md">
-                <Icon name="printer" />
-              </span>
-              <h3 className="mt-4 text-xl">{pc.submission.print.title}</h3>
-              <p className="text-ink-soft mt-2 flex-1">{pc.submission.print.body}</p>
-            </div>
-          </li>
+        <ul className="mt-8 grid max-w-3xl gap-3">
+          {pc.bring.items.map((item) => (
+            <li key={item} className="text-ink flex items-start gap-3">
+              <Check aria-hidden="true" className="text-brand-600 mt-1 size-5 shrink-0" />
+              <span>{item}</span>
+            </li>
+          ))}
         </ul>
       </Section>
 
@@ -273,7 +220,7 @@ export default async function PatientCenterPage({
         </div>
       </Section>
 
-      {/* Preserved original FAQs plus the new form-workflow questions. */}
+      {/* Practical FAQs (insurance, first visit, online forms). */}
       <Section tone="subtle" ariaLabelledby="faq-heading">
         <SectionHeading
           id="faq-heading"
@@ -289,7 +236,7 @@ export default async function PatientCenterPage({
         heading={pc.cta.heading}
         body={pc.cta.body}
         button={pc.cta.appointmentButton}
-        href={localePath(locale, "inquiry")}
+        href={localePath(locale, "schedule")}
         secondaryButton={pc.cta.contactButton}
         secondaryHref={localePath(locale, "contact")}
         callLabel={dict.common.call}

@@ -11,7 +11,8 @@ describe("localePath", () => {
 
   it("builds locale-prefixed paths for sub-pages", () => {
     expect(localePath("es", "autoAccidents")).toBe("/es/auto-accidents");
-    expect(localePath("en", "thankYou")).toBe("/en/inquiry/thank-you");
+    expect(localePath("en", "schedule")).toBe("/en/schedule");
+    expect(localePath("es", "patientForms")).toBe("/es/patient-forms");
     expect(localePath("en", "patientCenter")).toBe("/en/patient-center");
     expect(localePath("es", "patientCenter")).toBe("/es/patient-center");
   });

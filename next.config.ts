@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { legacyRedirects } from "./src/lib/redirects";
 import { staticSecurityHeaders } from "./src/lib/security/headers";
 
 const nextConfig: NextConfig = {
@@ -10,6 +11,9 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: false },
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  async redirects() {
+    return legacyRedirects;
   },
   async headers() {
     return [

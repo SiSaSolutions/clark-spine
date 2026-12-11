@@ -1,6 +1,6 @@
 # Clark Spine — agent instructions
 
-Bilingual (English/Spanish) medical-practice website: Next.js App Router, React, strict TypeScript, Tailwind CSS v4, Zod; npm with committed lockfile. This file is the always-loaded core. Read reference docs only when their condition applies.
+Bilingual (English/Spanish) medical-practice website: Next.js App Router, React, strict TypeScript, Tailwind CSS v4, Zod, Aloha (ReviewWave) embeds for scheduling/patient forms/chat; npm with committed lockfile. This file is the always-loaded core. Read reference docs only when their condition applies.
 
 ## Task router
 
@@ -9,7 +9,8 @@ Bilingual (English/Spanish) medical-practice website: Next.js App Router, React,
 | Find where something lives | [architecture](docs/ai/architecture.md) | — |
 | Page copy, components, styling | [workflows § UI/content](docs/ai/workflows.md#ui-and-content) | [verification](docs/ai/verification.md) matrix |
 | Translations, practice facts, insurance, patient forms | [workflows § localization](docs/ai/workflows.md#localization-and-practice-resources) | same |
-| Inquiry form/API, env, email, rate limit, Turnstile, CSP/headers | [workflows § inquiry/security](docs/ai/workflows.md#inquiry-security-and-email) | same |
+| Contact form/API, env, email, rate limit, Turnstile | [workflows § contact form](docs/ai/workflows.md#contact-form-security-and-email) | same |
+| Aloha scheduler/intake/chat embeds, CSP/headers | [workflows § integrations/security](docs/ai/workflows.md#vendor-integrations-and-security) | same |
 | Routing, metadata, sitemap/robots, JSON-LD, brand assets | [workflows § SEO/routing](docs/ai/workflows.md#seo-routing-and-brand) | same |
 | Bug, refactor, dependency/config | [workflows § investigation](docs/ai/workflows.md#investigation-refactoring-dependencies) | same |
 | Long task, compaction, handoff, resume | [session-handoff](docs/ai/session-handoff.md) | — |
@@ -20,9 +21,9 @@ Subject sources (read the relevant section, do not duplicate): `README.md` (setu
 
 - English and Spanish change together; `src/i18n/en.ts` defines the shape.
 - Never invent practice facts, credentials, insurance participation, medical claims, outcomes, testimonials, ratings, PDFs, or intake URLs. Code does not verify a claim; `UNVERIFIED.md` status does.
-- The site does not collect or store patient documents or medical data. Do not add that, or call the site HIPAA compliant, without separate authorization and evidence.
+- The site does not collect or store patient documents or medical data, and never receives Aloha widget input (vendor-hosted). The Contact form emails general messages only. Do not add that, or call the site HIPAA compliant, without separate authorization and evidence.
 - Secrets stay server-only (`src/lib/env.ts`); never move them to `NEXT_PUBLIC_` config or remove `server-only`.
-- Never weaken inquiry controls (validation, size cap, honeypot, rate limit, Turnstile, generic errors, no-store) or the per-request CSP nonce to make something pass.
+- Never weaken the per-request CSP nonce, `strict-dynamic`, or dynamic rendering, and never add wildcard/`unsafe-*` script sources, to make an embed work. Never weaken Contact form controls (validation, size cap, honeypot, rate limit, Turnstile, generic errors, no-store); any new first-party endpoint needs the same.
 - Preserve semantic HTML, keyboard/focus behavior, reduced motion, contrast, and responsive wrapping in both locales.
 - Git worktree content you did not create is user-owned. Never reset, clean, stash, overwrite, or stage unrelated changes. Commit/push/deploy only when asked.
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -12,7 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 
-type InquiryCopy = Dictionary["inquiry"];
+type ContactFormCopy = Dictionary["contactForm"];
 
 type FieldName = "firstName" | "lastName" | "email" | "phone" | "subject" | "message";
 
@@ -28,18 +27,22 @@ const initialValues: Record<FieldName, string> = {
 const TURNSTILE_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+/**
+ * General contact form on the Contact page. Posts to `/api/inquiry`, which
+ * enforces every control server-side (content type, size cap, rate limit,
+ * honeypot, schema, Turnstile, generic errors, no-store). On success it shows
+ * an inline confirmation instead of navigating, so no success URL exists that
+ * could be bookmarked or revisited.
+ */
 export function InquiryForm({
   locale,
   copy,
-  thankYouPath,
   siteKey,
 }: {
   locale: Locale;
-  copy: InquiryCopy;
-  thankYouPath: string;
+  copy: ContactFormCopy;
   siteKey: string;
 }) {
-  const router = useRouter();
   const form = copy.form;
   const messages = form.errors;
 
@@ -48,12 +51,14 @@ export function InquiryForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [token, setToken] = useState("");
+  const [sent, setSent] = useState(false);
 
   const submittingRef = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
 
   const baseId = useId();
   const fieldId = (name: string) => `${baseId}-${name}`;
@@ -154,8 +159,12 @@ export function InquiryForm({
       });
 
       if (response.ok) {
-        // Navigate to the localized thank-you page (keeps submitting state).
-        router.push(thankYouPath);
+        // Inline confirmation; clear the entered data from component state.
+        setValues(initialValues);
+        setErrors({});
+        resetTurnstile();
+        setSent(true);
+        requestAnimationFrame(() => successRef.current?.focus());
         return;
       }
 
@@ -193,13 +202,34 @@ export function InquiryForm({
 
   const hasErrors = formError !== null || Object.values(errors).some(Boolean);
 
+  function sendAnother() {
+    setSent(false);
+    requestAnimationFrame(() => document.getElementById(fieldId("firstName"))?.focus());
+  }
+
   return (
     <>
       <Script src={TURNSTILE_SRC} strategy="afterInteractive" onLoad={renderWidget} />
 
-      <EmergencyNotice message={copy.emergencyNotice} className="mb-6" />
+      <EmergencyNotice message={copy.emergencyNotice} compact className="mb-6" />
 
-      <form noValidate onSubmit={onSubmit} aria-busy={submitting}>
+      {sent ? (
+        <div
+          ref={successRef}
+          tabIndex={-1}
+          role="status"
+          className="border-line bg-surface-subtle rounded-lg border p-6"
+        >
+          <h3 className="text-xl">{copy.success.title}</h3>
+          <p className="text-ink-soft mt-2">{copy.success.body}</p>
+          <Button type="button" variant="outline" className="mt-4" onClick={sendAnother}>
+            {copy.success.sendAnother}
+          </Button>
+        </div>
+      ) : null}
+
+      {/* Kept mounted (hidden) after success so the Turnstile widget survives. */}
+      <form noValidate onSubmit={onSubmit} aria-busy={submitting} hidden={sent}>
         {/* Form-level error summary (live region). */}
         <div
           ref={summaryRef}

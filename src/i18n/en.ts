@@ -43,7 +43,8 @@ const en = {
     autoAccidents: "Auto Accident Care",
     patientCenter: "Patient Center",
     contact: "Contact",
-    inquiry: "Request Appointment",
+    schedule: "Schedule Appointment",
+    patientForms: "Patient Forms",
   },
 
   footer: {
@@ -70,7 +71,7 @@ const en = {
   home: {
     metaTitle: "Clark Spine and Pain Relief | Chiropractor in Clark, NJ",
     metaDescription:
-      "Chiropractic care for back pain, neck pain, sciatica and auto-accident injuries in Clark, New Jersey. Dr. James Garabo, DC. Request an appointment today.",
+      "Chiropractic care for back pain, neck pain, sciatica and auto-accident injuries in Clark, New Jersey. Dr. James Garabo, DC. Schedule an appointment today.",
     hero: {
       eyebrow: "Accepting new patients · Clark, NJ",
       titleSegments: [
@@ -82,7 +83,7 @@ const en = {
         "Experienced care for whiplash, neck pain, back pain, sciatica, and other injuries following a motor vehicle accident — plus everyday chiropractic care for spine and pain.",
       provider: "Dr. James Garabo, DC",
       providerNote: "Trauma Qualified · MRI Qualified · More than 35 years of experience",
-      primaryCta: "Request an Appointment",
+      primaryCta: "Schedule an Appointment",
       secondaryCta: "Auto Accident Care",
       callLabel: "or call",
     },
@@ -116,7 +117,7 @@ const en = {
       ],
       note: "The practice has cared for motor vehicle accident patients in New Jersey for more than three decades.",
       primaryCta: "Auto Accident Care",
-      secondaryCta: "Request an Appointment",
+      secondaryCta: "Schedule an Appointment",
     },
     services: {
       eyebrow: "What We Treat",
@@ -164,8 +165,8 @@ const en = {
       heading: "A straightforward path to relief",
       steps: [
         {
-          title: "Request an appointment",
-          body: "Call the office or send a request through our form. New patients are welcome.",
+          title: "Schedule an appointment",
+          body: "Schedule online or call the office. New patients are welcome.",
         },
         {
           title: "In-office evaluation",
@@ -183,8 +184,8 @@ const en = {
     },
     cta: {
       heading: "Ready to get started?",
-      body: "Request an appointment and our team will be in touch to confirm your visit.",
-      button: "Request an Appointment",
+      body: "Schedule an appointment online, or call the office and our team will help you find a time.",
+      button: "Schedule an Appointment",
     },
   },
 
@@ -489,8 +490,8 @@ const en = {
     },
     cta: {
       heading: "Struggling with pain or recovering from an accident?",
-      body: "Request an appointment and we will help you find a path to relief.",
-      button: "Request an Appointment",
+      body: "Schedule an appointment and we will help you find a path to relief.",
+      button: "Schedule an Appointment",
     },
   },
 
@@ -610,109 +611,47 @@ const en = {
     },
     cta: {
       heading: "Involved in an accident?",
-      body: "Request an appointment for a prompt evaluation.",
-      button: "Request an Appointment",
+      body: "Schedule an appointment for a prompt evaluation.",
+      button: "Schedule an Appointment",
     },
   },
 
-  // Content preserved from the practice's original Patient Center page (forms
-  // list, fax instructions, FAQs, insurance items), reorganized and expanded
-  // with the new bilingual form workflow. See UNVERIFIED.md for pending items.
+  // Patient Center: a visit-preparation hub. Scheduling and patient forms are
+  // provided by Aloha (see /schedule and /patient-forms); insurance content is
+  // preserved from the practice's carrier list. See UNVERIFIED.md.
   patientCenter: {
     metaTitle: "Patient Center",
     metaDescription:
-      "Access patient forms, submission instructions, insurance information, and resources for preparing for an appointment at Clark Spine and Pain Relief.",
+      "Prepare for your visit to Clark Spine and Pain Relief: schedule an appointment, complete your patient forms online, and review what to bring and insurance information.",
     heroEyebrow: "Patient Center",
     heroTitle: "Prepare for your visit",
     heroSubtitle:
-      "Access patient forms, review submission options, and find helpful information before your appointment.",
-    heroNote:
-      "Forms will be available in English and Spanish and can be completed digitally or printed.",
+      "Schedule your appointment, complete your patient forms online, and find what you need to know before you arrive.",
 
-    workflow: {
-      eyebrow: "How It Works",
-      heading: "Complete your forms in four simple steps",
-      body: "Choose the form you need, complete it at your convenience, and submit it using the option that works best for you.",
-      steps: [
-        {
-          title: "Choose your form",
-          body: "Select the document you need in English or Spanish.",
-        },
-        {
-          title: "Download and complete it",
-          body: "Download the editable PDF to your phone, tablet, or computer and enter your information.",
-        },
-        {
-          title: "Save the completed form",
-          body: "Save a completed copy to your device before submitting or printing it.",
-        },
-        {
-          title: "Submit your form",
-          body: "Email it to the office, fax it, or print it and bring it to your appointment.",
-        },
-      ],
+    actions: {
+      eyebrow: "Before Your Visit",
+      heading: "Two steps to get ready",
+      schedule: {
+        title: "Schedule an appointment",
+        body: "Choose an appointment time online, or call the office and our team will help you.",
+        button: "Schedule an Appointment",
+      },
+      forms: {
+        title: "Complete your patient forms",
+        body: "Fill out the office’s patient intake paperwork online before you arrive.",
+        button: "Complete Patient Forms",
+      },
     },
 
-    resources: {
-      // Eyebrow and heading preserved from the original forms section.
-      eyebrow: "Patient Paperwork",
-      heading: "Download patient forms",
-      // Original intent preserved ("complete forms at home and bring them or
-      // fax them"), updated so the digital and offline options are both clear.
-      body: "Complete forms in the comfort of your home and bring them to your appointment — or send them to the office by email or fax.",
-      downloadLabel: "Download PDF",
-      downloadAriaLabel: "Download {title} (PDF)",
-      externalLabel: "Open online form",
-      externalAriaLabel: "Open {title} (opens in a new tab)",
-      pdfComingSoon: "PDF coming soon",
-      externalComingSoon: "Online form coming soon",
-      // Items pair by id with src/data/patient-forms.ts. All four form names
-      // and descriptions are preserved from the original Patient Center.
+    bring: {
+      eyebrow: "What to Bring",
+      heading: "Bring these to your appointment",
+      body: "After completing your patient forms online, please bring:",
       items: [
-        {
-          id: "new-patient-intake",
-          title: "New Patient Intake Form",
-          description:
-            "Complete this form before your first visit. Covers personal information, medical history, and current symptoms.",
-        },
-        {
-          id: "personal-injury-questionnaire",
-          title: "Personal Injury Questionnaire",
-          description:
-            "For patients involved in auto accidents or personal injury cases. Documents mechanism of injury and symptom onset.",
-        },
-        {
-          id: "insurance-patient-form",
-          title: "Insurance Patient Form",
-          description:
-            "Covers your health insurance information and authorizations for billing. Required for all insured patients.",
-        },
-        {
-          id: "financial-policy-hipaa",
-          title: "Financial Policy & HIPAA Notice",
-          description:
-            "Our office financial policy and HIPAA privacy practices notice. Required for all new patients.",
-        },
+        "A valid photo ID",
+        "Your insurance card",
+        "Any imaging (X-ray, MRI) films or reports related to your condition",
       ],
-    },
-
-    submission: {
-      eyebrow: "Submitting Your Forms",
-      heading: "Choose the option that works best for you",
-      email: {
-        title: "Email the completed form",
-        body: "Save the completed document and attach it to an email addressed to the office.",
-        subject: "Completed Patient Form",
-        linkAriaLabel: "Email the office at {address}",
-      },
-      fax: {
-        title: "Send it by fax",
-        body: "Fax the completed form to the office using the number below.",
-      },
-      print: {
-        title: "Print and bring it with you",
-        body: "Print the completed form and bring it to the office at your appointment.",
-      },
     },
 
     insurance: {
@@ -746,14 +685,13 @@ const en = {
     },
 
     faq: {
-      // Eyebrow and heading preserved from the original FAQ section.
       eyebrow: "FAQs",
       heading: "Common questions",
       items: [
         {
           question: "What should I bring to my first appointment?",
           answer:
-            "Please bring your completed intake forms, a valid photo ID, your insurance card, and any imaging (X-ray, MRI) films or reports related to your condition.",
+            "Please complete your patient forms online before your visit, then bring a valid photo ID, your insurance card, and any imaging (X-ray, MRI) films or reports related to your condition.",
         },
         {
           question: "Do you accept my insurance?",
@@ -766,40 +704,59 @@ const en = {
             "We advocate for short-term, focused treatment plans designed to get you relief and correction as efficiently as possible. Most patients see significant improvement within a few weeks.",
         },
         {
+          question: "How do I complete my patient forms?",
+          answer:
+            "Open the Patient Forms page on this website and complete the office’s patient intake paperwork online before your appointment. If you have trouble with the form, call the office at (908) 497-9440.",
+        },
+        {
           question: "Can I complete the forms on my phone?",
           answer:
-            "Yes. Our forms are editable PDFs that can be opened, completed, and saved directly on most modern phones and tablets without installing any additional software.",
-        },
-        {
-          question: "How do I save a completed form?",
-          answer:
-            "Use your PDF application’s save, save a copy, or share option. Confirm that your information remains visible after saving before submitting the document.",
-        },
-        {
-          question: "How can I submit my forms?",
-          answer:
-            "You may email the saved document to the office, fax it to (908) 497-9442, or print it and bring it to your appointment.",
+            "Yes. The patient forms open in your web browser, so you can complete them on a phone, tablet, or computer.",
         },
       ],
     },
 
     cta: {
       heading: "Need help before your visit?",
-      body: "Contact the office with questions about forms, insurance, or preparing for your appointment.",
+      body: "Contact the office with questions about scheduling, patient forms, insurance, or preparing for your appointment.",
       contactButton: "Contact the Office",
-      appointmentButton: "Request Appointment",
+      appointmentButton: "Schedule an Appointment",
     },
   },
 
   contact: {
     metaTitle: "Contact",
     metaDescription:
-      "Contact Clark Spine and Pain Relief in Clark, New Jersey. Call (908) 497-9440 or request an appointment online.",
+      "Contact Clark Spine and Pain Relief in Clark, New Jersey. Call (908) 497-9440, send us a message, or schedule an appointment online.",
     heroEyebrow: "Contact",
     heroTitle: "Visit or contact our office",
     heroSubtitle:
       "Have a question, need directions, or want to schedule an appointment? Contact Clark Spine and Pain Relief and our team will be happy to assist you.",
-    infoHeading: "Practice information",
+    methods: {
+      eyebrow: "Get in Touch",
+      heading: "How can we help?",
+      description: "Reach the office the way that works best for you.",
+      call: {
+        title: "Call the office",
+        body: "Talk with our team about appointments, insurance, or your visit.",
+      },
+      schedule: {
+        title: "Schedule online",
+        body: "Choose an appointment time with our online scheduler.",
+        action: "Schedule an appointment",
+      },
+      message: {
+        title: "Send a message",
+        body: "Send the office a question and our team will follow up.",
+        action: "Write to us",
+      },
+    },
+    visit: {
+      eyebrow: "Visit Us",
+      heading: "Visit the office",
+      description:
+        "Our office is in Marcus Plaza on Westfield Avenue in Clark, New Jersey.",
+    },
     hoursHeading: "Office hours",
     hoursNote:
       "Tuesday, Thursday, and Saturday visits are by appointment only — please call to schedule. Call to confirm holiday hours or same-day availability.",
@@ -807,12 +764,10 @@ const en = {
     faxLabel: "Fax",
     addressLabel: "Address",
     directions: "Get directions",
-    emergencyNotice:
-      "If you are experiencing a medical emergency, call 911 or go to the nearest emergency room. Please do not use this website to report an emergency.",
     location: {
       mapTitle: "Map showing Clark Spine and Pain Relief in Clark, New Jersey",
     },
-    findingHeading: "Finding Our Office",
+    findingHeading: "Finding our office",
     findingIntro:
       "Use these photos to identify the plaza and office entrance when you arrive.",
     buildingLabel: "Marcus Plaza",
@@ -834,21 +789,18 @@ const en = {
       counter: "Image {current} of {total}",
       dialogLabel: "Office location photos",
     },
-    cta: {
-      heading: "Request an appointment",
-      body: "Send a request through our secure form and our team will be in touch to confirm your visit.",
-      button: "Go to the appointment form",
-    },
+    chatNote:
+      "You can also send the office a message using the chat button on this website. A team member follows up by text message.",
   },
 
-  inquiry: {
-    metaTitle: "Request an Appointment",
-    metaDescription:
-      "Request an appointment with Clark Spine and Pain Relief in Clark, New Jersey using our secure online form.",
-    heroEyebrow: "Request an Appointment",
-    heroTitle: "Request an appointment",
-    heroSubtitle:
-      "Complete the form and our team will contact you to confirm your visit.",
+  contactForm: {
+    heading: "Send us a message",
+    eyebrow: "Write to Us",
+    callHint: "Prefer to talk with someone?",
+    intro:
+      "Questions about our services, insurance, or your visit? Send the office a message and our team will follow up.",
+    scheduleHint: "Want to book a visit?",
+    scheduleLink: "Schedule an appointment online",
     emergencyNotice:
       "Do not use this form for medical emergencies or to share sensitive medical details. If this is an emergency, call 911. Submitting this form does not create a doctor–patient relationship.",
     form: {
@@ -861,9 +813,9 @@ const en = {
       subject: "Subject",
       message: "Message",
       messageHint: "Please tell us briefly how we can help.",
-      submit: "Send request",
+      submit: "Send message",
       submitting: "Sending…",
-      privacyNote: "We use your information only to respond to your request.",
+      privacyNote: "We use your information only to respond to your message.",
       turnstileLabel: "Security verification",
       errorSummaryTitle: "Please review the form",
       errors: {
@@ -882,15 +834,61 @@ const en = {
           "We couldn’t reach the server. Please check your connection and try again.",
       },
     },
-    thankYou: {
-      metaTitle: "Thank You",
-      metaDescription: "Your appointment request has been received.",
-      title: "Thank you — your request was received",
-      body: "We’ve received your request and will be in touch to confirm your visit. A confirmation email is on its way.",
-      emergencyNote:
-        "Remember: if you are experiencing a medical emergency, call 911 or go to the nearest emergency room.",
-      backHome: "Back to homepage",
-      viewServices: "View our services",
+    success: {
+      title: "Thank you — your message was sent",
+      body: "Our team will follow up with you. A confirmation email is on its way.",
+      sendAnother: "Send another message",
+    },
+  },
+
+  schedule: {
+    metaTitle: "Schedule an Appointment",
+    metaDescription:
+      "Schedule an appointment with Clark Spine and Pain Relief in Clark, New Jersey online, or call (908) 497-9440.",
+    heroEyebrow: "Online Scheduling",
+    heroTitle: "Schedule an appointment",
+    heroSubtitle:
+      "Choose an appointment time online, or call the office and our team will help you.",
+    emergencyNotice:
+      "Do not use online scheduling for medical emergencies. If this is an emergency, call 911 or go to the nearest emergency room.",
+    // Shown only where non-empty (Spanish): the scheduler displays in English.
+    languageNote: "",
+    phoneHeading: "Prefer to call?",
+    phoneBody:
+      "Call the office to schedule by phone or if you need help with online scheduling.",
+    noscript:
+      "Online scheduling requires JavaScript. Please enable JavaScript or call the office to schedule your appointment.",
+    embed: {
+      region: "Online appointment scheduler",
+      loading: "Loading the online scheduler…",
+      failedTitle: "The online scheduler could not be loaded",
+      failedBody:
+        "Please try again later, or call the office to schedule your appointment.",
+      call: "Call",
+    },
+  },
+
+  patientForms: {
+    metaTitle: "Patient Forms",
+    metaDescription:
+      "Complete your patient intake forms for Clark Spine and Pain Relief online before your visit.",
+    heroEyebrow: "Patient Center",
+    heroTitle: "Patient forms",
+    heroSubtitle:
+      "Complete the office’s patient intake paperwork online before your appointment.",
+    // Shown only where non-empty (Spanish): the intake form displays in English.
+    languageNote: "",
+    phoneHeading: "Need help with your forms?",
+    phoneBody: "Call the office if you have questions or trouble completing the form.",
+    noscript:
+      "The online patient form requires JavaScript. Please enable JavaScript or call the office for help with your paperwork.",
+    embed: {
+      region: "Online patient intake form",
+      loading: "Loading the patient intake form…",
+      failedTitle: "The patient intake form could not be loaded",
+      failedBody:
+        "Please try again later, or call the office for help with your paperwork.",
+      call: "Call",
     },
   },
 
@@ -898,7 +896,7 @@ const en = {
     navLabel: "Privacy Policy",
     metaTitle: "Privacy Policy",
     metaDescription:
-      "How Clark Spine and Pain Relief handles information submitted through this website.",
+      "How Clark Spine and Pain Relief handles information you provide through this website, its contact form, and its scheduling, patient form, and chat tools.",
     title: "Privacy Policy",
     lastUpdatedLabel: "Last updated",
     lastUpdated: "This policy is under review and pending final approval.",
@@ -908,33 +906,42 @@ const en = {
       {
         heading: "Information we collect",
         body: [
-          "When you use the appointment request form, we collect the information you choose to submit: your name, email address, phone number, a subject, and your message.",
-          "Please do not submit sensitive medical information or details of a medical emergency through this website.",
+          "When you use the contact form on this website, we collect the information you choose to submit: your name, email address, phone number, a subject, and your message.",
+          "This website does not receive or store the information you enter into the scheduling, patient form, or chat tools described below.",
+          "Please do not share sensitive medical information or details of a medical emergency through the contact form or the website chat.",
+        ],
+      },
+      {
+        heading: "Online scheduling, patient forms, and chat",
+        body: [
+          "Online appointment scheduling, the online patient intake form, and the website chat are provided by Aloha (Review Wave), a third-party service used by the practice. Information you enter in these tools is sent to that provider for the practice.",
+          "The provider’s own terms and privacy policy also apply to information you enter in these tools. These tools may store limited information in your browser, for example to keep your place in the scheduler.",
+          "If you send a message through the chat, the office may follow up with you by text message.",
         ],
       },
       {
         heading: "How we use your information",
         body: [
-          "We use the information you submit only to respond to your request and to contact you about your inquiry.",
+          "We use contact form messages only to respond to you. The practice uses the information you provide through the scheduling, patient form, and chat tools to schedule appointments, prepare for your visit, and respond to your questions.",
           "We do not sell your information, and we do not use it for advertising.",
         ],
       },
       {
-        heading: "Service providers",
+        heading: "Contact form service providers",
         body: [
-          "We use trusted third-party services to operate the form: an email delivery provider to send your message to the office, a security service to help prevent automated abuse, and a rate-limiting service to protect the form. These providers process limited technical information on our behalf.",
+          "We use trusted third-party services to operate the contact form: an email delivery provider to send your message to the office, a security service to help prevent automated abuse, and a rate-limiting service to protect the form. These providers process limited technical information on our behalf.",
         ],
       },
       {
         heading: "Data retention",
         body: [
-          "Inquiry messages are retained by the office only as long as needed to respond to and manage your request.",
+          "Contact form messages are retained by the office only as long as needed to respond to and manage your request.",
         ],
       },
       {
         heading: "Contact",
         body: [
-          "For questions about this policy or about information you submitted through this website, please contact the office by phone.",
+          "For questions about this policy or about information you provided through this website, please contact the office by phone.",
         ],
       },
     ],

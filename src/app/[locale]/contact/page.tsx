@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Printer, SquareParking } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Printer,
+  Send,
+  SquareParking,
+} from "lucide-react";
 import { notFound } from "next/navigation";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
+import { InquiryForm } from "@/components/forms/InquiryForm";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { PageHero } from "@/components/sections/PageHero";
 import { PracticeLocationGallery } from "@/components/sections/PracticeLocationGallery";
+import { AnimateIn } from "@/components/ui/AnimateIn";
 import { ButtonLink } from "@/components/ui/Button";
-import { EmergencyNotice } from "@/components/ui/EmergencyNotice";
 import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { practice, formattedAddress } from "@/data/practice";
+import { turnstileSiteKey } from "@/lib/public-env";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { localePath } from "@/lib/routes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
+
+type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
 export async function generateMetadata({
   params,
@@ -34,6 +47,15 @@ export async function generateMetadata({
   });
 }
 
+/**
+ * Contact page, organized as one journey (it ends on the form and its
+ * alternatives, so there is no closing CTA band here):
+ *  1. How can we help? — the three ways to reach the office (call, schedule
+ *     online, send a message), with the chat as a supplement.
+ *  2. Visit the office — office hours first (they lead on phones), then the
+ *     map, address, and directions; then the entrance photos.
+ *  3. Send us a message — the general contact form with its alternatives.
+ */
 export default async function ContactPage({
   params,
 }: {
@@ -42,7 +64,59 @@ export default async function ContactPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionary(locale);
-  const { contact } = dict;
+  const { contact, contactForm } = dict;
+  const scheduleHref = localePath(locale, "schedule");
+
+  const methods: {
+    icon: IconComponent;
+    title: string;
+    body: string;
+    detail?: ReactNode;
+    action: ReactNode;
+  }[] = [
+    {
+      icon: Phone,
+      title: contact.methods.call.title,
+      body: contact.methods.call.body,
+      detail: (
+        <p className="text-muted mt-3 flex items-center gap-2 text-sm">
+          <Printer aria-hidden className="size-4 shrink-0" />
+          <span>
+            {contact.faxLabel}: {practice.fax.display}
+          </span>
+        </p>
+      ),
+      action: (
+        <a href={practice.phone.href} className={actionLinkClass}>
+          <span className="sr-only">{contact.phoneLabel}: </span>
+          {practice.phone.display}
+        </a>
+      ),
+    },
+    {
+      icon: CalendarCheck,
+      title: contact.methods.schedule.title,
+      body: contact.methods.schedule.body,
+      // Plain anchor: the scheduler page needs a full document load.
+      action: (
+        <a href={scheduleHref} className={actionLinkClass}>
+          {contact.methods.schedule.action}
+          <ArrowRight aria-hidden className="size-4" />
+        </a>
+      ),
+    },
+    {
+      icon: Send,
+      title: contact.methods.message.title,
+      body: contact.methods.message.body,
+      action: (
+        <a href="#contact-form" className={actionLinkClass}>
+          {contact.methods.message.action}
+          <ArrowRight aria-hidden className="size-4" />
+        </a>
+      ),
+    },
+  ];
 
   return (
     <>
@@ -62,91 +136,56 @@ export default async function ContactPage({
         }
       />
 
-      {/* Practice information + office hours */}
-      <Section>
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
-          {/* Practice information card */}
-          <div className="border-line bg-surface shadow-card min-w-0 rounded-lg border p-6 sm:p-8">
-            <h2 className="text-2xl">{contact.infoHeading}</h2>
-            <dl className="mt-6 space-y-6">
-              <InfoRow icon={Phone} label={contact.phoneLabel}>
-                <a
-                  href={practice.phone.href}
-                  className="text-ink hover:text-brand-700 text-lg font-medium"
-                >
-                  {practice.phone.display}
-                </a>
-              </InfoRow>
-              <InfoRow icon={Printer} label={contact.faxLabel}>
-                <span className="text-ink text-lg">{practice.fax.display}</span>
-              </InfoRow>
-              <InfoRow icon={MapPin} label={contact.addressLabel}>
-                <span className="text-ink text-lg">{formattedAddress()}</span>
-                <div className="mt-3">
-                  <ButtonLink
-                    href={practice.mapsUrl}
-                    variant="outline"
-                    size="md"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MapPin aria-hidden="true" className="size-4" />
-                    {contact.directions}
-                  </ButtonLink>
+      {/* 1. Ways to reach the office */}
+      <Section ariaLabelledby="methods-heading">
+        <SectionHeading
+          id="methods-heading"
+          eyebrow={contact.methods.eyebrow}
+          title={contact.methods.heading}
+          description={contact.methods.description}
+        />
+        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          {methods.map((method, index) => (
+            <li key={method.title} className="min-w-0">
+              <AnimateIn delay={index * 0.06} className="h-full">
+                <div className="border-line bg-surface shadow-card flex h-full min-w-0 flex-col rounded-lg border p-6 sm:p-8">
+                  <span className="bg-brand-50 text-brand-600 inline-flex size-12 items-center justify-center rounded-md">
+                    <method.icon aria-hidden className="size-6" />
+                  </span>
+                  <h3 className="mt-4 text-xl">{method.title}</h3>
+                  <p className="text-ink-soft mt-2">{method.body}</p>
+                  {method.detail}
+                  {/* Spacer keeps every card's action row on one baseline. */}
+                  <div className="flex-1" />
+                  <div className="border-line mt-6 border-t pt-4">{method.action}</div>
                 </div>
-              </InfoRow>
-            </dl>
+              </AnimateIn>
+            </li>
+          ))}
+        </ul>
+        {/* Chat supplements (does not replace) the office contact methods. */}
+        <div
+          role="note"
+          className="border-line bg-surface-subtle mt-8 flex items-start gap-3 rounded-md border p-4"
+        >
+          <MessageCircle aria-hidden className="text-brand-600 mt-0.5 size-5 shrink-0" />
+          <p className="text-ink-soft text-sm">{contact.chatNote}</p>
+        </div>
+      </Section>
 
-            {/* Embedded Google Map (keyless iframe) inside the card. Fixed
-                height prevents layout shift and keeps the card from towering
-                over the office-hours card; lazy-loaded so it never blocks
-                first paint. Rounded/border match the card's own language. */}
-            <div className="border-line mt-6 h-56 w-full overflow-hidden rounded-lg border sm:h-64">
-              <iframe
-                title={contact.location.mapTitle}
-                src={practice.mapsEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                className="h-full w-full"
-              />
-            </div>
+      {/* 2. Location, hours, and finding the entrance */}
+      <Section tone="subtle" ariaLabelledby="visit-heading">
+        <SectionHeading
+          id="visit-heading"
+          eyebrow={contact.visit.eyebrow}
+          title={contact.visit.heading}
+          description={contact.visit.description}
+        />
 
-            {/* Compact photo aid: two clickable thumbnails that open the
-                accessible lightbox. Kept small so they stay secondary to the
-                contact details and map. */}
-            <h3 className="text-ink mt-6 flex items-center gap-2 text-sm font-semibold">
-              <MapPin aria-hidden="true" className="text-brand-600 size-4" />
-              {contact.findingHeading}
-            </h3>
-            <p className="text-muted mt-1.5 text-sm">{contact.findingIntro}</p>
-            <div className="mt-4">
-              <PracticeLocationGallery
-                buildingAlt={contact.buildingImageAlt}
-                doorAlt={contact.doorImageAlt}
-                buildingLabel={contact.buildingLabel}
-                doorLabel={contact.doorLabel}
-                buildingHint={contact.buildingHint}
-                doorHint={contact.doorHint}
-                buildingCaption={contact.buildingCaption}
-                doorCaption={contact.doorCaption}
-                viewBuildingLabel={contact.viewBuildingPhoto}
-                viewDoorLabel={contact.viewDoorPhoto}
-                lightboxLabels={contact.lightbox}
-              />
-            </div>
-            <p className="text-muted mt-3 flex items-center gap-2 text-sm">
-              <SquareParking
-                aria-hidden="true"
-                className="text-brand-600 size-4 shrink-0"
-              />
-              {contact.parkingNote}
-            </p>
-          </div>
-
-          {/* Office hours card */}
-          <div className="border-line bg-surface shadow-card min-w-0 rounded-lg border p-6 sm:p-8">
-            <h2 className="text-2xl">{contact.hoursHeading}</h2>
+        <div className="mt-10 grid gap-6 lg:grid-cols-5 lg:items-stretch">
+          {/* Office hours */}
+          <div className="border-line bg-surface shadow-card min-w-0 rounded-lg border p-6 sm:p-8 lg:col-span-2">
+            <h3 className="text-2xl">{contact.hoursHeading}</h3>
             <dl className="divide-line mt-6 divide-y">
               {practice.hours.map((h) => (
                 <div
@@ -172,41 +211,132 @@ export default async function ContactPage({
             </dl>
             <p className="text-muted mt-6 text-sm">{contact.hoursNote}</p>
           </div>
+          {/* Map + address + directions */}
+          <div className="border-line bg-surface shadow-card flex min-w-0 flex-col overflow-hidden rounded-lg border lg:col-span-3">
+            {/* Fixed height prevents layout shift; lazy so it never blocks
+                first paint. Keyless embed (no API key / paid JS SDK). */}
+            <div className="border-line h-56 w-full border-b sm:h-72 lg:h-auto lg:flex-1">
+              <iframe
+                title={contact.location.mapTitle}
+                src={practice.mapsEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="block h-full min-h-56 w-full"
+              />
+            </div>
+            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div className="flex min-w-0 items-start gap-4">
+                <IconChip icon={MapPin} />
+                <div className="min-w-0">
+                  <h3 className="text-muted text-sm font-semibold">
+                    {contact.addressLabel}
+                  </h3>
+                  <p className="text-ink mt-0.5 text-lg">{formattedAddress()}</p>
+                  <p className="text-muted mt-1 flex items-center gap-2 text-sm">
+                    <SquareParking
+                      aria-hidden
+                      className="text-brand-600 size-4 shrink-0"
+                    />
+                    {contact.parkingNote}
+                  </p>
+                </div>
+              </div>
+              <ButtonLink
+                href={practice.mapsUrl}
+                variant="outline"
+                size="md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 self-start sm:self-center"
+              >
+                <MapPin aria-hidden="true" className="size-4" />
+                {contact.directions}
+              </ButtonLink>
+            </div>
+          </div>
         </div>
 
-        <EmergencyNotice message={contact.emergencyNotice} className="mt-12" />
+        {/* Entrance photos */}
+        <div className="mt-12 grid gap-6 lg:grid-cols-5 lg:items-center">
+          <div className="min-w-0 lg:col-span-3">
+            <h3 className="text-2xl">{contact.findingHeading}</h3>
+            <p className="text-ink-soft mt-3">{contact.findingIntro}</p>
+          </div>
+          <div className="w-full max-w-md min-w-0 lg:col-span-2 lg:max-w-none">
+            <PracticeLocationGallery
+              buildingAlt={contact.buildingImageAlt}
+              doorAlt={contact.doorImageAlt}
+              buildingLabel={contact.buildingLabel}
+              doorLabel={contact.doorLabel}
+              buildingHint={contact.buildingHint}
+              doorHint={contact.doorHint}
+              buildingCaption={contact.buildingCaption}
+              doorCaption={contact.doorCaption}
+              viewBuildingLabel={contact.viewBuildingPhoto}
+              viewDoorLabel={contact.viewDoorPhoto}
+              lightboxLabels={contact.lightbox}
+            />
+          </div>
+        </div>
       </Section>
 
-      <CtaBand
-        heading={contact.cta.heading}
-        body={contact.cta.body}
-        button={contact.cta.button}
-        href={localePath(locale, "inquiry")}
-        callLabel={dict.common.call}
-      />
+      {/* 3. General contact form (first-party; server route keeps all controls). */}
+      <Section
+        id="contact-form"
+        ariaLabelledby="contact-form-heading"
+        className="scroll-mt-20"
+      >
+        <div className="grid gap-10 lg:grid-cols-5 lg:gap-12">
+          <div className="min-w-0 lg:col-span-2">
+            <SectionHeading
+              id="contact-form-heading"
+              eyebrow={contactForm.eyebrow}
+              title={contactForm.heading}
+              description={contactForm.intro}
+            />
+            <ul className="mt-8 space-y-5">
+              <li className="flex items-start gap-4">
+                <IconChip icon={CalendarCheck} />
+                <div className="min-w-0">
+                  <p className="text-ink font-medium">{contactForm.scheduleHint}</p>
+                  {/* Plain anchor: the scheduler page needs a full document load. */}
+                  <a href={scheduleHref} className={actionLinkClass}>
+                    {contactForm.scheduleLink}
+                    <ArrowRight aria-hidden className="size-4" />
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-4">
+                <IconChip icon={Phone} />
+                <div className="min-w-0">
+                  <p className="text-ink font-medium">{contactForm.callHint}</p>
+                  <a href={practice.phone.href} className={actionLinkClass}>
+                    <span className="sr-only">{dict.common.call}: </span>
+                    {practice.phone.display}
+                  </a>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div className="border-line bg-surface shadow-card min-w-0 rounded-lg border p-6 sm:p-8 lg:col-span-3">
+            <InquiryForm locale={locale} copy={contactForm} siteKey={turnstileSiteKey} />
+          </div>
+        </div>
+      </Section>
     </>
   );
 }
 
-/** One labeled contact row: a brand-tinted icon chip, a label, and its value. */
-function InfoRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  label: string;
-  children: React.ReactNode;
-}) {
+const actionLinkClass =
+  "text-link hover:text-link-hover inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline";
+
+/** Brand-tinted decorative icon chip shared by the address and alternatives. */
+function IconChip({ icon: Icon }: { icon: IconComponent }) {
   return (
-    <div className="flex items-start gap-4">
-      <span className="bg-brand-50 text-brand-600 mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-md">
-        <Icon aria-hidden className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <dt className="text-muted text-sm font-semibold">{label}</dt>
-        <dd className="mt-0.5">{children}</dd>
-      </div>
-    </div>
+    <span className="bg-brand-50 text-brand-600 mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-md">
+      <Icon aria-hidden className="size-5" />
+    </span>
   );
 }

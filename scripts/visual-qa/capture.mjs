@@ -81,15 +81,24 @@ async function maybeStartServer() {
 async function settlePage(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await Promise.all(
-      Array.from(document.images)
-        .filter((img) => !img.complete)
-        .map((img) =>
-          img.decode().catch(() => {
-            /* broken images are asserted separately */
-          }),
-        ),
-    );
+    // Only images in the captured viewport: a lazy image below the fold never
+    // starts loading, so its decode() would never settle. The 10s cap keeps a
+    // stalled request from hanging the whole run.
+    const inViewport = (img) => {
+      const r = img.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+    };
+    const decodes = Array.from(document.images)
+      .filter((img) => !img.complete && inViewport(img))
+      .map((img) =>
+        img.decode().catch(() => {
+          /* broken images are asserted separately */
+        }),
+      );
+    await Promise.race([
+      Promise.all(decodes),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]);
   });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(150);
@@ -104,9 +113,17 @@ function collectMetrics(page) {
       innerHeight: window.innerHeight,
       scrollY: window.scrollY,
       heroBottom: hero ? Math.round(hero.getBoundingClientRect().bottom) : null,
+      // Broken = a finished load with no pixels (anywhere on the page), or an
+      // image inside the captured viewport that has still not loaded after
+      // settling. Lazy images below the fold that are merely mid-download
+      // (Chrome preloads within a distance of the viewport) are not broken.
       brokenImages: Array.from(document.images)
-        .filter((img) => !img.complete || img.naturalWidth === 0)
-        .map((img) => img.src),
+        .filter((img) => {
+          const r = img.getBoundingClientRect();
+          const visible = r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+          return (img.complete && img.naturalWidth === 0) || (visible && !img.complete);
+        })
+        .map((img) => img.currentSrc || img.src),
       hasHamburger:
         window.innerWidth < 1280
           ? Boolean(
@@ -182,12 +199,41 @@ async function interactiveSmoke({ page, scenario, failures }) {
     }
   }
 
-  // Inquiry: form present (Turnstile widget may need a site key).
-  if (scenario.routeSlug === "inquiry" && scenario.width === 390) {
-    const form = page.locator("form");
-    if (!(await form.count())) {
-      failures.push(`${label}: inquiry form missing`);
+  // Aloha embed pages: dedicated widget host plus a visible phone alternative
+  // (the vendor widget itself is network-dependent and checked separately).
+  if (
+    (scenario.routeSlug === "schedule" || scenario.routeSlug === "patient-forms") &&
+    scenario.width === 390
+  ) {
+    const widget = scenario.routeSlug === "schedule" ? "scheduler" : "intake";
+    if ((await page.locator(`main [data-embed="${widget}"]`).count()) !== 1) {
+      failures.push(`${label}: ${widget} embed host missing or duplicated`);
     }
+    if (!(await page.locator('main a[href^="tel:"]').first().isVisible())) {
+      failures.push(`${label}: telephone alternative not visible`);
+    }
+  }
+
+  // Contact: general contact form present (Turnstile may need a site key).
+  if (scenario.routeSlug === "contact" && scenario.width === 390) {
+    if ((await page.locator("main form").count()) !== 1) {
+      failures.push(`${label}: contact form missing or duplicated`);
+    }
+  }
+
+  // Patient Center: prominent links to scheduling and the patient-forms page.
+  if (scenario.routeSlug === "patient-center" && scenario.width === 390) {
+    for (const target of ["schedule", "patient-forms"]) {
+      const href = `/${scenario.locale}/${target}`;
+      if (!(await page.locator(`main a[href="${href}"]`).count())) {
+        failures.push(`${label}: Patient Center link to ${href} missing`);
+      }
+    }
+  }
+
+  // Shared chat: the vendor launcher must never be duplicated.
+  if ((await page.locator("#rws-icon-load-chat-btn").count()) > 1) {
+    failures.push(`${label}: chat launcher duplicated`);
   }
 }
 

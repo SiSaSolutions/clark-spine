@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
  * Active state is not conveyed by color alone — the active item also carries a
  * visible underline/weight change.
  *
- * A nested route marks its parent nav item active (e.g. `/en/inquiry/thank-you`
- * keeps the Request Appointment item current). `exact` opts out of that, which
+ * A nested route marks its parent nav item active (e.g. `/en/services/…`
+ * keeps the Services item current). `exact` opts out of that, which
  * the home item needs: its href is just the locale prefix, so every page on the
  * site sits underneath it.
  */

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import type { Locale } from "@/i18n/locales";
 import { locales } from "@/i18n/locales";
+import { requiresDocumentNavigation } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 /**
@@ -64,8 +65,11 @@ export function LanguageSelector({
       />
       {locales.map((locale) => {
         const isCurrent = locale === currentLocale;
+        // Pages hosting a vendor embed switch language with a full document
+        // load so the embed initializes fresh (see requiresDocumentNavigation).
+        const Anchor = requiresDocumentNavigation(hrefFor(locale)) ? "a" : Link;
         return (
-          <Link
+          <Anchor
             key={locale}
             href={hrefFor(locale)}
             hrefLang={locale}
@@ -78,7 +82,7 @@ export function LanguageSelector({
             )}
           >
             {labels[locale]}
-          </Link>
+          </Anchor>
         );
       })}
     </div>

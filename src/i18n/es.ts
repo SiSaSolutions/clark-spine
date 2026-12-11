@@ -39,7 +39,8 @@ const es: Dictionary = {
     autoAccidents: "Atención por Accidentes",
     patientCenter: "Centro del Paciente",
     contact: "Contacto",
-    inquiry: "Solicitar Cita",
+    schedule: "Programar Cita",
+    patientForms: "Formularios para Pacientes",
   },
 
   footer: {
@@ -66,7 +67,7 @@ const es: Dictionary = {
   home: {
     metaTitle: "Clark Spine and Pain Relief | Quiropráctico en Clark, NJ",
     metaDescription:
-      "Atención quiropráctica para el dolor de espalda, cuello, ciática y lesiones por accidentes de auto en Clark, Nueva Jersey. Dr. James Garabo, DC. Solicite una cita hoy.",
+      "Atención quiropráctica para el dolor de espalda, cuello, ciática y lesiones por accidentes de auto en Clark, Nueva Jersey. Dr. James Garabo, DC. Programe una cita hoy.",
     hero: {
       eyebrow: "Aceptando nuevos pacientes · Clark, NJ",
       titleSegments: [
@@ -78,7 +79,7 @@ const es: Dictionary = {
         "Atención con experiencia para el latigazo cervical, el dolor de cuello, el dolor de espalda, la ciática y otras lesiones tras un accidente de vehículo motorizado — además de atención quiropráctica habitual para la columna y el dolor.",
       provider: "Dr. James Garabo, DC",
       providerNote: "Trauma Qualified · MRI Qualified · Más de 35 años de experiencia",
-      primaryCta: "Solicitar una Cita",
+      primaryCta: "Programar una Cita",
       secondaryCta: "Atención de Accidentes",
       callLabel: "o llame al",
     },
@@ -112,7 +113,7 @@ const es: Dictionary = {
       ],
       note: "La práctica ha atendido a pacientes de accidentes de vehículo motorizado en Nueva Jersey por más de tres décadas.",
       primaryCta: "Atención de Accidentes",
-      secondaryCta: "Solicitar una Cita",
+      secondaryCta: "Programar una Cita",
     },
     services: {
       eyebrow: "Lo Que Tratamos",
@@ -164,8 +165,8 @@ const es: Dictionary = {
       heading: "Un camino claro hacia el alivio",
       steps: [
         {
-          title: "Solicite una cita",
-          body: "Llame a la oficina o envíe una solicitud por nuestro formulario. Los nuevos pacientes son bienvenidos.",
+          title: "Programe una cita",
+          body: "Programe en línea o llame a la oficina. Los nuevos pacientes son bienvenidos.",
         },
         {
           title: "Evaluación en la oficina",
@@ -183,8 +184,8 @@ const es: Dictionary = {
     },
     cta: {
       heading: "¿Listo para comenzar?",
-      body: "Solicite una cita y nuestro equipo se comunicará con usted para confirmar su visita.",
-      button: "Solicitar una Cita",
+      body: "Programe una cita en línea o llame a la oficina y nuestro equipo le ayudará a encontrar un horario.",
+      button: "Programar una Cita",
     },
   },
 
@@ -498,8 +499,8 @@ const es: Dictionary = {
     },
     cta: {
       heading: "¿Sufre de dolor o se recupera de un accidente?",
-      body: "Solicite una cita y le ayudaremos a encontrar un camino hacia el alivio.",
-      button: "Solicitar una Cita",
+      body: "Programe una cita y le ayudaremos a encontrar un camino hacia el alivio.",
+      button: "Programar una Cita",
     },
   },
 
@@ -619,104 +620,47 @@ const es: Dictionary = {
     },
     cta: {
       heading: "¿Estuvo en un accidente?",
-      body: "Solicite una cita para una evaluación rápida.",
-      button: "Solicitar una Cita",
+      body: "Programe una cita para una evaluación rápida.",
+      button: "Programar una Cita",
     },
   },
 
-  // Contenido preservado del Centro de Pacientes original (lista de
-  // formularios, instrucciones de fax, preguntas frecuentes, seguros),
-  // reorganizado y ampliado con el nuevo flujo bilingüe de formularios.
+  // Centro del Paciente: un centro de preparación para la visita. Las citas y los
+  // formularios para pacientes los proporciona Aloha (ver /schedule y
+  // /patient-forms); el contenido de seguros se conserva. Ver UNVERIFIED.md.
   patientCenter: {
     metaTitle: "Centro del Paciente",
     metaDescription:
-      "Acceda a formularios para pacientes, instrucciones de envío, información del seguro y recursos para prepararse para una cita en Clark Spine and Pain Relief.",
+      "Prepárese para su visita a Clark Spine and Pain Relief: programe una cita, complete sus formularios para pacientes en línea y revise qué traer y la información del seguro.",
     heroEyebrow: "Centro del Paciente",
     heroTitle: "Prepárese para su visita",
     heroSubtitle:
-      "Acceda a formularios para pacientes, revise las opciones de envío y encuentre información útil antes de su cita.",
-    heroNote:
-      "Los formularios estarán disponibles en inglés y español y podrán completarse digitalmente o imprimirse.",
+      "Programe su cita, complete sus formularios para pacientes en línea y encuentre lo que necesita saber antes de llegar.",
 
-    workflow: {
-      eyebrow: "Cómo funciona",
-      heading: "Complete sus formularios en cuatro pasos sencillos",
-      body: "Elija el formulario que necesita, complételo cuando le resulte conveniente y envíelo mediante la opción que prefiera.",
-      steps: [
-        {
-          title: "Elija su formulario",
-          body: "Seleccione el documento que necesita en inglés o español.",
-        },
-        {
-          title: "Descárguelo y complételo",
-          body: "Descargue el PDF editable en su teléfono, tableta o computadora e ingrese su información.",
-        },
-        {
-          title: "Guarde el formulario completado",
-          body: "Guarde una copia completada en su dispositivo antes de enviarla o imprimirla.",
-        },
-        {
-          title: "Envíe su formulario",
-          body: "Envíelo por correo electrónico o fax, o imprímalo y llévelo a su cita.",
-        },
-      ],
+    actions: {
+      eyebrow: "Antes de su visita",
+      heading: "Dos pasos para prepararse",
+      schedule: {
+        title: "Programe una cita",
+        body: "Elija un horario de cita en línea o llame al consultorio y nuestro equipo le ayudará.",
+        button: "Programar una Cita",
+      },
+      forms: {
+        title: "Complete sus formularios para pacientes",
+        body: "Llene en línea los formularios de admisión del consultorio antes de llegar.",
+        button: "Completar Formularios",
+      },
     },
 
-    resources: {
-      eyebrow: "Documentos del Paciente",
-      heading: "Descargar formularios del paciente",
-      body: "Complete los formularios en la comodidad de su hogar y tráigalos a su cita — o envíelos al consultorio por correo electrónico o fax.",
-      downloadLabel: "Descargar PDF",
-      downloadAriaLabel: "Descargar {title} (PDF)",
-      externalLabel: "Abrir formulario en línea",
-      externalAriaLabel: "Abrir {title} (se abre en una pestaña nueva)",
-      pdfComingSoon: "PDF próximamente",
-      externalComingSoon: "Formulario en línea próximamente",
+    bring: {
+      eyebrow: "Qué traer",
+      heading: "Traiga lo siguiente a su cita",
+      body: "Después de completar sus formularios para pacientes en línea, por favor traiga:",
       items: [
-        {
-          id: "new-patient-intake",
-          title: "Formulario de Ingreso de Nuevo Paciente",
-          description:
-            "Complete este formulario antes de su primera visita. Incluye información personal, historial médico y síntomas actuales.",
-        },
-        {
-          id: "personal-injury-questionnaire",
-          title: "Cuestionario de Lesión Personal",
-          description:
-            "Para pacientes involucrados en accidentes automovilísticos o casos de lesión personal. Documenta el mecanismo de la lesión y el inicio de los síntomas.",
-        },
-        {
-          id: "insurance-patient-form",
-          title: "Formulario de Paciente Asegurado",
-          description:
-            "Incluye su información de seguro médico y autorizaciones para facturación. Requerido para todos los pacientes asegurados.",
-        },
-        {
-          id: "financial-policy-hipaa",
-          title: "Política Financiera y Aviso HIPAA",
-          description:
-            "La política financiera de nuestra oficina y el aviso de prácticas de privacidad HIPAA. Requerido para todos los nuevos pacientes.",
-        },
+        "Una identificación válida con foto",
+        "Su tarjeta de seguro",
+        "Cualquier imagen (rayos X, MRI) o informes relacionados con su condición",
       ],
-    },
-
-    submission: {
-      eyebrow: "Envío de formularios",
-      heading: "Elija la opción que más le convenga",
-      email: {
-        title: "Envíe el formulario por correo electrónico",
-        body: "Guarde el documento completado y adjúntelo a un correo electrónico dirigido al consultorio.",
-        subject: "Formulario del paciente completado",
-        linkAriaLabel: "Enviar un correo al consultorio a {address}",
-      },
-      fax: {
-        title: "Envíelo por fax",
-        body: "Envíe el formulario completado al consultorio mediante el número que aparece a continuación.",
-      },
-      print: {
-        title: "Imprímalo y llévelo",
-        body: "Imprima el formulario completado y llévelo al consultorio el día de su cita.",
-      },
     },
 
     insurance: {
@@ -756,7 +700,7 @@ const es: Dictionary = {
         {
           question: "¿Qué debo traer a mi primera cita?",
           answer:
-            "Por favor traiga sus formularios de ingreso completados, una identificación válida con foto, su tarjeta de seguro, y cualquier imagen (rayos X, MRI) o informes relacionados con su condición.",
+            "Por favor complete sus formularios para pacientes en línea antes de su visita y traiga una identificación válida con foto, su tarjeta de seguro y cualquier imagen (rayos X, MRI) o informes relacionados con su condición.",
         },
         {
           question: "¿Aceptan mi seguro?",
@@ -769,40 +713,60 @@ const es: Dictionary = {
             "Abogamos por planes de tratamiento enfocados a corto plazo diseñados para brindarle alivio y corrección de manera eficiente. La mayoría de los pacientes ven una mejoría significativa en unas pocas semanas.",
         },
         {
+          question: "¿Cómo completo mis formularios para pacientes?",
+          answer:
+            "Abra la página de Formularios para Pacientes en este sitio web y complete en línea los formularios de admisión del consultorio antes de su cita. El formulario se muestra actualmente en inglés; si necesita ayuda, llame al consultorio al (908) 497-9440.",
+        },
+        {
           question: "¿Puedo completar los formularios en mi teléfono?",
           answer:
-            "Sí. Nuestros formularios son archivos PDF editables que se pueden abrir, completar y guardar directamente en la mayoría de los teléfonos y tabletas modernos sin instalar ningún software adicional.",
-        },
-        {
-          question: "¿Cómo guardo un formulario completado?",
-          answer:
-            "Use la opción de guardar, guardar una copia o compartir de su aplicación de PDF. Confirme que su información continúe visible después de guardar el documento antes de enviarlo.",
-        },
-        {
-          question: "¿Cómo puedo enviar mis formularios?",
-          answer:
-            "Puede enviar el documento guardado por correo electrónico al consultorio, enviarlo por fax al (908) 497-9442, o imprimirlo y llevarlo a su cita.",
+            "Sí. Los formularios para pacientes se abren en su navegador web, así que puede completarlos en un teléfono, una tableta o una computadora.",
         },
       ],
     },
 
     cta: {
       heading: "¿Necesita ayuda antes de su visita?",
-      body: "Comuníquese con el consultorio si tiene preguntas sobre formularios, seguros o cómo prepararse para su cita.",
+      body: "Comuníquese con el consultorio si tiene preguntas sobre citas, formularios para pacientes, seguros o cómo prepararse para su cita.",
       contactButton: "Contactar al consultorio",
-      appointmentButton: "Solicitar una cita",
+      appointmentButton: "Programar una Cita",
     },
   },
 
   contact: {
     metaTitle: "Contacto",
     metaDescription:
-      "Contacte a Clark Spine and Pain Relief en Clark, Nueva Jersey. Llame al (908) 497-9440 o solicite una cita en línea.",
+      "Contacte a Clark Spine and Pain Relief en Clark, Nueva Jersey. Llame al (908) 497-9440, envíenos un mensaje o programe una cita en línea.",
     heroEyebrow: "Contacto",
     heroTitle: "Visite o contacte nuestra oficina",
     heroSubtitle:
       "¿Tiene una pregunta, necesita indicaciones o desea programar una cita? Comuníquese con Clark Spine and Pain Relief y nuestro equipo estará encantado de ayudarle.",
-    infoHeading: "Información de la práctica",
+    methods: {
+      eyebrow: "Comuníquese",
+      heading: "¿Cómo podemos ayudarle?",
+      description:
+        "Comuníquese con el consultorio de la manera que le resulte más conveniente.",
+      call: {
+        title: "Llame al consultorio",
+        body: "Hable con nuestro equipo sobre citas, seguros o su visita.",
+      },
+      schedule: {
+        title: "Programe en línea",
+        body: "Elija un horario de cita con nuestro programador en línea.",
+        action: "Programar una cita",
+      },
+      message: {
+        title: "Envíe un mensaje",
+        body: "Envíe una pregunta al consultorio y nuestro equipo le dará seguimiento.",
+        action: "Escríbanos",
+      },
+    },
+    visit: {
+      eyebrow: "Visítenos",
+      heading: "Visite el consultorio",
+      description:
+        "Nuestro consultorio está en Marcus Plaza, en Westfield Avenue, en Clark, Nueva Jersey.",
+    },
     hoursHeading: "Horario de oficina",
     hoursNote:
       "Las visitas de martes, jueves y sábado son solo con cita — llame para programarla. Llame para confirmar el horario de días feriados o disponibilidad el mismo día.",
@@ -810,8 +774,6 @@ const es: Dictionary = {
     faxLabel: "Fax",
     addressLabel: "Dirección",
     directions: "Cómo llegar",
-    emergencyNotice:
-      "Si tiene una emergencia médica, llame al 911 o acuda a la sala de emergencias más cercana. Por favor, no use este sitio web para reportar una emergencia.",
     location: {
       mapTitle: "Mapa que muestra Clark Spine and Pain Relief en Clark, Nueva Jersey",
     },
@@ -837,21 +799,18 @@ const es: Dictionary = {
       counter: "Imagen {current} de {total}",
       dialogLabel: "Fotos de la ubicación del consultorio",
     },
-    cta: {
-      heading: "Solicite una cita",
-      body: "Envíe una solicitud por nuestro formulario seguro y nuestro equipo se comunicará con usted para confirmar su visita.",
-      button: "Ir al formulario de citas",
-    },
+    chatNote:
+      "También puede enviar un mensaje al consultorio con el botón de chat de este sitio web. Un miembro del equipo le responderá por mensaje de texto. El chat se muestra actualmente en inglés.",
   },
 
-  inquiry: {
-    metaTitle: "Solicitar una Cita",
-    metaDescription:
-      "Solicite una cita con Clark Spine and Pain Relief en Clark, Nueva Jersey mediante nuestro formulario seguro en línea.",
-    heroEyebrow: "Solicitar una Cita",
-    heroTitle: "Solicite una cita",
-    heroSubtitle:
-      "Complete el formulario y nuestro equipo se comunicará con usted para confirmar su visita.",
+  contactForm: {
+    heading: "Envíenos un mensaje",
+    eyebrow: "Escríbanos",
+    callHint: "¿Prefiere hablar con alguien?",
+    intro:
+      "¿Tiene preguntas sobre nuestros servicios, su seguro o su visita? Envíe un mensaje al consultorio y nuestro equipo le dará seguimiento.",
+    scheduleHint: "¿Desea programar una visita?",
+    scheduleLink: "Programe una cita en línea",
     emergencyNotice:
       "No use este formulario para emergencias médicas ni para compartir detalles médicos sensibles. Si es una emergencia, llame al 911. Enviar este formulario no crea una relación médico–paciente.",
     form: {
@@ -864,9 +823,9 @@ const es: Dictionary = {
       subject: "Asunto",
       message: "Mensaje",
       messageHint: "Cuéntenos brevemente cómo podemos ayudar.",
-      submit: "Enviar solicitud",
+      submit: "Enviar mensaje",
       submitting: "Enviando…",
-      privacyNote: "Usamos su información únicamente para responder a su solicitud.",
+      privacyNote: "Usamos su información únicamente para responder a su mensaje.",
       turnstileLabel: "Verificación de seguridad",
       errorSummaryTitle: "Por favor revise el formulario",
       errors: {
@@ -885,15 +844,62 @@ const es: Dictionary = {
           "No pudimos conectar con el servidor. Verifique su conexión e intente de nuevo.",
       },
     },
-    thankYou: {
-      metaTitle: "Gracias",
-      metaDescription: "Su solicitud de cita ha sido recibida.",
-      title: "Gracias — recibimos su solicitud",
-      body: "Recibimos su solicitud y nos comunicaremos con usted para confirmar su visita. Un correo de confirmación está en camino.",
-      emergencyNote:
-        "Recuerde: si tiene una emergencia médica, llame al 911 o acuda a la sala de emergencias más cercana.",
-      backHome: "Volver al inicio",
-      viewServices: "Ver nuestros servicios",
+    success: {
+      title: "Gracias — su mensaje fue enviado",
+      body: "Nuestro equipo le dará seguimiento. Recibirá un correo de confirmación en breve.",
+      sendAnother: "Enviar otro mensaje",
+    },
+  },
+
+  schedule: {
+    metaTitle: "Programar una Cita",
+    metaDescription:
+      "Programe una cita con Clark Spine and Pain Relief en Clark, Nueva Jersey en línea, o llame al (908) 497-9440.",
+    heroEyebrow: "Citas en línea",
+    heroTitle: "Programe una cita",
+    heroSubtitle:
+      "Elija un horario de cita en línea o llame al consultorio y nuestro equipo le ayudará.",
+    emergencyNotice:
+      "No use la programación en línea para emergencias médicas. Si se trata de una emergencia, llame al 911 o acuda a la sala de emergencias más cercana.",
+    languageNote:
+      "La herramienta de citas en línea se muestra actualmente en inglés. Si prefiere ayuda en español, llame al consultorio al (908) 497-9440.",
+    phoneHeading: "¿Prefiere llamar?",
+    phoneBody:
+      "Llame al consultorio para programar su cita por teléfono o si necesita ayuda con la programación en línea.",
+    noscript:
+      "La programación en línea requiere JavaScript. Active JavaScript o llame al consultorio para programar su cita.",
+    embed: {
+      region: "Programador de citas en línea",
+      loading: "Cargando el programador de citas…",
+      failedTitle: "No se pudo cargar el programador de citas",
+      failedBody:
+        "Inténtelo de nuevo más tarde o llame al consultorio para programar su cita.",
+      call: "Llamar al",
+    },
+  },
+
+  patientForms: {
+    metaTitle: "Formularios para Pacientes",
+    metaDescription:
+      "Complete en línea sus formularios de admisión para Clark Spine and Pain Relief antes de su visita.",
+    heroEyebrow: "Centro del Paciente",
+    heroTitle: "Formularios para pacientes",
+    heroSubtitle:
+      "Complete en línea los formularios de admisión del consultorio antes de su cita.",
+    languageNote:
+      "El formulario de admisión en línea se muestra actualmente en inglés. Si necesita ayuda en español, llame al consultorio al (908) 497-9440.",
+    phoneHeading: "¿Necesita ayuda con sus formularios?",
+    phoneBody:
+      "Llame al consultorio si tiene preguntas o dificultades para completar el formulario.",
+    noscript:
+      "El formulario para pacientes en línea requiere JavaScript. Active JavaScript o llame al consultorio para recibir ayuda con sus formularios.",
+    embed: {
+      region: "Formulario de admisión en línea",
+      loading: "Cargando el formulario de admisión…",
+      failedTitle: "No se pudo cargar el formulario de admisión",
+      failedBody:
+        "Inténtelo de nuevo más tarde o llame al consultorio para recibir ayuda con sus formularios.",
+      call: "Llamar al",
     },
   },
 
@@ -901,7 +907,7 @@ const es: Dictionary = {
     navLabel: "Política de Privacidad",
     metaTitle: "Política de Privacidad",
     metaDescription:
-      "Cómo Clark Spine and Pain Relief maneja la información enviada a través de este sitio web.",
+      "Cómo Clark Spine and Pain Relief maneja la información que usted proporciona a través de este sitio web, su formulario de contacto y sus herramientas de citas, formularios para pacientes y chat.",
     title: "Política de Privacidad",
     lastUpdatedLabel: "Última actualización",
     lastUpdated: "Esta política está en revisión y pendiente de aprobación final.",
@@ -911,33 +917,42 @@ const es: Dictionary = {
       {
         heading: "Información que recopilamos",
         body: [
-          "Cuando usa el formulario de solicitud de cita, recopilamos la información que usted decide enviar: su nombre, dirección de correo electrónico, número de teléfono, un asunto y su mensaje.",
-          "Por favor, no envíe información médica sensible ni detalles de una emergencia médica a través de este sitio web.",
+          "Cuando usa el formulario de contacto de este sitio web, recopilamos la información que usted decide enviar: su nombre, dirección de correo electrónico, número de teléfono, un asunto y su mensaje.",
+          "Este sitio web no recibe ni almacena la información que usted ingresa en las herramientas de citas, formularios para pacientes o chat que se describen a continuación.",
+          "Por favor, no comparta información médica sensible ni detalles de una emergencia médica a través del formulario de contacto ni del chat del sitio web.",
+        ],
+      },
+      {
+        heading: "Citas en línea, formularios para pacientes y chat",
+        body: [
+          "La programación de citas en línea, el formulario de admisión en línea y el chat del sitio web son proporcionados por Aloha (Review Wave), un servicio externo que utiliza la práctica. La información que usted ingresa en estas herramientas se envía a ese proveedor para la práctica.",
+          "Los términos y la política de privacidad del propio proveedor también se aplican a la información que usted ingresa en estas herramientas. Estas herramientas pueden guardar información limitada en su navegador, por ejemplo, para conservar su progreso en el programador de citas.",
+          "Si envía un mensaje por el chat, la oficina puede responderle por mensaje de texto.",
         ],
       },
       {
         heading: "Cómo usamos su información",
         body: [
-          "Usamos la información que usted envía únicamente para responder a su solicitud y para comunicarnos con usted sobre su consulta.",
+          "Usamos los mensajes del formulario de contacto únicamente para responderle. La práctica usa la información que usted proporciona mediante las herramientas de citas, formularios para pacientes y chat para programar citas, preparar su visita y responder a sus preguntas.",
           "No vendemos su información ni la usamos para publicidad.",
         ],
       },
       {
-        heading: "Proveedores de servicios",
+        heading: "Proveedores de servicios del formulario de contacto",
         body: [
-          "Usamos servicios externos de confianza para operar el formulario: un proveedor de entrega de correo para enviar su mensaje a la oficina, un servicio de seguridad para ayudar a prevenir el abuso automatizado y un servicio de límite de solicitudes para proteger el formulario. Estos proveedores procesan información técnica limitada en nuestro nombre.",
+          "Usamos servicios externos de confianza para operar el formulario de contacto: un proveedor de entrega de correo para enviar su mensaje a la oficina, un servicio de seguridad para ayudar a prevenir el abuso automatizado y un servicio de límite de solicitudes para proteger el formulario. Estos proveedores procesan información técnica limitada en nuestro nombre.",
         ],
       },
       {
         heading: "Retención de datos",
         body: [
-          "Los mensajes de consulta son conservados por la oficina solo durante el tiempo necesario para responder y gestionar su solicitud.",
+          "Los mensajes del formulario de contacto son conservados por la oficina solo durante el tiempo necesario para responder y gestionar su solicitud.",
         ],
       },
       {
         heading: "Contacto",
         body: [
-          "Para preguntas sobre esta política o sobre la información que envió a través de este sitio web, comuníquese con la oficina por teléfono.",
+          "Para preguntas sobre esta política o sobre la información que proporcionó a través de este sitio web, comuníquese con la oficina por teléfono.",
         ],
       },
     ],

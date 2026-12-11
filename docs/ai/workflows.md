@@ -15,16 +15,22 @@ Read only the section for the current task. Checks come from [verification.md](v
 1. Read only the affected dictionary namespaces. Keep keys, array order/length, `{token}` interpolation, locale-safe links (`localePath`), and localized `aria-*`/alt text in sync.
 2. Email copy is separate: update `src/emails/copy.ts` for both locales; `check:i18n` does not cover it.
 3. Facts (hours, credentials, insurance, claims, privacy wording) need their `UNVERIFIED.md` status. Never invent them. Keep insurance `plans` distinct from payment/coverage `options`.
-4. Patient forms: a pending resource stays non-interactive (`available: false`). To activate a real PDF or URL: confirm the practice supplied it per locale, add the file/URL, flip only that locale's flag in `src/data/patient-forms.ts`, update localized copy and `UNVERIFIED.md` item 6, and update `src/data/patient-center-content.test.ts` / `PatientForms.test.tsx` expectations if behavior changes.
-5. Patients return documents via download or their own email app. Do not add upload, storage, or HIPAA-compliance claims.
+4. Patient forms: Aloha provides all patient forms through the intake embed on `/patient-forms` (practice decision, Dec 2026). Do not add website-hosted PDFs, form registries, other Aloha IDs, or hosted URLs unless the practice supplies them. Describe the intake only as verified in the live provider flow. Do not add upload, storage, or HIPAA-compliance claims.
 
-## Inquiry, security, and email
+## Contact form, security, and email
 
-1. Trace the full chain (form → schema → route → services → email) and every failure path before editing.
-2. Preserve: shared Zod validation on server, 16 KB cap, JSON content type, honeypot silent-accept, fail-closed rate limit with dev-only bypass, server Turnstile, generic error codes, `Cache-Control: no-store`, server-controlled recipients, logs without tokens/payloads/message bodies.
-3. Email safety depends on real environment classification. Read the known gap in [architecture.md](architecture.md#environment-classification-known-gap) before claiming preview safety; prove it with deployment-aware evidence. Mock providers in tests; never send test mail to real patients.
-4. CSP: keep the per-request script nonce and dynamic rendering; no blanket `script-src` relaxation or static caching without a security assessment. Keep JSON-LD escaping and its no-nonce rationale.
-5. Never import `src/lib/env.ts` from client code; public values belong in `src/lib/public-env.ts` only if truly public.
+1. Trace the full chain (Contact page form → schema → `/api/inquiry` → services → email) and every failure path before editing.
+2. Preserve: shared Zod validation on server, 16 KB cap, JSON content type, honeypot silent-accept, fail-closed rate limit with dev-only bypass, server Turnstile, generic error codes, `Cache-Control: no-store`, server-controlled recipients, logs without tokens/payloads/message bodies, inline success (no success URL).
+3. Email safety depends on real environment classification. Read the known gap in [architecture.md](architecture.md#environment-classification-known-gap) before claiming preview safety. Mock providers in tests; never send test mail to real patients.
+4. Never import `src/lib/env.ts` from client code; public values belong in `src/lib/public-env.ts` only if truly public.
+
+## Vendor integrations and security
+
+1. Aloha embed IDs, loader URLs, and CSP origins live only in `src/lib/integrations/reviewwave.ts`. Read the vendor notes there and in [architecture.md](architecture.md) before changing mounting, navigation, or cleanup.
+2. Never use `next/script` for `reviewwave.js` (it dedupes by `src`). Keep full document navigation into embed pages; a client-routed remount of an already-rendered ID cannot render.
+3. Do not read or mirror widget input, put it in URLs/storage, add analytics on it, or rewrite vendor DOM beyond the documented launcher hide (`src/lib/overlay.ts`). Never book, submit intake, or send chat messages while testing — every environment uses the live practice account.
+4. CSP: keep the per-request script nonce, `strict-dynamic`, and dynamic rendering. Add origins only from observed parent-page requests, per directive, as precise origins; never wildcards or script `unsafe-*`. Keep JSON-LD escaping and its no-nonce rationale. Update `SECURITY.md`'s CSP table with the reason.
+5. A new first-party endpoint needs a security assessment and the Contact form's controls (see above and `AGENTS.md`).
 
 ## SEO, routing, and brand
 

@@ -7,14 +7,16 @@
  *  - `buildContentSecurityPolicy()` — the per-request CSP built in middleware
  *    with a fresh nonce so we never need `unsafe-inline` for scripts.
  *
- * The browser talks to only two third-party origins: Cloudflare Turnstile (bot
- * verification widget, script + frame) and the Google Maps embed on the Contact
- * page (frame only). Everything else is same-origin or handled server-side
- * (Resend, Upstash), so those origins are deliberately absent from the policy.
+ * Third-party origins: the Aloha (ReviewWave) scheduler, patient intake, and
+ * chat embeds (origins centralized in `@/lib/integrations/reviewwave`),
+ * Cloudflare Turnstile on the Contact page form (script + frame), and the
+ * Google Maps embed on the Contact page (frame only). Email (Resend) and rate
+ * limiting (Upstash) are server-side only, so they are absent from the policy.
  */
 
-const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com";
-const TURNSTILE_FRAME = "https://challenges.cloudflare.com";
+import { REVIEWWAVE_CSP } from "../integrations/reviewwave";
+
+const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 /** Keyless Google Maps embed iframe on the Contact page. */
 const GOOGLE_MAPS_FRAME = "https://www.google.com";
 
@@ -92,7 +94,10 @@ export function buildContentSecurityPolicy(
     `'nonce-${nonce}'`,
     // Allows nonced scripts to load additional scripts they trust (Next chunks).
     "'strict-dynamic'",
-    TURNSTILE_SCRIPT,
+    // CSP Level 2 fallback only: browsers that honor 'strict-dynamic' ignore
+    // host sources and trust vendor scripts through the nonce chain instead.
+    TURNSTILE_ORIGIN,
+    ...REVIEWWAVE_CSP.script,
     ...(isDev ? ["'unsafe-eval'"] : []),
   ];
 
@@ -103,11 +108,21 @@ export function buildContentSecurityPolicy(
     // Tailwind/Next inject a small amount of inline style; `unsafe-inline` for
     // styles only (not scripts) is an accepted, low-risk trade-off documented
     // in the README. Style injection cannot execute code.
-    "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:"],
+    "style-src": ["'self'", "'unsafe-inline'", ...REVIEWWAVE_CSP.style],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...REVIEWWAVE_CSP.img,
+      ...(isHttps ? [] : REVIEWWAVE_CSP.imgInsecureLocal),
+    ],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", ...(isDev ? ["ws:", "wss:"] : [])],
-    "frame-src": [TURNSTILE_FRAME, GOOGLE_MAPS_FRAME],
+    "connect-src": [
+      "'self'",
+      ...REVIEWWAVE_CSP.connect,
+      ...(isDev ? ["ws:", "wss:"] : []),
+    ],
+    "frame-src": [TURNSTILE_ORIGIN, GOOGLE_MAPS_FRAME, ...REVIEWWAVE_CSP.frame],
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],

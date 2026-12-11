@@ -225,7 +225,7 @@ export default async function AboutPage({
         heading={dict.home.cta.heading}
         body={dict.home.cta.body}
         button={dict.home.cta.button}
-        href={localePath(locale, "inquiry")}
+        href={localePath(locale, "schedule")}
         callLabel={dict.common.call}
       />
     </>

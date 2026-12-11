@@ -65,7 +65,7 @@ export default async function HomePage({
         heading={cta.heading}
         body={cta.body}
         button={cta.button}
-        href={localePath(locale, "inquiry")}
+        href={localePath(locale, "schedule")}
         callLabel={dict.common.call}
       />
     </>

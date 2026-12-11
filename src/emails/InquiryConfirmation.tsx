@@ -23,7 +23,7 @@ export interface ConfirmationProps {
 }
 
 /**
- * Patient-facing confirmation that their request was received. Sets clear,
+ * Sender-facing confirmation that their contact-form message was received. Sets clear,
  * non-clinical expectations and repeats the emergency guidance. Does not imply a
  * doctor–patient relationship.
  */

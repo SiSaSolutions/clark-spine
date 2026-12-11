@@ -33,7 +33,8 @@ export const ROUTES = [
   { slug: "auto-accidents", path: "/auto-accidents" },
   { slug: "patient-center", path: "/patient-center" },
   { slug: "contact", path: "/contact" },
-  { slug: "inquiry", path: "/inquiry" },
+  { slug: "schedule", path: "/schedule" },
+  { slug: "patient-forms", path: "/patient-forms" },
   { slug: "about", path: "/about" },
 ];
 

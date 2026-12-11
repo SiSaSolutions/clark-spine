@@ -12,6 +12,8 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { markOverlayOpen } from "@/lib/overlay";
+
 export interface LightboxPhoto {
   src: StaticImageData;
   /** Alt text for the full-size image. */
@@ -91,9 +93,11 @@ export function ImageLightbox({
     style.left = "0";
     style.right = "0";
     style.width = "100%";
+    const releaseOverlay = markOverlayOpen();
     closeBtnRef.current?.focus();
 
     return () => {
+      releaseOverlay();
       style.position = previous.position;
       style.top = previous.top;
       style.left = previous.left;

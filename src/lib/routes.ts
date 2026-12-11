@@ -12,8 +12,8 @@ export type PageKey =
   | "autoAccidents"
   | "patientCenter"
   | "contact"
-  | "inquiry"
-  | "thankYou"
+  | "schedule"
+  | "patientForms"
   | "privacy";
 
 /** Locale-relative path segment for each page (no leading locale). */
@@ -24,8 +24,8 @@ const segments: Record<PageKey, string> = {
   autoAccidents: "auto-accidents",
   patientCenter: "patient-center",
   contact: "contact",
-  inquiry: "inquiry",
-  thankYou: "inquiry/thank-you",
+  schedule: "schedule",
+  patientForms: "patient-forms",
   privacy: "privacy",
 };
 
@@ -43,7 +43,7 @@ export type NavKey =
   | "autoAccidents"
   | "patientCenter"
   | "contact"
-  | "inquiry";
+  | "schedule";
 
 /** Pages shown in the primary navigation, in order. Each key indexes `dict.nav`. */
 export const primaryNav: NavKey[] = [
@@ -61,7 +61,7 @@ export type NavVariant = "default" | "featured";
  * Nav items promoted to a featured call-to-action treatment. Auto-accident care
  * is the practice's primary conversion path, so it stays visibly promoted on
  * every page — a tinted, bordered link that outranks its neighbours while
- * staying clearly below the Request Appointment button.
+ * staying clearly below the Schedule Appointment button.
  *
  * Declared here so the desktop header, the mobile menu, and anything added
  * later all read the same source instead of testing routes inline.
@@ -80,6 +80,28 @@ export const indexablePages: PageKey[] = [
   "autoAccidents",
   "patientCenter",
   "contact",
-  "inquiry",
+  "schedule",
+  "patientForms",
   "privacy",
 ];
+
+/**
+ * Pages hosting an Aloha (ReviewWave) embed. The vendor loader initializes an
+ * embed ID only once per document: after client-side navigation away and
+ * back, its cached configuration makes it skip re-rendering. Links to these
+ * pages therefore perform a full document navigation (a plain `<a>`), so each
+ * visit starts with fresh vendor state. `ReviewWaveEmbed` additionally reloads
+ * the document if it is re-mounted in place (e.g. browser back/forward).
+ */
+export const documentNavigationPages: PageKey[] = ["schedule", "patientForms"];
+
+const documentNavigationPattern = new RegExp(
+  `^/[a-z]{2}/(?:${documentNavigationPages
+    .map((page) => segments[page])
+    .join("|")})(?:[/?#]|$)`,
+);
+
+/** True when an internal href must bypass client-side routing. */
+export function requiresDocumentNavigation(href: string): boolean {
+  return documentNavigationPattern.test(href);
+}

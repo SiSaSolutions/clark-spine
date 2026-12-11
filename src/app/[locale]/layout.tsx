@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { ReviewWaveChat } from "@/components/integrations/ReviewWaveChat";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -47,8 +48,9 @@ export default async function LocaleLayout({
   const dict = await getDictionary(locale);
   // Read the nonce to opt this route into per-request dynamic rendering, which
   // is required for the middleware's per-request CSP nonce to reach Next's own
-  // script tags in production. (JSON-LD itself no longer needs the nonce.)
-  await getNonce();
+  // script tags in production. It is also attached to the vendor chat loader.
+  // (JSON-LD itself no longer needs the nonce.)
+  const nonce = await getNonce();
 
   return (
     <html lang={localeHtmlLang[locale]} className={`${inter.variable} ${lora.variable}`}>
@@ -67,6 +69,7 @@ export default async function LocaleLayout({
           </main>
           <Footer locale={locale} dict={dict} />
         </div>
+        <ReviewWaveChat nonce={nonce} />
       </body>
     </html>
   );

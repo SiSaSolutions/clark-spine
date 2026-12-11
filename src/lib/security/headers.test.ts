@@ -36,6 +36,41 @@ describe("buildContentSecurityPolicy", () => {
     );
   });
 
+  it("allows the Aloha embeds with precise origins and keeps strict scripts", () => {
+    const csp = buildContentSecurityPolicy("n", false, true);
+    const directive = (name: string) =>
+      csp
+        .split("; ")
+        .find((d) => d.startsWith(`${name} `))
+        ?.split(" ")
+        .slice(1) ?? [];
+
+    expect(directive("script-src")).toEqual(
+      expect.arrayContaining(["'self'", "'nonce-n'", "'strict-dynamic'"]),
+    );
+    expect(directive("script-src")).not.toContain("'unsafe-inline'");
+    expect(directive("style-src")).toContain("https://cdn.reviewwave.com");
+    expect(directive("connect-src")).toContain("https://app.reviewwave.com");
+    expect(directive("img-src")).toContain("https://cdn.reviewwave.com");
+    expect(directive("frame-src")).toEqual(
+      expect.arrayContaining(["https://www.google.com", "https://cdn.reviewwave.com"]),
+    );
+    expect(directive("frame-ancestors")).toEqual(["'none'"]);
+    expect(directive("form-action")).toEqual(["'self'"]);
+    // The vendor's hard-coded http image origin is never allowed over HTTPS
+    // (upgrade-insecure-requests upgrades it there); only on plain-HTTP servers.
+    expect(csp).not.toContain("http://cdn.reviewwave.com");
+    expect(buildContentSecurityPolicy("n", false, false)).toContain(
+      "http://cdn.reviewwave.com",
+    );
+    // Turnstile for the Contact form: frame + CSP2 script fallback.
+    expect(directive("frame-src")).toContain("https://challenges.cloudflare.com");
+    expect(directive("script-src")).toContain("https://challenges.cloudflare.com");
+    // No blanket wildcards.
+    expect(csp).not.toMatch(/(^|\s)\*|https:\/\/\*/);
+    expect(csp).not.toMatch(/(?:^|; )script-src [^;]*https:(?:\s|;|$)/);
+  });
+
   it("keeps dev-only relaxations out of production", () => {
     const csp = buildContentSecurityPolicy("n", false, true);
     expect(csp).not.toContain("unsafe-eval");

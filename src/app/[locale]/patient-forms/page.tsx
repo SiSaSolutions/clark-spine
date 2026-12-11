@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EmbedPageBody } from "@/components/integrations/EmbedPageBody";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
-import { InquiryForm } from "@/components/forms/InquiryForm";
 import { PageHero } from "@/components/sections/PageHero";
-import { Section } from "@/components/ui/Section";
-import { buildPageMetadata } from "@/lib/seo/metadata";
-import { turnstileSiteKey } from "@/lib/public-env";
-import { localePath } from "@/lib/routes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
+import { localePath } from "@/lib/routes";
+import { getNonce } from "@/lib/security/nonce";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
   params,
@@ -21,15 +20,19 @@ export async function generateMetadata({
   const dict = await getDictionary(locale);
   return buildPageMetadata({
     locale,
-    page: "inquiry",
-    title: dict.inquiry.metaTitle,
-    description: dict.inquiry.metaDescription,
+    page: "patientForms",
+    title: dict.patientForms.metaTitle,
+    description: dict.patientForms.metaDescription,
     siteName: dict.meta.siteName,
     ogImageAlt: dict.meta.ogImageAlt,
   });
 }
 
-export default async function InquiryPage({
+/**
+ * Patient forms: the Aloha patient intake embed. Aloha provides all patient
+ * paperwork; the site does not host documents or receive form answers.
+ */
+export default async function PatientFormsPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -37,33 +40,36 @@ export default async function InquiryPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionary(locale);
-  const { inquiry } = dict;
+  const forms = dict.patientForms;
+  const nonce = await getNonce();
 
   return (
     <>
       <PageHero
-        eyebrow={inquiry.heroEyebrow}
-        title={inquiry.heroTitle}
-        subtitle={inquiry.heroSubtitle}
+        eyebrow={forms.heroEyebrow}
+        title={forms.heroTitle}
+        subtitle={forms.heroSubtitle}
         breadcrumbs={
           <Breadcrumbs
             tone="dark"
             label={dict.common.breadcrumb}
             items={[
               { label: dict.nav.home, href: localePath(locale, "home") },
-              { label: dict.nav.inquiry },
+              {
+                label: dict.nav.patientCenter,
+                href: localePath(locale, "patientCenter"),
+              },
+              { label: dict.nav.patientForms },
             ]}
           />
         }
       />
-      <Section containerClassName="max-w-2xl">
-        <InquiryForm
-          locale={locale}
-          copy={inquiry}
-          thankYouPath={localePath(locale, "thankYou")}
-          siteKey={turnstileSiteKey}
-        />
-      </Section>
+      <EmbedPageBody
+        widget="intake"
+        nonce={nonce}
+        copy={forms}
+        callLabel={dict.common.call}
+      />
     </>
   );
 }

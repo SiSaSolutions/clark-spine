@@ -78,7 +78,7 @@ export function HomeHero({ locale, dict }: { locale: Locale; dict: Dictionary })
 
             <div className="desk-short:mt-6 desk-tiny:mt-4 mt-8 flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               <ButtonLink
-                href={localePath(locale, "inquiry")}
+                href={localePath(locale, "schedule")}
                 size="lg"
                 className="shadow-card w-full sm:w-auto"
               >

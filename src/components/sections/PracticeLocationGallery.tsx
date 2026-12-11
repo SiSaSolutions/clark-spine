@@ -10,7 +10,7 @@ import frontDoor from "../../../public/images/practice/practice-front-door.jpg";
 
 // Portrait 3:4 sources shown contain in a ~half-card panel; roughly full-width
 // on a stacked phone, ~half elsewhere.
-const PANEL_SIZES = "(max-width: 640px) 80vw, 300px";
+const PANEL_SIZES = "(max-width: 1024px) 50vw, 280px";
 
 export interface PracticeLocationGalleryProps {
   buildingAlt: string;
@@ -85,7 +85,7 @@ export function PracticeLocationGallery({
 
   return (
     <>
-      <div className="border-line bg-surface-subtle shadow-card divide-line grid grid-cols-1 divide-y overflow-hidden rounded-lg border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+      <div className="border-line bg-surface-subtle shadow-card divide-line grid grid-cols-2 divide-x overflow-hidden rounded-lg border">
         {panels.map((panel, index) => {
           const { CaptionIcon } = panel;
           return (
@@ -94,23 +94,21 @@ export function PracticeLocationGallery({
               type="button"
               aria-label={panel.viewLabel}
               onClick={() => setOpenIndex(index)}
-              className="group focus-visible:outline-brand-600 relative flex w-full cursor-pointer flex-col text-left transition-colors hover:bg-brand-50 focus-visible:outline-3 focus-visible:-outline-offset-2"
+              className="group focus-visible:outline-brand-600 hover:bg-brand-50 relative flex w-full cursor-pointer flex-col text-left transition-colors focus-visible:outline-3 focus-visible:-outline-offset-2"
             >
-              {/* Fixed-height viewport; the portrait image fills the height and
-                  keeps its natural ratio, centered, over the neutral backing —
-                  complete photo, no crop, no black bars. */}
-              <span className="flex h-60 w-full items-center justify-center p-4 sm:h-64">
-                <span className="flex h-full items-center justify-center overflow-hidden rounded-md">
-                  <Image
-                    src={panel.src}
-                    alt=""
-                    width={panel.src.width}
-                    height={panel.src.height}
-                    sizes={PANEL_SIZES}
-                    placeholder="blur"
-                    className="h-full w-auto max-w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
-                  />
-                </span>
+              {/* The tile matches the photos' 3:4 portrait ratio, so each photo
+                  fills it completely — whole photo, no crop, no empty backing.
+                  Always two across, so the pair stays compact on phones. */}
+              <span className="block aspect-[3/4] w-full overflow-hidden">
+                <Image
+                  src={panel.src}
+                  alt=""
+                  width={panel.src.width}
+                  height={panel.src.height}
+                  sizes={PANEL_SIZES}
+                  placeholder="blur"
+                  className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
+                />
               </span>
 
               {/* Decorative expand affordance — the button already carries the
@@ -119,8 +117,11 @@ export function PracticeLocationGallery({
                 <Maximize2 aria-hidden="true" className="size-4" />
               </span>
 
-              <span className="border-line bg-surface-sunken flex w-full items-center gap-2 border-t px-4 py-2.5">
-                <CaptionIcon aria-hidden="true" className="text-brand-600 size-4 shrink-0" />
+              <span className="border-line bg-surface-sunken flex w-full flex-1 items-start gap-2 border-t px-3 py-2.5 sm:px-4">
+                <CaptionIcon
+                  aria-hidden="true"
+                  className="text-brand-600 mt-0.5 size-4 shrink-0"
+                />
                 <span className="min-w-0">
                   <span className="text-ink block text-sm font-medium">
                     {panel.caption}

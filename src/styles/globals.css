@@ -255,3 +255,16 @@
     opacity: 0;
   }
 }
+
+/*
+ * Aloha (ReviewWave) chat. The vendor appends its launcher button
+ * (`.rws-icon-container`) and chat panel (`.rw-chat`) to <body> as fixed
+ * elements with a maximal z-index, outside React's tree. While a site modal (mobile
+ * menu, image lightbox) is open — marked by `data-overlay-open` on <html>, see
+ * src/lib/overlay.ts — hide it so it cannot float above or receive clicks over
+ * the modal. If the vendor renames the class this fails safe: chat stays
+ * visible.
+ */
+html[data-overlay-open] :is(.rw-chat, .rws-icon-container) {
+  display: none !important;
+}

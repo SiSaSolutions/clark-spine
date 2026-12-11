@@ -16,6 +16,7 @@ import type { Transition } from "framer-motion";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { practice } from "@/data/practice";
+import { markOverlayOpen } from "@/lib/overlay";
 import type { NavVariant } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { NavLink } from "./NavLink";
@@ -124,9 +125,11 @@ export function MobileNav({
     style.left = "0";
     style.right = "0";
     style.width = "100%";
+    const releaseOverlay = markOverlayOpen();
     closeBtnRef.current?.focus();
 
     return () => {
+      releaseOverlay();
       style.position = previous.position;
       style.top = previous.top;
       style.left = previous.left;

@@ -51,7 +51,7 @@ const props = {
     { href: "/en/about", label: "About" },
     { href: "/en/services", label: "Services" },
   ],
-  ctaHref: "/en/inquiry",
+  ctaHref: "/en/schedule",
   ctaLabel: "Request Appointment",
   openLabel: "Open menu",
   closeLabel: "Close menu",
@@ -145,6 +145,19 @@ describe("MobileNav", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(document.body.style.position).toBe(""));
     expect(window.scrollTo).toHaveBeenCalled();
+  });
+
+  it("marks the document as overlay-open so the vendor chat launcher hides", async () => {
+    const user = userEvent.setup();
+    render(<MobileNav {...props} />);
+    const root = document.documentElement;
+
+    expect(root.hasAttribute("data-overlay-open")).toBe(false);
+    await user.click(getTrigger());
+    expect(root.hasAttribute("data-overlay-open")).toBe(true);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(root.hasAttribute("data-overlay-open")).toBe(false));
   });
 
   it("marks the current route with aria-current", async () => {

@@ -15,7 +15,8 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const year = new Date().getFullYear();
   const quickLinks: { href: string; label: string }[] = [
     ...primaryNav.map((key) => ({ href: localePath(locale, key), label: dict.nav[key] })),
-    { href: localePath(locale, "inquiry"), label: dict.nav.inquiry },
+    { href: localePath(locale, "schedule"), label: dict.nav.schedule },
+    { href: localePath(locale, "patientForms"), label: dict.nav.patientForms },
     { href: localePath(locale, "privacy"), label: dict.privacy.navLabel },
   ];
 
@@ -117,7 +118,9 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </div>
         </div>
 
-        <div className="border-brand-800 mt-10 border-t pt-6">
+        {/* Bottom clearance so the last lines can scroll above the fixed
+            vendor chat launcher (bottom-right) instead of sitting under it. */}
+        <div className="border-brand-800 mt-10 border-t pt-6 pb-20">
           <p className="text-brand-200 text-xs">{dict.footer.disclaimer}</p>
           <p className="text-brand-200 mt-3 text-xs">
             © {year} {practice.name} · {practice.legalName}. {dict.footer.rightsReserved}

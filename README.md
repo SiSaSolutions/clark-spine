@@ -18,10 +18,11 @@ Next.js App Router and optimized for deployment on Vercel.
 | Styling | Tailwind CSS v4 (CSS-first tokens) |
 | Motion | Framer Motion (reduced-motion aware) |
 | Icons | lucide-react |
-| Forms / validation | Zod (shared client + server schemas) |
-| Email | Resend + React Email |
+| Contact form validation | Zod (shared client + server schemas) |
+| Contact form email | Resend + React Email |
 | Bot protection | Cloudflare Turnstile (server-verified) |
 | Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
+| Scheduling, patient forms, chat | Aloha (ReviewWave) embeds — vendor-hosted, configured in `src/lib/integrations/reviewwave.ts` |
 | Tests | Vitest + Testing Library |
 
 Versions are pinned to a mutually-compatible stable set (see `package.json`).
@@ -69,10 +70,10 @@ src/
     layout.tsx              # passthrough root (html/body live in [locale])
     [locale]/               # all localized pages (no per-locale duplication)
     not-found.tsx           # global 404 (self-contained html/body)
-  components/{ui,layout,sections,brand,forms}
+  components/{ui,layout,sections,brand,forms,integrations}
   i18n/                     # locales, typed dictionaries, build-time gate source
-  lib/                      # env, security, seo, schemas, utilities
-  emails/                   # React Email templates
+  lib/                      # env, routes/redirects, integrations, security, seo, schemas, utilities
+  emails/                   # React Email templates (contact form)
   data/                     # verified practice facts (single source of truth)
   styles/globals.css        # Tailwind v4 tokens + base layer
   middleware.ts             # locale routing + per-request CSP nonce
@@ -153,15 +154,17 @@ taken).
 ## Security
 
 - **Environment isolation** — `src/lib/env.ts` (`server-only`) validates and
-  gates all secrets; only `NEXT_PUBLIC_`-prefixed values (`src/lib/public-env.ts`)
-  reach the browser.
+  gates the contact form's secrets; only `NEXT_PUBLIC_`-prefixed values
+  (`src/lib/public-env.ts`) reach the browser. The Aloha embed IDs are
+  browser-facing identifiers kept in `src/lib/integrations/reviewwave.ts`.
 - **Security headers** — static headers (HSTS, `X-Content-Type-Options`,
   `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) in
   `next.config.ts`; the strict **Content-Security-Policy** is built per request
   in `src/middleware.ts`.
 - **CSP** — nonce-based with `strict-dynamic`; **no** `unsafe-inline` or
-  `unsafe-eval` for scripts (dev adds `unsafe-eval` for React Refresh only). The
-  only browser-facing third party is Cloudflare Turnstile. Because nonce-based
+  `unsafe-eval` for scripts (dev adds `unsafe-eval` for React Refresh only).
+  Browser-facing third parties are the Aloha (ReviewWave) embeds, Cloudflare
+  Turnstile (Contact form), and the Google Maps frame; their exact origins are listed in `SECURITY.md`. Because nonce-based
   CSP requires per-request rendering, localized pages render dynamically; serve
   them behind Vercel's CDN. `style-src` permits `unsafe-inline` (styles cannot
   execute code) — the single documented relaxation.
@@ -198,13 +201,15 @@ strong mobile Core Web Vitals.
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Automated tests cover validation, locale/translation integrity, SEO helpers, and
-the inquiry security utilities. They mock external services and never send real
-email or use production credentials.
+Automated tests cover locale/translation integrity, routing and redirects, SEO
+helpers, security headers, the contact form and its security utilities, and the
+Aloha embed mounting/fallback behavior. They
+mock the vendor scripts; they do not prove the live provider integration, which
+needs a browser check (no real bookings, intake submissions, or chat messages).
 
 ### Responsive / device matrix (manual, pre-deploy)
 
-Verify every page and the inquiry flow at: **320, 360, 375, 390, 414** (mobile),
+Verify every page, the Contact form, the scheduler, the patient forms page, and the chat launcher at: **320, 360, 375, 390, 414** (mobile),
 **768, 820, 1024** (tablet), **1280, 1440**, and a large desktop width — in
 portrait and landscape, at 200% zoom and with increased browser text size, in
 current Chrome/Chromium, Safari/WebKit, and Firefox, plus a physical iPhone,
@@ -215,7 +220,7 @@ Android phone, and iPad where available.
 These require a browser and cannot run in a headless CI shell:
 
 - Lighthouse (mobile **and** desktop, throttled) for Core Web Vitals.
-- axe / Lighthouse accessibility audit + a screen-reader pass on the inquiry flow.
+- axe / Lighthouse accessibility audit + a screen-reader pass on the Contact form and the scheduling and patient-forms pages.
 - Google Rich Results Test for structured data.
 
 Record exact devices, browsers, and results in the launch checklist.

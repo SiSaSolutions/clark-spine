@@ -128,7 +128,7 @@ export default async function AutoAccidentsPage({
         heading={aa.cta.heading}
         body={aa.cta.body}
         button={aa.cta.button}
-        href={localePath(locale, "inquiry")}
+        href={localePath(locale, "schedule")}
         callLabel={dict.common.call}
       />
     </>

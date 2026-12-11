@@ -30,7 +30,8 @@ const PAGE_NAMESPACES = {
   autoAccidents: "auto-accidents",
   patientCenter: "patient-center",
   contact: "contact",
-  inquiry: "inquiry",
+  schedule: "schedule",
+  patientForms: "patient-forms",
 };
 
 /** Namespaces rendered on every page (header/footer/shared chrome). */

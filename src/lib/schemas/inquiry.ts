@@ -9,6 +9,11 @@ import { z } from "zod";
  * information is requested.
  */
 
+// Disable Zod's JIT schema compilation. Its capability probe calls
+// `Function("")`, which the strict CSP (no 'unsafe-eval') blocks and reports as
+// a violation on every page that loads the Contact form. Same validation, no eval.
+z.config({ jitless: true });
+
 export const NAME_MAX = 80;
 export const SUBJECT_MAX = 120;
 export const MESSAGE_MAX = 2000;

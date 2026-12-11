@@ -14,7 +14,7 @@ Blockers:         <missing info, environment issues, unverified facts>
 Next action:      <single concrete next step>
 ```
 
-Never include credentials, env values, patient details, or raw inquiry payloads.
+Never include credentials, env values, patient details, or widget input.
 
 ## Resuming
 

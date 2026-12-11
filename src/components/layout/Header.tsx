@@ -87,15 +87,15 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
         <div className="hidden items-center gap-4 xl:flex xl:justify-end">
           {languageSelector}
-          <ButtonLink href={localePath(locale, "inquiry")} size="md">
-            {dict.nav.inquiry}
+          <ButtonLink href={localePath(locale, "schedule")} size="md">
+            {dict.nav.schedule}
           </ButtonLink>
         </div>
 
         <MobileNav
           navItems={navItems}
-          ctaHref={localePath(locale, "inquiry")}
-          ctaLabel={dict.nav.inquiry}
+          ctaHref={localePath(locale, "schedule")}
+          ctaLabel={dict.nav.schedule}
           openLabel={dict.common.openMenu}
           closeLabel={dict.common.closeMenu}
           menuLabel={dict.common.menu}

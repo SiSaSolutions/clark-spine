@@ -15,9 +15,9 @@ const PHONE = "(908) 497-9440";
 
 export const ownerLabels: Record<Locale, OwnerLabels> = {
   en: {
-    preview: "New patient inquiry from the website",
-    heading: "New appointment request",
-    intro: "A new inquiry was submitted through the website.",
+    preview: "New message from the website contact form",
+    heading: "New website message",
+    intro: "A new message was submitted through the contact form on the website.",
     name: "Name",
     email: "Email",
     phone: "Phone",
@@ -27,9 +27,9 @@ export const ownerLabels: Record<Locale, OwnerLabels> = {
     notProvided: "Not provided",
   },
   es: {
-    preview: "Nueva consulta de paciente desde el sitio web",
-    heading: "Nueva solicitud de cita",
-    intro: "Se envió una nueva consulta a través del sitio web.",
+    preview: "Nuevo mensaje desde el formulario de contacto del sitio web",
+    heading: "Nuevo mensaje del sitio web",
+    intro: "Se envió un nuevo mensaje mediante el formulario de contacto del sitio web.",
     name: "Nombre",
     email: "Correo",
     phone: "Teléfono",
@@ -42,11 +42,11 @@ export const ownerLabels: Record<Locale, OwnerLabels> = {
 
 export const confirmationLabels: Record<Locale, ConfirmationLabels> = {
   en: {
-    preview: "We received your request — Clark Spine and Pain Relief",
-    heading: "We received your request",
+    preview: "We received your message — Clark Spine and Pain Relief",
+    heading: "We received your message",
     greeting: "Hello",
     body1:
-      "Thank you for contacting Clark Spine and Pain Relief. This email confirms we received your request; our team will be in touch to follow up.",
+      "Thank you for contacting Clark Spine and Pain Relief. This email confirms we received your message; our team will be in touch to follow up.",
     body2:
       "This message is a confirmation only and does not establish a doctor–patient relationship.",
     yourMessage: "Your message",
@@ -57,11 +57,11 @@ export const confirmationLabels: Record<Locale, ConfirmationLabels> = {
       "If you are experiencing a medical emergency, call 911 or go to the nearest emergency room. Do not use email to report an emergency.",
   },
   es: {
-    preview: "Recibimos su solicitud — Clark Spine and Pain Relief",
-    heading: "Recibimos su solicitud",
+    preview: "Recibimos su mensaje — Clark Spine and Pain Relief",
+    heading: "Recibimos su mensaje",
     greeting: "Hola",
     body1:
-      "Gracias por comunicarse con Clark Spine and Pain Relief. Este correo confirma que recibimos su solicitud; nuestro equipo se comunicará con usted para dar seguimiento.",
+      "Gracias por comunicarse con Clark Spine and Pain Relief. Este correo confirma que recibimos su mensaje; nuestro equipo se comunicará con usted para dar seguimiento.",
     body2:
       "Este mensaje es solo una confirmación y no establece una relación médico–paciente.",
     yourMessage: "Su mensaje",

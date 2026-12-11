@@ -89,7 +89,7 @@ export function AutoAccidentCallout({
                   {aa.primaryCta}
                 </ButtonLink>
                 <ButtonLink
-                  href={localePath(locale, "inquiry")}
+                  href={localePath(locale, "schedule")}
                   size="lg"
                   variant="outline"
                   className="w-full"

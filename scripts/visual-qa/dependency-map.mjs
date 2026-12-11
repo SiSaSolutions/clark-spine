@@ -31,7 +31,8 @@ const INTERIOR_PAGES = [
   "auto-accidents",
   "patient-center",
   "contact",
-  "inquiry",
+  "schedule",
+  "patient-forms",
   "about",
 ];
 
@@ -156,20 +157,37 @@ export const RULES = [
     reason: "shared interior hero",
   },
 
-  // ---- Inquiry form (only used on the inquiry page) ----
+  // ---- Contact form (only rendered on the Contact page) ----
   {
     match: /^src\/components\/forms\/|^src\/lib\/schemas\/inquiry\.ts$/,
     scope: "page",
     specs: [
       {
-        pages: ["inquiry"],
+        pages: ["contact"],
         locales: "all",
         viewports: "all",
         states: ["default"],
-        reason: "inquiry form component/schema",
+        reason: "contact form component/schema",
       },
     ],
-    reason: "inquiry form",
+    reason: "contact form",
+  },
+
+  // ---- Aloha (ReviewWave) embeds: scheduler/intake pages + chat on every page ----
+  {
+    // The CSP decides whether vendor resources load; the overlay marker hides
+    // the chat launcher under the mobile menu and lightbox.
+    match:
+      /^src\/components\/integrations\/|^src\/lib\/integrations\/|^src\/lib\/security\/headers\.ts$|^src\/lib\/overlay\.ts$/,
+    scope: "shared",
+    specs: [
+      {
+        ...ALL_STATES,
+        reason:
+          "vendor embeds: chat launcher renders on every page; scheduler/intake on their pages",
+      },
+    ],
+    reason: "vendor embed integration",
   },
 
   // ---- Per-page route files ----
@@ -193,7 +211,8 @@ export const RULES = [
     ["auto-accidents", "auto-accidents"],
     ["patient-center", "patient-center"],
     ["contact", "contact"],
-    ["inquiry", "inquiry"],
+    ["schedule", "schedule"],
+    ["patient-forms", "patient-forms"],
   ].map(([dir, slug]) => ({
     match: new RegExp(`^src/app/\\[locale\\]/${dir}/`),
     scope: "page",
@@ -250,8 +269,7 @@ export const RULES = [
 
   // ---- Patient Center-only sections and data ----
   {
-    match:
-      /^src\/components\/sections\/(PatientForms|FaqAccordion)\.tsx$|^src\/data\/(patient-forms|insurance)\.ts$/,
+    match: /^src\/components\/sections\/FaqAccordion\.tsx$|^src\/data\/insurance\.ts$/,
     scope: "page",
     specs: [
       {
@@ -263,13 +281,6 @@ export const RULES = [
       },
     ],
     reason: "patient center section",
-  },
-
-  // ---- Patient document files: downloads, no rendered page output ----
-  {
-    match: /^public\/documents\//,
-    scope: "none",
-    reason: "downloadable documents have no visual impact on rendered pages",
   },
 
   // ---- Shared UI + remaining section components (conservative: all pages) ----
@@ -310,7 +321,7 @@ export const RULES = [
   // ---- Server-only code with no rendered output ----
   {
     match:
-      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$/,
+      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env|redirects)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$/,
     scope: "none",
     reason: "server-only or non-UI code with no visual impact",
   },

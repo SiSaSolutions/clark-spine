@@ -38,20 +38,10 @@ export const practice = {
     display: "(908) 497-9442",
   },
   /**
-   * Public inquiry email is not yet supplied by the practice. The inquiry form
-   * delivers to the server-controlled INQUIRY_OWNER_EMAIL; no email is shown in
-   * the UI until a public address is confirmed (see UNVERIFIED.md).
+   * Public email is not yet supplied by the practice; no email is shown in the
+   * UI until a public address is confirmed (see UNVERIFIED.md).
    */
   email: null as string | null,
-  /**
-   * Destination for completed patient forms (user-provided requirement).
-   * Patients attach saved forms from their own email application — the website
-   * never uploads, stores, or transmits patient documents.
-   */
-  formsEmail: {
-    display: "Garabochiro@gmail.com",
-    href: "mailto:Garabochiro@gmail.com",
-  },
 
   address: {
     line1: "118 Westfield Avenue",

@@ -1,105 +1,87 @@
 import { describe, expect, it } from "vitest";
 
 import { archivedInsuranceEntries, insuranceEntries } from "./insurance";
-import { patientForms } from "./patient-forms";
 import { practice } from "./practice";
 import en from "@/i18n/en";
 import es from "@/i18n/es";
 import { indexablePages, localePath, primaryNav } from "@/lib/routes";
 
 /**
- * Guards the user-provided requirements for the Patient Center rebuild:
- * the original (alpha) Patient Center content is preserved, placeholder
- * resources never point at missing files, and the insurance list matches the
- * carriers the practice supplied (retired entries are archived, not shown).
+ * Guards the Patient Center as a visit-preparation hub: Aloha provides all
+ * patient forms (no website-hosted documents or document-submission workflow),
+ * verified preparation guidance and FAQs are preserved, and the insurance list
+ * matches the carriers the practice supplied (retired entries are archived).
  */
 
-describe("preserved original Patient Center content", () => {
-  it("keeps every original form name", () => {
-    const titles = en.patientCenter.resources.items.map((item) => item.title);
-    expect(titles).toEqual([
-      "New Patient Intake Form",
-      "Personal Injury Questionnaire",
-      "Insurance Patient Form",
-      "Financial Policy & HIPAA Notice",
-    ]);
-  });
-
-  it("keeps the original Spanish form names", () => {
-    const titles = es.patientCenter.resources.items.map((item) => item.title);
-    expect(titles).toEqual([
-      "Formulario de Ingreso de Nuevo Paciente",
-      "Cuestionario de Lesión Personal",
-      "Formulario de Paciente Asegurado",
-      "Política Financiera y Aviso HIPAA",
-    ]);
-  });
-
-  it("keeps the verified fax number in the submission answers", () => {
-    expect(practice.fax.display).toBe("(908) 497-9442");
-    const submitFaq = en.patientCenter.faq.items.find(
-      (item) => item.question === "How can I submit my forms?",
-    );
-    expect(submitFaq?.answer).toContain("(908) 497-9442");
-  });
-
-  it("keeps the original preparation and treatment FAQs", () => {
+describe("Patient Center visit-preparation content", () => {
+  it("keeps the preserved preparation and treatment FAQs", () => {
+    for (const dict of [en, es]) {
+      expect(dict.patientCenter.faq.items).toHaveLength(5);
+    }
     const questions = en.patientCenter.faq.items.map((item) => item.question);
     expect(questions).toContain("What should I bring to my first appointment?");
     expect(questions).toContain("Do you accept my insurance?");
     expect(questions).toContain("How long are treatment plans?");
   });
-});
 
-describe("patient form resource registry", () => {
-  it("pairs one dictionary entry per registry resource in both locales", () => {
-    const registryIds = patientForms.map((form) => form.id);
-    expect(en.patientCenter.resources.items.map((i) => i.id)).toEqual(registryIds);
-    expect(es.patientCenter.resources.items.map((i) => i.id)).toEqual(registryIds);
+  it("keeps the verified what-to-bring items", () => {
+    expect(en.patientCenter.bring.items).toEqual([
+      "A valid photo ID",
+      "Your insurance card",
+      "Any imaging (X-ray, MRI) films or reports related to your condition",
+    ]);
+    expect(es.patientCenter.bring.items).toHaveLength(3);
   });
 
-  it("keeps the New Patient Intake Form as a pending external placeholder", () => {
-    // ChiroTouch is retired; the replacement intake URL is not yet supplied.
-    const intake = patientForms.find((form) => form.id === "new-patient-intake");
-    expect(intake?.type).toBe("external");
-    expect(intake?.source).toEqual({ en: null, es: null });
-    expect(intake?.available).toEqual({ en: false, es: false });
-    expect(JSON.stringify(patientForms)).not.toContain("chirotouch");
-  });
-
-  it("never marks a resource available without a source, and never uses broken URLs", () => {
-    for (const form of patientForms) {
-      for (const locale of ["en", "es"] as const) {
-        const source = form.source[locale];
-        if (form.available[locale]) {
-          expect(source).toBeTruthy();
-        }
-        if (source !== null) {
-          expect(source).not.toBe("#");
-          expect(
-            source.startsWith("/documents/patient-forms/") ||
-              source.startsWith("https://"),
-          ).toBe(true);
-        }
+  it("drops the retired PDF download and document-submission workflow", () => {
+    for (const dict of [en, es]) {
+      const text = JSON.stringify(dict).toLowerCase();
+      for (const retired of ["pdf", "download", "coming soon", "garabochiro@gmail.com"]) {
+        expect(text).not.toContain(retired);
       }
+      expect(dict.patientCenter).not.toHaveProperty("resources");
+      expect(dict.patientCenter).not.toHaveProperty("submission");
+      expect(dict.patientCenter).not.toHaveProperty("workflow");
     }
+    expect(practice).not.toHaveProperty("formsEmail");
   });
 
-  it("keeps the other preserved forms modeled as PDFs", () => {
-    for (const id of [
-      "personal-injury-questionnaire",
-      "insurance-patient-form",
-      "financial-policy-hipaa",
-    ] as const) {
-      expect(patientForms.find((form) => form.id === id)?.type).toBe("pdf");
+  it("keeps the fax number as an office contact detail", () => {
+    expect(practice.fax.display).toBe("(908) 497-9442");
+  });
+
+  it("does not claim specific intake contents or HIPAA compliance", () => {
+    for (const dict of [en, es]) {
+      const text = JSON.stringify([dict.patientCenter, dict.patientForms]);
+      expect(text).not.toMatch(/HIPAA|questionnaire|cuestionario/i);
     }
   });
 });
 
-describe("form submission", () => {
-  it("uses the user-provided forms email as a mailto link", () => {
-    expect(practice.formsEmail.display).toBe("Garabochiro@gmail.com");
-    expect(practice.formsEmail.href).toBe("mailto:Garabochiro@gmail.com");
+describe("Patient Center actions", () => {
+  it("offers scheduling and patient forms as separate localized destinations", () => {
+    expect(localePath("en", "schedule")).toBe("/en/schedule");
+    expect(localePath("es", "schedule")).toBe("/es/schedule");
+    expect(localePath("en", "patientForms")).toBe("/en/patient-forms");
+    expect(localePath("es", "patientForms")).toBe("/es/patient-forms");
+    for (const dict of [en, es]) {
+      expect(dict.patientCenter.actions.schedule.button).not.toBe(
+        dict.patientCenter.actions.forms.button,
+      );
+    }
+  });
+
+  it("indexes both new pages and drops the retired inquiry routes", () => {
+    expect(indexablePages).toEqual(expect.arrayContaining(["schedule", "patientForms"]));
+    expect(indexablePages).not.toContain("inquiry" as never);
+  });
+
+  it("explains in Spanish that the vendor widgets display in English", () => {
+    expect(en.schedule.languageNote).toBe("");
+    expect(en.patientForms.languageNote).toBe("");
+    expect(es.schedule.languageNote).toContain("inglés");
+    expect(es.patientForms.languageNote).toContain("inglés");
+    expect(es.contact.chatNote).toContain("inglés");
   });
 });
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+import { requiresDocumentNavigation } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "outline";
@@ -51,6 +52,14 @@ export function ButtonLink({
   className?: string;
   children: ReactNode;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  // Embed pages need a fresh document (see `requiresDocumentNavigation`).
+  if (requiresDocumentNavigation(href)) {
+    return (
+      <a href={href} className={buttonClasses(variant, size, className)} {...rest}>
+        {children}
+      </a>
+    );
+  }
   return (
     <Link href={href} className={buttonClasses(variant, size, className)} {...rest}>
       {children}
