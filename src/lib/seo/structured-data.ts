@@ -16,8 +16,12 @@ function absolute(path: string): string {
 }
 
 /**
- * LocalBusiness (Chiropractor) node. Deliberately omits `priceRange`,
- * `aggregateRating`, and `review` because we have no verified data for them.
+ * Practice node, typed `MedicalClinic` (a LocalBusiness + MedicalOrganization
+ * subtype). Not `Chiropractic`: in schema.org that is a `MedicineSystem`
+ * enumeration member, not a business class, and none of MedicalClinic's
+ * properties expects a MedicineSystem, so it is left out rather than misused.
+ * Deliberately omits `priceRange`, `aggregateRating`, and `review` because we
+ * have no verified data for them. One `@id` across locales: the same entity.
  */
 export function localBusinessJsonLd(locale: Locale) {
   const openingHours = practice.hours
@@ -31,7 +35,7 @@ export function localBusinessJsonLd(locale: Locale) {
 
   return {
     "@context": "https://schema.org",
-    "@type": "Chiropractic",
+    "@type": "MedicalClinic",
     "@id": `${siteUrl}/#practice`,
     name: practice.name,
     legalName: practice.legalName,
@@ -61,7 +65,7 @@ export function localBusinessJsonLd(locale: Locale) {
 /**
  * Provider (Person) node for the About page. Emitted per-page rather than
  * site-wide, and linked to the practice by `@id` so it never duplicates or
- * competes with the LocalBusiness/Chiropractic node above. `Person` is
+ * competes with the MedicalClinic practice node above. `Person` is
  * deliberate: schema.org's `Physician` is an Organization subtype, and using
  * it for an individual at the same address invites search engines reading two
  * competing businesses. Any board- or specialty-certification claim is omitted
@@ -99,7 +103,7 @@ export function providerPersonJsonLd(locale: Locale) {
   };
 
   // The founder/owner link is a partial node keyed by the practice `@id`.
-  // Consumers merge nodes by `@id`, so this augments the site-wide Chiropractic
+  // Consumers merge nodes by `@id`, so this augments the site-wide practice
   // node without redeclaring any of its fields — and, unlike putting `founder`
   // on that node directly, the reference cannot dangle on the pages where the
   // provider node is absent.

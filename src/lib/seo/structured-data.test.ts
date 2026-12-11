@@ -38,3 +38,25 @@ describe("providerPersonJsonLd", () => {
     expect(provider.image).not.toContain("/_next/");
   });
 });
+
+describe("localBusinessJsonLd", () => {
+  const en = localBusinessJsonLd("en");
+  const es = localBusinessJsonLd("es");
+
+  it("uses a valid business class, never the Chiropractic MedicineSystem member", () => {
+    expect(en["@type"]).toBe("MedicalClinic");
+    expect(JSON.stringify(en)).not.toMatch(/"Chiropractic"/);
+  });
+
+  it("describes one practice entity across locales", () => {
+    expect(en["@id"]).toBe(es["@id"]);
+    expect(en.url).toMatch(/\/en$/);
+    expect(es.url).toMatch(/\/es$/);
+  });
+
+  it("asserts no ratings, reviews, or price range", () => {
+    for (const key of ["aggregateRating", "review", "priceRange"]) {
+      expect(en).not.toHaveProperty(key);
+    }
+  });
+});
