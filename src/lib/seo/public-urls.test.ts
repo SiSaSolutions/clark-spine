@@ -54,7 +54,8 @@ describe("public URL generation", () => {
       expect(entry.url.startsWith(`${ORIGIN}/`)).toBe(true);
       const languages = Object.values(entry.alternates?.languages ?? {});
       expect(languages).toHaveLength(3);
-      for (const url of languages) expect(url.startsWith(`${ORIGIN}/`)).toBe(true);
+      for (const url of languages)
+        expect(String(url).startsWith(`${ORIGIN}/`)).toBe(true);
     }
   });
 
