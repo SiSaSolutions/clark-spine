@@ -134,7 +134,10 @@ export default async function AutoAccidentsPage({
             const content = (
               <>
                 {item.linkLabel}
-                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                <ArrowRight
+                  aria-hidden="true"
+                  className="ml-1.5 inline size-4 align-[-0.125em]"
+                />
               </>
             );
             return (
@@ -188,7 +191,10 @@ export default async function AutoAccidentsPage({
               className={actionLinkClass}
             >
               {aa.legal.credentialsLink}
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              <ArrowRight
+                aria-hidden="true"
+                className="ml-1.5 inline size-4 align-[-0.125em]"
+              />
             </Link>
           </div>
           <ul className="grid min-w-0 gap-3 self-center sm:grid-cols-2 lg:grid-cols-1">
@@ -220,4 +226,6 @@ export default async function AutoAccidentsPage({
 }
 
 const actionLinkClass =
-  "text-link hover:text-link-hover mt-4 inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline";
+  // Inline (not flex) so a wrapped label keeps its arrow beside the last word;
+  // vertical padding keeps a 44px touch target.
+  "text-link hover:text-link-hover mt-4 inline-block py-2.5 font-semibold underline-offset-4 hover:underline";
