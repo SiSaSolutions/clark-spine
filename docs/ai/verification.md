@@ -29,7 +29,9 @@ Prettier ignores `*.md`; `format:check` says nothing about Markdown.
 
 Contact form schema, error mapping, inline success and rate-limit UI (`InquiryForm`, mocked fetch/Turnstile), Turnstile verification, rate limiting, `pickRecipient` (with a supplied Boolean), email helpers, Aloha embed config, mounting/readiness/failure/cleanup/remount (`ReviewWaveEmbed`, mocked vendor), single chat injection, legacy redirects, security headers/CSP origins, locales, SEO metadata and structured data, Patient Center content and insurance, `MobileNav` (including the overlay marker), `EducationCredentials`, `FaqAccordion`, `PracticeLocationGallery`/lightbox.
 
-**Not covered:** the contact route handler end to end, real email/Turnstile/Upstash providers, the live vendor widgets (rendering, language, booking/submission/chat behavior), deployment environment classification. These need a real browser; mocked tests are not proof of the live integration.
+Also: the contact route handler with mocked siteverify/email (`src/app/api/inquiry/route.test.ts`), host-based indexing, robots.txt, and public URL generation.
+
+**Not covered:** real email/Turnstile/Upstash providers, the live vendor widgets (rendering, language, booking/submission/chat behavior), email-safety environment classification (`NODE_ENV`). These need a real browser; mocked tests are not proof of the live integration.
 
 ## Visual QA (`scripts/visual-qa/`)
 

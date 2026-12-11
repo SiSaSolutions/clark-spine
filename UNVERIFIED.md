@@ -52,6 +52,12 @@ with the provider, the provider's data retention, and whether chat/scheduling
 consent language meets the practice's obligations. The site makes no HIPAA
 compliance claim.
 
+**Release blocker (Dec 2026):** no practice-approved wording or effective date
+is on record. Both privacy pages therefore show "Draft pending practice
+approval" (EN/ES, `privacy.lastUpdated`) instead of a date. Once the practice
+approves the text, replace that status with the approved effective date in
+both locales; do not backdate it.
+
 ## 4. Rights for future testimonials or photography
 
 Testimonials and star-rating / review structured data remain excluded. Re-adding
@@ -177,3 +183,22 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
 - **Office hours**: Tuesday, Thursday, and Saturday are shown as "By
   appointment only" (no set times, so they are omitted from the LocalBusiness
   `openingHoursSpecification`). Mon/Wed/Fri hours are unchanged.
+
+## 10. Audit content changes (Dec 2026) — pending clinician sign-off
+
+- **Concussion** (Services, Auto Accident Care): now described as a mild
+  traumatic brain injury (mTBI), with evaluation and prompt referral for
+  imaging or a specialist, replacing "mild to moderate TBI" (CDC treats
+  concussion as mild TBI, distinct from moderate TBI).
+- **Treatment length FAQ** (Patient Center): "Most patients see significant
+  improvement within a few weeks" had no supporting evidence on record and was
+  replaced with neutral wording (duration and progress depend on the condition
+  and individual response). Restore an outcome statement only with approved
+  evidence.
+- **Auto Accident first-visit section** reuses existing Patient Center
+  guidance (what to bring, online forms, personal-injury coverage) and asks
+  patients to call to confirm case-specific needs. Not published because not
+  supplied: PIP participation, required claim documents, deadlines, or any
+  attorney/insurer procedures. Staff could confirm: which accident documents
+  (claim number, adjuster/attorney contact, police report) to bring; whether
+  the office bills auto insurers directly.

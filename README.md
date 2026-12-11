@@ -174,21 +174,29 @@ taken).
 1. Import the repository into Vercel.
 2. Set all environment variables from `.env.example` for **Production** and
    **Preview** (do **not** set `DEV_EMAIL_OVERRIDE` in Production).
-3. Preview deployments are marked `noindex` (configured in Phase 6).
-4. Build command `npm run build` / output handled by Vercel's Next.js preset.
+3. Indexing is host-based: only requests whose host equals the host of
+   `NEXT_PUBLIC_SITE_URL` are indexable; every other host (`*.vercel.app`
+   aliases, previews, localhost) gets `X-Robots-Tag: noindex` and a robots
+   `noindex` meta tag. Leave `NEXT_PUBLIC_SITE_URL` unset until the domain
+   cutover (whole site noindex; the build warns). See
+   [`docs/release-checklist.md`](docs/release-checklist.md).
+4. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is read on the server per request; it and
+   `TURNSTILE_SECRET_KEY` must be in the runtime environment, or the Contact
+   form is replaced by a call-the-office notice.
+5. Build command `npm run build` / output handled by Vercel's Next.js preset.
 
 Environment variables are documented inline in `.env.example`.
 
 ## Accessibility, SEO, performance
 
 Targets: WCAG 2.2 AA, complete technical SEO (localized canonical/hreflang,
-sitemap, robots, LocalBusiness structured data from verified data only), and
+sitemap, robots, MedicalClinic structured data from verified data only), and
 strong mobile Core Web Vitals.
 
-- **SEO**: `src/app/sitemap.ts`, `src/app/robots.ts` (production-only indexing),
+- **SEO**: `src/app/sitemap.ts`, `src/app/robots.ts` + `src/lib/seo/indexing.ts` (canonical-host-only indexing),
   `src/lib/seo/metadata.ts` (canonical + hreflang + `x-default` + OG), and
-  `src/lib/seo/structured-data.ts` (LocalBusiness + BreadcrumbList JSON-LD, no
-  fabricated ratings). Validate LocalBusiness/Breadcrumb data with Google's Rich
+  `src/lib/seo/structured-data.ts` (MedicalClinic + Person + BreadcrumbList JSON-LD, no
+  fabricated ratings). Validate the structured data with Google's Rich
   Results Test before launch.
 - **Accessibility**: semantic landmarks, one `<h1>` per page, skip link, visible
   focus, labelled fields with `aria-invalid`/`aria-describedby`, a focus-trapped
