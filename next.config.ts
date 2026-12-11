@@ -2,6 +2,17 @@ import type { NextConfig } from "next";
 
 import { legacyRedirects } from "./src/lib/redirects";
 import { staticSecurityHeaders } from "./src/lib/security/headers";
+import { configuredSiteHost, noindexHeaderRule } from "./src/lib/seo/indexing";
+
+// Indexing is host-based (see src/lib/seo/indexing.ts). Without a valid
+// NEXT_PUBLIC_SITE_URL every host is served noindex — correct before launch,
+// but a production build should say so loudly.
+if (process.env.NODE_ENV === "production" && !configuredSiteHost()) {
+  console.warn(
+    "[clark-spine] NEXT_PUBLIC_SITE_URL is not set to a valid origin: every host " +
+      "will be served with X-Robots-Tag: noindex and robots noindex metadata.",
+  );
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -23,6 +34,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: staticSecurityHeaders(),
       },
+      // Any host other than the configured canonical host is noindex.
+      noindexHeaderRule(),
     ];
   },
 };

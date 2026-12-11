@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -9,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { inter, lora } from "@/lib/fonts";
 import { siteUrl } from "@/lib/public-env";
 import { getNonce } from "@/lib/security/nonce";
+import { isIndexableHost } from "@/lib/seo/indexing";
 import { localBusinessJsonLd } from "@/lib/seo/structured-data";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, localeHtmlLang, locales } from "@/i18n/locales";
@@ -25,8 +27,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
+  // Mirrors the X-Robots-Tag header rule in next.config.ts: only the
+  // configured canonical host is indexable (src/lib/seo/indexing.ts).
+  const indexable = isIndexableHost((await headers()).get("host"));
   return {
     metadataBase: new URL(siteUrl),
+    ...(indexable ? {} : { robots: { index: false } }),
     title: {
       default: dict.meta.defaultTitle,
       template: `%s · ${dict.meta.siteName}`,

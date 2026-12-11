@@ -1,24 +1,25 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 
 import { siteUrl } from "@/lib/public-env";
+import { isIndexableHost } from "@/lib/seo/indexing";
 
 /**
  * Robots policy.
  *
- * Only the production deployment is crawlable. Preview/development deployments
- * (Vercel sets VERCEL_ENV) return a blanket disallow so unfinished or
- * unverified content is never indexed. The API is always disallowed.
+ * Every host may be crawled, so crawlers can fetch pages and read their
+ * `noindex` directives — a blanket `Disallow: /` would hide those directives
+ * and still let URLs be indexed from links. Indexing itself is controlled per
+ * host by `src/lib/seo/indexing.ts`. Only the canonical host advertises the
+ * sitemap. The API is always disallowed.
  */
-export default function robots(): MetadataRoute.Robots {
-  const isProductionDeploy = process.env.VERCEL_ENV === "production";
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const rules = [{ userAgent: "*", allow: "/", disallow: ["/api/"] }];
+  const host = (await headers()).get("host");
 
-  if (!isProductionDeploy) {
-    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  if (!isIndexableHost(host)) {
+    return { rules };
   }
 
-  return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
-  };
+  return { rules, sitemap: `${siteUrl}/sitemap.xml`, host: siteUrl };
 }
