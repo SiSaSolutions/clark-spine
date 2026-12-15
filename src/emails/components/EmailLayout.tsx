@@ -21,9 +21,9 @@ import type { Locale } from "@/i18n/locales";
 import { siteUrl } from "@/lib/public-env";
 import { localePath } from "@/lib/routes";
 
-import { emailLogo } from "../assets/logo";
+import { emailLogos } from "../assets/logo";
 import { layoutLabels } from "../copy";
-import { color, font, googleFontsHref, text } from "./theme";
+import { color, font, googleFontsHref, headStyles, text } from "./theme";
 
 const dictionaries = { en, es } as const;
 
@@ -32,15 +32,23 @@ export function siteLink(locale: Locale, page: Parameters<typeof localePath>[1])
   return `${siteUrl}${localePath(locale, page)}`;
 }
 
+/** Image sources for the light and dark header logos. */
+export interface LogoSources {
+  light: string;
+  dark: string;
+}
+
 /**
  * Shared email shell, laid out like the website: white header with the logo,
  * a navy interior-page hero (eyebrow + serif heading), white content, and a
  * navy footer with the practice's contact details and office hours.
  *
- * Built from React Email table primitives with inline styles (email clients
- * ignore external CSS). `locale` sets the document language for assistive
- * technology and picks the footer copy. `logoSrc` is a hosted URL in
- * production or a `cid:` reference for local development (see `src/lib/email.ts`).
+ * Built from React Email table primitives with inline styles as the baseline
+ * for every client. `em-*` classes layer on progressive enhancement from
+ * `headStyles`: a single-column layout under 520px, and a dark palette for
+ * clients that honor `prefers-color-scheme` (see `theme.ts`). `locale` sets
+ * the document language and picks the footer copy. `logo` holds hosted URLs
+ * in production or `cid:` references for local development (`src/lib/email.ts`).
  */
 export function EmailLayout({
   locale,
@@ -48,7 +56,7 @@ export function EmailLayout({
   eyebrow,
   heading,
   intro,
-  logoSrc,
+  logo,
   children,
 }: {
   locale: Locale;
@@ -56,7 +64,7 @@ export function EmailLayout({
   eyebrow: string;
   heading: string;
   intro?: string;
-  logoSrc: string;
+  logo: LogoSources;
   children: ReactNode;
 }) {
   const labels = layoutLabels[locale];
@@ -65,46 +73,66 @@ export function EmailLayout({
   return (
     <Html lang={locale} dir="ltr">
       <Head>
-        <meta name="color-scheme" content="light" />
-        <meta name="supported-color-schemes" content="light" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="supported-color-schemes" content="light dark" />
+        <meta name="x-apple-disable-message-reformatting" />
+        <meta name="format-detection" content="telephone=no, address=no, email=no" />
         <link href={googleFontsHref} rel="stylesheet" />
+        <style>{headStyles.base}</style>
+        <style>{headStyles.responsive}</style>
+        <style>{headStyles.dark}</style>
+        <style>{headStyles.outlookDark}</style>
       </Head>
       <Preview>{preview}</Preview>
-      <Body style={body}>
-        <Container style={container}>
+      <Body style={body} className="em-body">
+        <Container style={container} className="em-container">
           {/* Header — matches the site header: logo on white, hairline below. */}
-          <Section style={header}>
+          <Section style={header} className="em-header em-pad">
             <Link href={siteLink(locale, "home")} style={{ display: "inline-block" }}>
-              <Img
-                src={logoSrc}
-                width={emailLogo.width}
-                height={emailLogo.height}
-                alt={practice.name}
-                style={{ border: "0", display: "block" }}
-              />
+              <div className="em-logo-light">
+                <Img
+                  src={logo.light}
+                  width={emailLogos.light.width}
+                  height={emailLogos.light.height}
+                  alt={practice.name}
+                  style={logoImg}
+                />
+              </div>
+              {/* Hidden unless the client applies the dark-mode styles. */}
+              <div className="em-logo-dark" style={darkLogoWrap}>
+                <Img
+                  src={logo.dark}
+                  width={emailLogos.dark.width}
+                  height={emailLogos.dark.height}
+                  alt={practice.name}
+                  style={logoImg}
+                />
+              </div>
             </Link>
           </Section>
 
           {/* Hero — matches the site's navy interior-page hero. */}
-          <Section style={hero}>
+          <Section style={hero} className="em-pad">
             <Text style={{ ...text.eyebrow, color: color.accentOnDark }}>{eyebrow}</Text>
-            <Heading as="h1" style={h1}>
+            <Heading as="h1" style={h1} className="em-h1">
               {heading}
             </Heading>
             {intro ? <Text style={heroIntro}>{intro}</Text> : null}
           </Section>
 
-          <Section style={content}>{children}</Section>
+          <Section style={content} className="em-content em-pad">
+            {children}
+          </Section>
 
           {/* Footer — matches the site footer: contact details + office hours. */}
-          <Section style={footer}>
+          <Section style={footer} className="em-pad">
             <Text style={footerBrand}>
               Clark <span style={{ color: color.accentOnDark }}>Spine</span>
             </Text>
             <Text style={footerTagline}>{labels.tagline}</Text>
 
             <Row>
-              <Column style={footerColumn} valign="top">
+              <Column style={footerColumn} className="em-col" valign="top">
                 <Text style={footerHeading}>{labels.contactHeading}</Text>
                 <Text style={footerText}>
                   {practice.address.line1}, {practice.address.line2}
@@ -118,15 +146,15 @@ export function EmailLayout({
                     {practice.phone.display}
                   </Link>
                   <br />
-                  {labels.fax}: {practice.fax.display}
+                  {labels.fax}: <span style={noWrap}>{practice.fax.display}</span>
                 </Text>
-                <Text style={footerText}>
+                <Text style={{ ...footerText, margin: "0 0 20px" }}>
                   <Link href={practice.mapsUrl} style={footerLink}>
                     {labels.directions}
                   </Link>
                 </Text>
               </Column>
-              <Column style={footerColumn} valign="top">
+              <Column style={footerColumn} className="em-col" valign="top">
                 <Text style={footerHeading}>{labels.hoursHeading}</Text>
                 {practice.hours.map((h) => (
                   <Text key={h.day} style={hoursRow}>
@@ -172,7 +200,8 @@ const body = {
   backgroundColor: color.surfaceSubtle,
   fontFamily: font.sans,
   margin: "0",
-  padding: "24px 0",
+  padding: "24px 8px",
+  WebkitTextSizeAdjust: "100%",
 };
 
 const container = {
@@ -187,7 +216,18 @@ const container = {
 const header = {
   backgroundColor: color.surface,
   borderBottom: `1px solid ${color.line}`,
-  padding: "20px 32px",
+  padding: "16px 22px",
+};
+
+const logoImg = { border: "0", display: "block", outline: "none" };
+
+// Hidden by default (Gmail and others keep inline display:none); `mso-hide`
+// covers Outlook for Windows.
+const darkLogoWrap = {
+  display: "none",
+  maxHeight: "0",
+  overflow: "hidden",
+  msoHide: "all",
 };
 
 const hero = {
@@ -213,7 +253,7 @@ const heroIntro = {
   margin: "16px 0 0",
 };
 
-const content = { padding: "36px 32px 12px" };
+const content = { backgroundColor: color.surface, padding: "36px 32px 12px" };
 
 const footer = {
   backgroundColor: color.surfaceDark,

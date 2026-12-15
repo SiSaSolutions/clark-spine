@@ -17,14 +17,18 @@
  *   public/brand/clark-spine-icon-192.png  manifest icon, transparent
  *   public/brand/clark-spine-icon-512.png  manifest / JSON-LD logo, transparent
  *   public/brand/clark-spine-og.png        1200×630 Open Graph / Twitter card
- *   public/brand/clark-spine-email-logo.png  header logo lockup (mark +
- *                                          wordmark) for transactional email,
- *                                          rendered at 3× on white because
- *                                          email clients load neither the SVG
- *                                          mark nor the site's web fonts
- *   src/emails/assets/logo.ts              the same PNG as base64, for an
- *                                          inline (CID) image when the site
- *                                          origin is not publicly reachable
+ *   public/brand/clark-spine-email-logo.png       email header lockup (mark +
+ *                                          wordmark) at 3×, on a white rounded
+ *                                          badge so it stays legible when a
+ *                                          client force-inverts the email
+ *   public/brand/clark-spine-email-logo-dark.png  light-on-dark lockup shown by
+ *                                          clients that honor
+ *                                          prefers-color-scheme: dark
+ *   src/emails/assets/logo.ts              both PNGs as base64, for inline
+ *                                          (CID) images when the site origin is
+ *                                          not publicly reachable
+ *   (email clients load neither the SVG mark nor the site's web fonts, so
+ *   the email logo is raster)
  *
  * Uses the already-installed Playwright Chromium (same tool as visual-qa) —
  * no image-processing dependency. The OG card loads Lora + Inter from Google
@@ -134,22 +138,26 @@ function ogPageHtml(markSvg) {
 
 /**
  * Email header lockup — mirrors `src/components/brand/Logo.tsx` (mark at h-10
- * beside "Clark" navy + "Spine" accent in Lora bold, over a spaced "AND PAIN
- * RELIEF" in Inter), on white to match the email header.
+ * beside "Clark" + "Spine" in Lora bold, over a spaced "AND PAIN RELIEF" in
+ * Inter). `light` sits on a white rounded badge (invisible on the white email
+ * header, but it keeps the navy wordmark legible when Gmail's apps invert the
+ * email); `dark` is transparent with on-dark colors for dark-mode clients.
  */
-function emailLogoHtml(markSvg) {
+function emailLogoHtml(markSvg, variant) {
+  const dark = variant === "dark";
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Lora:wght@700&display=block" rel="stylesheet">
 <style>
-  html,body{margin:0;background:#ffffff}
-  .lockup{display:inline-flex;align-items:center;gap:6px;padding:2px;background:#ffffff}
+  html,body{margin:0;background:transparent}
+  .lockup{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
+    border-radius:8px;background:${dark ? "transparent" : "#ffffff"}}
   .lockup svg{height:40px;width:auto;display:block}
   .words{display:flex;flex-direction:column;line-height:1}
   .title{font-family:'Lora',serif;font-weight:700;font-size:20px;line-height:1.25;
-    letter-spacing:-0.025em;color:${NAVY}}
-  .title .accent{color:${BLUE}}
+    letter-spacing:-0.025em;color:${dark ? "#ffffff" : NAVY}}
+  .title .accent{color:${dark ? SKY : BLUE}}
   .sub{font-family:'Inter',sans-serif;font-weight:600;font-size:9.28px;margin-top:2px;
-    letter-spacing:0.14em;text-transform:uppercase;color:#5a6a7e}
+    letter-spacing:0.14em;text-transform:uppercase;color:${dark ? "#b0d9ee" : "#5a6a7e"}}
 </style></head>
 <body><div class="lockup">${markSvg}<div class="words">
   <span class="title">Clark<span class="accent">&nbsp;Spine</span></span>
@@ -208,29 +216,41 @@ async function main() {
     console.log(`✓ ${rel} (${buf.length} bytes)`);
   };
 
-  // --- Email header logo (3× raster of the site's header lockup) ---
+  // --- Email header logos (3× rasters of the site's header lockup) ---
   const SCALE = 3;
   const emailPage = await browser.newPage({ deviceScaleFactor: SCALE });
-  await emailPage.setContent(emailLogoHtml(markSvg), { waitUntil: "networkidle" });
-  await emailPage.evaluate(() => document.fonts.ready);
-  const lockup = emailPage.locator(".lockup");
-  const box = await lockup.boundingBox();
-  const logoPng = await lockup.screenshot({ type: "png" });
+  const renderLogo = async (variant) => {
+    await emailPage.setContent(emailLogoHtml(markSvg, variant), {
+      waitUntil: "networkidle",
+    });
+    await emailPage.evaluate(() => document.fonts.ready);
+    const lockup = emailPage.locator(".lockup");
+    const box = await lockup.boundingBox();
+    const png = await lockup.screenshot({ type: "png", omitBackground: true });
+    return { png, width: Math.round(box.width), height: Math.round(box.height) };
+  };
+  const light = await renderLogo("light");
+  const dark = await renderLogo("dark");
   await emailPage.close();
-  await out("public/brand/clark-spine-email-logo.png", logoPng);
+  await out("public/brand/clark-spine-email-logo.png", light.png);
+  await out("public/brand/clark-spine-email-logo-dark.png", dark.png);
   await mkdir(path.join(ROOT, "src", "emails", "assets"), { recursive: true });
+  const entry = (file, logo) => `{
+    path: "/brand/${file}",
+    width: ${logo.width},
+    height: ${logo.height},
+    base64:
+      "${logo.png.toString("base64")}",
+  }`;
   await out(
     "src/emails/assets/logo.ts",
     Buffer.from(
       `// Generated by scripts/generate-brand-assets.mjs — do not edit by hand.
-// Email header logo (public/brand/clark-spine-email-logo.png) as base64, for an
-// inline CID image when the site origin is not publicly reachable (local dev).
-export const emailLogo = {
-  path: "/brand/clark-spine-email-logo.png",
-  width: ${Math.round(box.width)},
-  height: ${Math.round(box.height)},
-  base64:
-    "${logoPng.toString("base64")}",
+// Email header logos (public/brand/clark-spine-email-logo*.png) as base64, for
+// inline CID images when the site origin is not publicly reachable (local dev).
+export const emailLogos = {
+  light: ${entry("clark-spine-email-logo.png", light)},
+  dark: ${entry("clark-spine-email-logo-dark.png", dark)},
 } as const;
 `,
       "utf8",

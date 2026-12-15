@@ -119,3 +119,104 @@ export const button = {
     textDecoration: "none",
   },
 } as const;
+
+/**
+ * Dark-mode palette, used only by clients that honor `prefers-color-scheme`
+ * (Apple Mail, iOS Mail, Outlook for Mac/iOS/Android, Outlook.com via
+ * `[data-ogsc]`, Thunderbird, HEY). Built from the site's navy family so the
+ * email still reads as the website at night.
+ */
+export const dark = {
+  page: "#040e1d",
+  surface: "#0b2140",
+  card: "#0f2c4f",
+  cardBorder: "#1d4369",
+  line: "#1d4369",
+  text: "#e8eef5",
+  muted: "#a9b8ca",
+  heading: "#ffffff",
+  link: "#6bbde0",
+  buttonBg: "#6bbde0",
+  buttonText: "#071a33",
+  warningBg: "#2a1d0b",
+  warningBorder: "#6b4a14",
+  warningText: "#f6e7d0",
+} as const;
+
+/** Shorthand: a class rule list with `!important` on every declaration. */
+function rules(map: Record<string, Record<string, string>>, prefix = ""): string {
+  return Object.entries(map)
+    .map(
+      ([selector, decls]) =>
+        `${selector
+          .split(",")
+          .map((s) => `${prefix}${s.trim()}`)
+          .join(",")}{${Object.entries(decls)
+          .map(([k, v]) => `${k}:${v} !important`)
+          .join(";")}}`,
+    )
+    .join("");
+}
+
+const darkRules = {
+  ".em-body": { "background-color": dark.page },
+  ".em-container": { "background-color": dark.surface, "border-color": dark.line },
+  ".em-header": { "background-color": dark.surface, "border-color": dark.line },
+  ".em-logo-light": { display: "none" },
+  ".em-logo-dark": { display: "block", "max-height": "none", overflow: "visible" },
+  ".em-content": { "background-color": dark.surface },
+  ".em-text": { color: dark.text },
+  ".em-muted": { color: dark.muted },
+  ".em-h2": { color: dark.heading },
+  ".em-card": { "background-color": dark.card, "border-color": dark.cardBorder },
+  ".em-row": { "border-color": dark.cardBorder },
+  ".em-link": { color: dark.link },
+  ".em-btn-primary": {
+    "background-color": dark.buttonBg,
+    "border-color": dark.buttonBg,
+    color: dark.buttonText,
+  },
+  ".em-btn-outline": {
+    "background-color": "transparent",
+    "border-color": dark.buttonBg,
+    color: dark.buttonBg,
+  },
+  ".em-emergency": {
+    "background-color": dark.warningBg,
+    "border-color": dark.warningBorder,
+  },
+  ".em-emergency-text": { color: dark.warningText },
+};
+
+/**
+ * Head styles, split into separate `<style>` blocks on purpose: Gmail drops a
+ * whole block when it meets a rule it does not support, so the responsive
+ * rules (which Gmail does honor) never share a block with the dark-mode or
+ * Outlook.com rules. Inline styles remain the baseline for every client.
+ */
+export const headStyles = {
+  base: `:root{color-scheme:light dark;supported-color-schemes:light dark}`,
+  responsive:
+    "@media only screen and (max-width:520px){" +
+    rules({
+      ".em-pad": { "padding-left": "20px", "padding-right": "20px" },
+      ".em-h1": { "font-size": "27px", "line-height": "34px" },
+      ".em-col": {
+        display: "block",
+        width: "100%",
+        "padding-right": "0",
+        "box-sizing": "border-box",
+      },
+      ".em-btn": {
+        display: "block",
+        "text-align": "center",
+        "margin-bottom": "10px",
+      },
+      ".em-btn-gap": { display: "none" },
+      ".em-detail-label": { display: "block", width: "100%", "padding-bottom": "0" },
+      ".em-detail-value": { display: "block", width: "100%", "padding-top": "2px" },
+    }) +
+    "}",
+  dark: "@media (prefers-color-scheme: dark){" + rules(darkRules) + "}",
+  outlookDark: rules(darkRules, "[data-ogsc] "),
+} as const;

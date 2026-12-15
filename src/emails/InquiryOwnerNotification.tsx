@@ -2,13 +2,11 @@ import { Button, Column, Link, Row, Section, Text } from "@react-email/component
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/i18n/locales";
-import { siteUrl } from "@/lib/public-env";
 import { formatUsPhone } from "@/lib/utils";
 
-import { emailLogo } from "./assets/logo";
-import { EmailLayout } from "./components/EmailLayout";
+import { EmailLayout, type LogoSources } from "./components/EmailLayout";
 import { button, card, color, font, text } from "./components/theme";
-import { fill, ownerLabels } from "./copy";
+import { fill } from "./copy";
 
 export interface OwnerNotificationProps {
   /** Language the email itself is written in (the office's language). */
@@ -44,8 +42,8 @@ export interface OwnerNotificationProps {
     message: string;
   };
   requestId: string;
-  /** Hosted logo URL, or `cid:` reference when the site origin is not public. */
-  logoSrc: string;
+  /** Hosted logo URLs, or `cid:` references when the site origin is not public. */
+  logo: LogoSources;
 }
 
 /**
@@ -60,7 +58,7 @@ export function InquiryOwnerNotification({
   labels,
   data,
   requestId,
-  logoSrc,
+  logo,
 }: OwnerNotificationProps) {
   const fullName = `${data.firstName} ${data.lastName}`;
   const phoneDisplay = formatUsPhone(data.phone);
@@ -73,13 +71,13 @@ export function InquiryOwnerNotification({
     [labels.name, fullName],
     [
       labels.email,
-      <Link key="email" href={mailtoHref} style={link}>
+      <Link key="email" href={mailtoHref} style={link} className="em-link">
         {data.email}
       </Link>,
     ],
     [
       labels.phone,
-      <Link key="phone" href={telHref} style={link}>
+      <Link key="phone" href={telHref} style={link} className="em-link">
         {phoneDisplay}
       </Link>,
     ],
@@ -94,38 +92,48 @@ export function InquiryOwnerNotification({
       eyebrow={labels.eyebrow}
       heading={fill(labels.headingFrom, { name: fullName })}
       intro={labels.intro}
-      logoSrc={logoSrc}
+      logo={logo}
     >
-      <Section style={detailsCard}>
-        <Text style={text.cardLabel}>{labels.details}</Text>
+      <Section style={detailsCard} className="em-card">
+        <Text style={text.cardLabel} className="em-muted">
+          {labels.details}
+        </Text>
         {rows.map(([label, value]) => (
-          <Row key={label} style={detailRow}>
-            <Column style={detailLabel} valign="top">
+          <Row key={label} style={detailRow} className="em-row">
+            <Column style={detailLabel} className="em-detail-label em-muted" valign="top">
               {label}
             </Column>
-            <Column style={detailValue} valign="top">
+            <Column style={detailValue} className="em-detail-value em-text" valign="top">
               {value}
             </Column>
           </Row>
         ))}
       </Section>
 
-      <Section style={card}>
-        <Text style={text.cardLabel}>{labels.message}</Text>
-        <Text style={message}>{data.message}</Text>
+      <Section style={card} className="em-card">
+        <Text style={text.cardLabel} className="em-muted">
+          {labels.message}
+        </Text>
+        <Text style={message} className="em-text">
+          {data.message}
+        </Text>
       </Section>
 
-      <Section style={{ margin: "0 0 28px" }}>
-        <Button href={mailtoHref} style={button.primary}>
+      <Section style={{ margin: "0 0 18px" }}>
+        <Button
+          href={mailtoHref}
+          style={button.primary}
+          className="em-btn em-btn-primary"
+        >
           {labels.replyCta}
         </Button>
-        <span style={{ display: "inline-block", width: "12px" }} />
-        <Button href={telHref} style={button.outline}>
+        <span className="em-btn-gap" style={{ display: "inline-block", width: "12px" }} />
+        <Button href={telHref} style={button.outline} className="em-btn em-btn-outline">
           {fill(labels.callCta, { phone: phoneDisplay })}
         </Button>
       </Section>
 
-      <Text style={{ ...text.small, margin: "0 0 24px" }}>
+      <Text style={{ ...text.small, margin: "0 0 24px" }} className="em-muted">
         {labels.requestId}: {requestId}
       </Text>
     </EmailLayout>
@@ -158,6 +166,7 @@ const detailValue = {
   fontSize: "15px",
   lineHeight: "22px",
   padding: "10px 0",
+  overflowWrap: "anywhere" as const,
   wordBreak: "break-word" as const,
 };
 
@@ -170,24 +179,7 @@ const message = {
   lineHeight: "24px",
   margin: "0",
   whiteSpace: "pre-wrap" as const,
+  // Long unbroken tokens (claim numbers, URLs) must wrap, not widen the email.
+  overflowWrap: "anywhere" as const,
+  wordBreak: "break-word" as const,
 };
-
-/** Sample data for the React Email preview (`npm run email:dev`). */
-InquiryOwnerNotification.PreviewProps = {
-  locale: "en",
-  submittedLocale: "es",
-  labels: ownerLabels.en,
-  data: {
-    firstName: "Maria",
-    lastName: "Lopez",
-    email: "maria@example.com",
-    phone: "9085551234",
-    subject: "Auto accident",
-    message:
-      "Hola, tuve un accidente de auto la semana pasada y me duele el cuello.\n¿Tienen citas el viernes?",
-  },
-  requestId: "preview-request-id",
-  logoSrc: `${siteUrl}${emailLogo.path}`,
-} satisfies OwnerNotificationProps;
-
-export default InquiryOwnerNotification;
