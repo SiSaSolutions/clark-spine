@@ -25,7 +25,9 @@
     "screenshots:dry": "node scripts/visual-qa/cli.mjs --dry-run",
     "screenshots:clean": "node scripts/screenshots-clean.mjs",
     "visual:qa": "npm run screenshots:all",
-    "email:dev": "email dev --dir src/emails"
+    "email:dev": "email dev --dir src/emails/previews --port 3030",
+    "email:qa": "tsx scripts/email/qa.ts",
+    "email:send-test": "tsx --env-file=.env.local scripts/email/send-test.ts"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.0.6",
@@ -41,6 +43,7 @@
   },
   "devDependencies": {
     "@react-email/components": "^1.0.12",
+    "@react-email/preview-server": "4.3.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.3.0",

@@ -2,12 +2,10 @@ import "server-only";
 
 import { Resend } from "resend";
 
-import { InquiryConfirmation } from "@/emails/InquiryConfirmation";
-import { InquiryOwnerNotification } from "@/emails/InquiryOwnerNotification";
-import { confirmationLabels, ownerLabels } from "@/emails/copy";
+import { renderConfirmationEmail, renderOwnerEmail } from "@/emails/render";
 import type { InquiryData } from "@/lib/schemas/inquiry";
 import type { Locale } from "@/i18n/locales";
-import { formatUsPhone } from "@/lib/utils";
+import { siteUrl } from "@/lib/public-env";
 import { isEmailConfigured, isProduction, serverEnv } from "./env";
 
 /**
@@ -69,19 +67,20 @@ export async function sendInquiryEmails(
   const ownerTo = resolveRecipient(env.INQUIRY_OWNER_EMAIL!);
   const patientTo = resolveRecipient(data.email);
 
-  const oLabels = ownerLabels[locale];
-  const cLabels = confirmationLabels[locale];
-
   try {
     // Owner notification (with reply-to set to the patient's validated email).
     if (ownerTo) {
+      const email = await renderOwnerEmail({
+        data,
+        submittedLocale: locale,
+        requestId,
+        origin: siteUrl,
+      });
       const { error } = await resend().emails.send({
         from,
         to: ownerTo,
         replyTo: data.email,
-        subject: `${oLabels.heading}: ${data.firstName} ${data.lastName}`,
-        react: InquiryOwnerNotification({ locale, labels: oLabels, data, requestId }),
-        text: ownerText(data, oLabels, requestId),
+        ...email,
       });
       if (error) {
         console.error(`[inquiry] owner send failed (request ${requestId})`);
@@ -91,13 +90,8 @@ export async function sendInquiryEmails(
 
     // Patient confirmation.
     if (patientTo) {
-      const { error } = await resend().emails.send({
-        from,
-        to: patientTo,
-        subject: cLabels.heading,
-        react: InquiryConfirmation({ locale, labels: cLabels, data }),
-        text: confirmationText(data, cLabels),
-      });
+      const email = await renderConfirmationEmail({ data, locale, origin: siteUrl });
+      const { error } = await resend().emails.send({ from, to: patientTo, ...email });
       if (error) {
         // Owner was already notified; log but treat the request as accepted.
         console.error(`[inquiry] confirmation send failed (request ${requestId})`);
@@ -109,45 +103,4 @@ export async function sendInquiryEmails(
     console.error(`[inquiry] email send threw (request ${requestId})`);
     return { ok: false };
   }
-}
-
-function ownerText(
-  data: InquiryData,
-  labels: (typeof ownerLabels)[Locale],
-  requestId: string,
-): string {
-  return [
-    labels.intro,
-    "",
-    `${labels.name}: ${data.firstName} ${data.lastName}`,
-    `${labels.email}: ${data.email}`,
-    `${labels.phone}: ${formatUsPhone(data.phone)}`,
-    `${labels.subject}: ${data.subject || labels.notProvided}`,
-    "",
-    `${labels.message}:`,
-    data.message,
-    "",
-    `${labels.requestId}: ${requestId}`,
-  ].join("\n");
-}
-
-function confirmationText(
-  data: InquiryData,
-  labels: (typeof confirmationLabels)[Locale],
-): string {
-  return [
-    `${labels.greeting} ${data.firstName},`,
-    "",
-    labels.body1,
-    labels.body2,
-    "",
-    `${labels.yourMessage}:`,
-    data.message,
-    "",
-    labels.emergencyNote,
-    "",
-    labels.signoff,
-    labels.practiceName,
-    labels.phone,
-  ].join("\n");
 }

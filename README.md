@@ -60,7 +60,9 @@ stored preference or the `Accept-Language` header.
 | `npm run screenshots:reset` | Explicit full reset: wipe the screenshot directory, then full suite |
 | `npm run screenshots:dry -- <scope>` | Dry run: report the planned scope without capturing anything |
 | `npm run screenshots:clean` | Delete the generated screenshot set only |
-| `npm run email:dev` | Preview React Email templates |
+| `npm run email:dev` | Preview the Contact form emails (EN/ES samples) at localhost:3030 |
+| `npm run email:qa` | Screenshot the emails across client approximations, widths, light/dark → `artifacts/email-qa/` |
+| `npm run email:send-test` | Send every email sample to `DEV_EMAIL_OVERRIDE` for real-inbox checks (see `docs/email-qa.md`) |
 
 ## Project structure
 

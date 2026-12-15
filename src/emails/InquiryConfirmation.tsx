@@ -1,75 +1,130 @@
-import { Hr, Text } from "@react-email/components";
+import { Button, Section, Text } from "@react-email/components";
 
-import { EmailLayout } from "./components/EmailLayout";
+import { practice } from "@/data/practice";
+import type { Locale } from "@/i18n/locales";
+
+import { EmailLayout, type EmailImageSources, siteLink } from "./components/EmailLayout";
+import { button, card, color, font, text } from "./components/theme";
+import { fill } from "./copy";
 
 export interface ConfirmationProps {
-  locale: string;
+  locale: Locale;
   labels: {
     preview: string;
+    eyebrow: string;
     heading: string;
     greeting: string;
     body1: string;
     body2: string;
     yourMessage: string;
+    soonerHeading: string;
+    soonerBody: string;
+    callCta: string;
+    scheduleCta: string;
     signoff: string;
     practiceName: string;
-    phone: string;
     emergencyNote: string;
   };
   data: {
     firstName: string;
     message: string;
   };
+  /** Hosted image URLs, or `cid:` references when the site origin is not public. */
+  images: EmailImageSources;
 }
 
 /**
  * Sender-facing confirmation that their contact-form message was received. Sets clear,
  * non-clinical expectations and repeats the emergency guidance. Does not imply a
- * doctor–patient relationship.
+ * doctor–patient relationship. All user-provided values render as React text
+ * nodes (auto-escaped).
  */
-export function InquiryConfirmation({ locale, labels, data }: ConfirmationProps) {
+export function InquiryConfirmation({ locale, labels, data, images }: ConfirmationProps) {
   return (
-    <EmailLayout locale={locale} preview={labels.preview} heading={labels.heading}>
-      <Text style={p}>
+    <EmailLayout
+      locale={locale}
+      preview={labels.preview}
+      eyebrow={labels.eyebrow}
+      heading={labels.heading}
+      images={images}
+    >
+      <Text style={text.p}>
         {labels.greeting} {data.firstName},
       </Text>
-      <Text style={p}>{labels.body1}</Text>
-      <Text style={p}>{labels.body2}</Text>
-      <Hr style={hr} />
-      <Text style={label}>{labels.yourMessage}:</Text>
-      <Text style={quote}>{data.message}</Text>
-      <Hr style={hr} />
-      <Text style={emergency}>{labels.emergencyNote}</Text>
-      <Text style={p}>
+      <Text style={text.p}>{labels.body1}</Text>
+
+      <Section style={card}>
+        <Text style={text.cardLabel}>{labels.yourMessage}</Text>
+        <Text style={message}>{data.message}</Text>
+      </Section>
+
+      <Text style={h2}>{labels.soonerHeading}</Text>
+      <Text style={text.p}>{labels.soonerBody}</Text>
+      <Section style={{ margin: "0 0 18px" }}>
+        <Button href={practice.phone.href} style={button.primary} className="em-btn">
+          {fill(labels.callCta, { phone: practice.phone.display })}
+        </Button>
+        <span className="em-btn-gap" style={{ display: "inline-block", width: "12px" }} />
+        <Button
+          href={siteLink(locale, "schedule")}
+          style={button.outline}
+          className="em-btn"
+        >
+          {labels.scheduleCta}
+        </Button>
+      </Section>
+
+      {/* Mirrors the site's EmergencyNotice (icon + text, not color alone). */}
+      <Section style={emergency}>
+        <Text style={emergencyText}>
+          <span style={{ color: color.warning, fontWeight: 700 }}>⚠&nbsp;</span>
+          {labels.emergencyNote}
+        </Text>
+      </Section>
+
+      <Text style={text.p}>
         {labels.signoff}
         <br />
-        <strong>{labels.practiceName}</strong>
-        <br />
-        {labels.phone}
+        <strong style={{ fontFamily: font.serif }}>{labels.practiceName}</strong>
       </Text>
+      <Text style={{ ...text.small, margin: "0 0 24px" }}>{labels.body2}</Text>
     </EmailLayout>
   );
 }
 
-const p = { color: "#16202e", fontSize: "15px", lineHeight: "1.6", margin: "12px 0" };
-const label = { color: "#5a6a7e", fontSize: "14px", fontWeight: 600, margin: "0" };
-const quote = {
-  color: "#3a4757",
-  fontSize: "14px",
-  lineHeight: "1.6",
+const message = {
+  color: color.ink,
+  fontFamily: font.sans,
+  fontSize: "15px",
+  lineHeight: "24px",
+  margin: "0",
   whiteSpace: "pre-wrap" as const,
-  margin: "6px 0 0",
-  paddingLeft: "12px",
-  borderLeft: "3px solid #b0d9ee",
+  // Long unbroken tokens (claim numbers, URLs) must wrap, not widen the email.
+  overflowWrap: "anywhere" as const,
+  wordBreak: "break-word" as const,
 };
+
+const h2 = {
+  color: color.brand900,
+  fontFamily: font.serif,
+  fontSize: "22px",
+  fontWeight: 600,
+  lineHeight: "30px",
+  margin: "8px 0 8px",
+};
+
 const emergency = {
-  backgroundColor: "#fff7ed",
-  border: "1px solid #fed7aa",
-  borderRadius: "8px",
-  color: "#7c2d12",
-  fontSize: "13px",
-  lineHeight: "1.5",
-  padding: "12px",
-  margin: "12px 0",
+  backgroundColor: color.warningBg,
+  border: `1px solid ${color.warningBorder}`,
+  borderRadius: "10px",
+  margin: "0 0 28px",
+  padding: "14px 16px",
 };
-const hr = { borderColor: "#e2e7ee", margin: "20px 0" };
+
+const emergencyText = {
+  color: color.ink,
+  fontFamily: font.sans,
+  fontSize: "14px",
+  lineHeight: "22px",
+  margin: "0",
+};

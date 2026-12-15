@@ -1,49 +1,48 @@
-import { MapPin, Phone, Printer } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Phone } from "lucide-react";
+import { Fragment } from "react";
 
 import { Container } from "@/components/ui/Container";
-import { practice, formattedAddress } from "@/data/practice";
+import { practice } from "@/data/practice";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
+import { dayGroupLabel, groupedHours } from "@/lib/hours";
 import { localePath, primaryNav } from "@/lib/routes";
 
 /**
- * Site footer: practice summary, quick links, contact details, office hours,
- * medical disclaimer, and copyright. All content is localized; contact data and
- * hours come from the single `practice` source.
+ * Site footer, kept compact: practice name and main links on one row, then a
+ * contact row between hairlines with phone, address, and office hours (days sharing a
+ * schedule grouped into one line), then the disclaimer, copyright, and
+ * secondary links. All content is localized; contact data and hours come from
+ * the single `practice` source.
  */
 export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const year = new Date().getFullYear();
-  const quickLinks: { href: string; label: string }[] = [
+  const mainLinks = [
     ...primaryNav.map((key) => ({ href: localePath(locale, key), label: dict.nav[key] })),
     { href: localePath(locale, "schedule"), label: dict.nav.schedule },
+  ];
+  const secondaryLinks = [
     { href: localePath(locale, "patientForms"), label: dict.nav.patientForms },
     { href: localePath(locale, "privacy"), label: dict.privacy.navLabel },
   ];
+  const { address } = practice;
 
   return (
     <footer className="border-brand-800 bg-surface-dark text-brand-100 border-t">
-      <Container className="py-12 lg:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Summary */}
-          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <p className="font-serif text-lg text-white">{practice.name}</p>
-            <p className="text-brand-200 mt-1 text-sm">{practice.legalName}</p>
-            <p className="text-brand-100 mt-3 max-w-xs text-sm">
-              {dict.footer.description}
-            </p>
+      <Container className="py-10 lg:py-12">
+        {/* Name + main links */}
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
+          <div className="min-w-0 shrink-0">
+            <p className="font-serif text-xl text-white">{practice.name}</p>
+            <p className="text-brand-200 mt-0.5 text-sm">{practice.legalName}</p>
           </div>
-
-          {/* Quick links */}
           <nav aria-label={dict.footer.quickLinks} className="min-w-0">
-            <h2 className="text-sm font-semibold tracking-wide text-white uppercase">
-              {dict.footer.quickLinks}
-            </h2>
-            <ul className="mt-4 space-y-2">
-              {quickLinks.map((item) => (
+            <ul className="flex flex-wrap gap-x-5 gap-y-0 lg:justify-end">
+              {mainLinks.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="text-brand-100 inline-flex min-h-9 items-center text-sm hover:text-white"
+                    className="text-brand-100 inline-flex min-h-10 items-center text-sm hover:text-white"
                   >
                     {item.label}
                   </a>
@@ -51,86 +50,109 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               ))}
             </ul>
           </nav>
+        </div>
 
-          {/* Contact */}
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold tracking-wide text-white uppercase">
-              {dict.footer.contactHeading}
-            </h2>
-            <address className="text-brand-100 mt-4 space-y-3 text-sm not-italic">
+        {/* Contact row: phone · address · hours between two hairlines. Columns
+            are separated by space, not rules, and sized to their content so
+            each stays two or three lines. */}
+        <div className="mt-6 grid gap-x-12 gap-y-4 border-y border-white/10 py-5 text-sm md:grid-cols-2 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)]">
+          <div className="flex min-w-0 gap-3">
+            <Phone aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
+            <p>
               <a
                 href={practice.phone.href}
-                className="flex items-start gap-2 hover:text-white"
+                className="hover:text-brand-200 font-medium whitespace-nowrap text-white"
               >
-                <Phone
-                  aria-hidden="true"
-                  className="text-brand-300 mt-0.5 size-4 shrink-0"
-                />
-                <span>
-                  <span className="sr-only">{dict.common.call}: </span>
-                  {practice.phone.display}
-                </span>
+                <span className="sr-only">{dict.common.call}: </span>
+                {practice.phone.display}
               </a>
-              <p className="flex items-start gap-2">
-                <Printer
-                  aria-hidden="true"
-                  className="text-brand-300 mt-0.5 size-4 shrink-0"
-                />
-                <span>
-                  <span className="sr-only">{dict.common.fax}: </span>
-                  {practice.fax.display}
-                </span>
-              </p>
-              <a
-                href={practice.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-2 hover:text-white"
-              >
-                <MapPin
-                  aria-hidden="true"
-                  className="text-brand-300 mt-0.5 size-4 shrink-0"
-                />
-                <span>
-                  <span className="sr-only">{dict.common.address}: </span>
-                  {formattedAddress()}
-                </span>
-              </a>
-            </address>
+              <span className="text-brand-200 block whitespace-nowrap">
+                {dict.common.fax} {practice.fax.display}
+              </span>
+            </p>
           </div>
 
-          {/* Hours */}
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold tracking-wide text-white uppercase">
-              {dict.footer.hoursHeading}
-            </h2>
-            <dl className="mt-4 space-y-1.5 text-sm">
-              {practice.hours.map((h) => (
-                <div key={h.day} className="flex min-w-0 justify-between gap-3">
-                  <dt className="text-brand-200">{dict.footer.days[h.day]}</dt>
-                  <dd className="min-w-0 text-right text-white">
-                    {h.periods.length > 0
-                      ? h.periods.map((p) => (
-                          <span key={p.opens} className="block whitespace-nowrap">
-                            {p.display}
-                          </span>
-                        ))
-                      : h.byAppointment
-                        ? dict.common.byAppointment
-                        : dict.common.closed}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <div className="flex min-w-0 gap-3">
+            <MapPin
+              aria-hidden="true"
+              className="text-brand-300 mt-0.5 size-4 shrink-0"
+            />
+            <p>
+              <span className="sr-only">{dict.common.address}: </span>
+              <span className="text-white">
+                {address.line1}, {address.line2}
+              </span>
+              <span className="block">
+                <span className="text-brand-200">
+                  {address.city}, {address.region} {address.postalCode}
+                </span>
+                <span aria-hidden="true" className="text-brand-200/60">
+                  {" · "}
+                </span>
+                <a
+                  href={practice.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-300 inline-flex items-center gap-1 font-medium whitespace-nowrap hover:text-white"
+                >
+                  {dict.common.getDirections}
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </span>
+            </p>
+          </div>
+
+          <div className="flex min-w-0 gap-3 md:col-span-2 lg:col-span-1">
+            <Clock aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="sr-only">{dict.footer.hoursHeading}</h2>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5">
+                {groupedHours().map((group) => {
+                  const label = dayGroupLabel(group.days, dict.footer);
+                  return (
+                    <Fragment key={group.days.join("-")}>
+                      <dt className="font-medium whitespace-nowrap text-white">
+                        <span aria-hidden="true">{label.short}</span>
+                        <span className="sr-only">{label.full}</span>
+                      </dt>
+                      <dd className="text-brand-100">
+                        {group.periods.length > 0
+                          ? group.periods.map((p, i) => (
+                              <Fragment key={p.opens}>
+                                {i > 0 ? ", " : ""}
+                                <span className="whitespace-nowrap">{p.display}</span>
+                              </Fragment>
+                            ))
+                          : group.byAppointment
+                            ? dict.common.byAppointment
+                            : dict.common.closed}
+                      </dd>
+                    </Fragment>
+                  );
+                })}
+              </dl>
+            </div>
           </div>
         </div>
 
         {/* Bottom clearance so the last lines can scroll above the fixed
             vendor chat launcher (bottom-right) instead of sitting under it. */}
-        <div className="border-brand-800 mt-10 border-t pt-6 pb-20">
-          <p className="text-brand-200 text-xs">{dict.footer.disclaimer}</p>
-          <p className="text-brand-200 mt-3 text-xs">
-            © {year} {practice.name} · {practice.legalName}. {dict.footer.rightsReserved}
+        <div className="text-brand-200 mt-5 space-y-2 pb-20 text-xs">
+          <p>{dict.footer.disclaimer}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              © {year} {practice.name} · {practice.legalName}.{" "}
+              {dict.footer.rightsReserved}
+            </span>
+            {secondaryLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-8 items-center underline underline-offset-2 hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
           </p>
         </div>
       </Container>
