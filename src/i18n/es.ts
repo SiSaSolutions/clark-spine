@@ -62,6 +62,15 @@ const es: Dictionary = {
       saturday: "Sábado",
       sunday: "Domingo",
     },
+    daysShort: {
+      monday: "Lun",
+      tuesday: "Mar",
+      wednesday: "Mié",
+      thursday: "Jue",
+      friday: "Vie",
+      saturday: "Sáb",
+      sunday: "Dom",
+    },
   },
 
   home: {

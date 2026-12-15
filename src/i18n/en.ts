@@ -66,6 +66,15 @@ const en = {
       saturday: "Saturday",
       sunday: "Sunday",
     },
+    daysShort: {
+      monday: "Mon",
+      tuesday: "Tue",
+      wednesday: "Wed",
+      thursday: "Thu",
+      friday: "Fri",
+      saturday: "Sat",
+      sunday: "Sun",
+    },
   },
 
   home: {
