@@ -268,3 +268,17 @@
 html[data-overlay-open] :is(.rw-chat, .rws-icon-container) {
   display: none !important;
 }
+
+/*
+ * Aloha (ReviewWave) patient intake form. Its script sets an inline
+ * `min-height` on the step slider (`.rw-slide-wrap`) equal to the full height
+ * of the hidden "Terms of consent" panel (`.rw-privacy-policy`, ~3000px), so
+ * the page scrolled through a long blank area before the visitor did anything.
+ * Drop that reserved height only while the panel is closed; when it opens
+ * (`.hide` removed) the vendor's height applies again so the terms are not
+ * clipped. Browsers without `:has()` keep the vendor behavior; a vendor class
+ * rename fails safe the same way.
+ */
+[data-embed] .rw-form:not(:has(.rw-privacy-policy:not(.hide))) .rw-slide-wrap {
+  min-height: 0 !important;
+}
