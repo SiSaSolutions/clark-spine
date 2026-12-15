@@ -23,6 +23,7 @@ Subject sources (read the relevant section, do not duplicate): `README.md` (setu
 - Never invent practice facts, credentials, insurance participation, medical claims, outcomes, testimonials, ratings, PDFs, or intake URLs. Code does not verify a claim; `UNVERIFIED.md` status does.
 - The site does not collect or store patient documents or medical data, and never receives Aloha widget input (vendor-hosted). The Contact form emails general messages only. Do not add that, or call the site HIPAA compliant, without separate authorization and evidence.
 - Secrets stay server-only (`src/lib/env.ts`); never move them to `NEXT_PUBLIC_` config or remove `server-only`.
+- Email recipients and live Aloha widgets are permitted only by `src/lib/deployment.ts` (never `NODE_ENV`, Host, or request data); unknown or contradictory configuration must stay safe. Tests never reach real providers.
 - Never weaken the per-request CSP nonce, `strict-dynamic`, or dynamic rendering, and never add wildcard/`unsafe-*` script sources, to make an embed work. Never weaken Contact form controls (validation, size cap, honeypot, rate limit, Turnstile, generic errors, no-store); any new first-party endpoint needs the same.
 - Preserve semantic HTML, keyboard/focus behavior, reduced motion, contrast, and responsive wrapping in both locales.
 - Git worktree content you did not create is user-owned. Never reset, clean, stash, overwrite, or stage unrelated changes. Commit/push/deploy only when asked.

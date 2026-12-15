@@ -10,10 +10,10 @@ what gets sent.
 
 | Email | Language | Recipient |
 | --- | --- | --- |
-| Confirmation | The language of the site the visitor used (`/en` or `/es`), including the footer | The visitor |
+| Confirmation | The language of the site the visitor used (`/en` or `/es`), including the footer. Fixed text: it contains no submitted content (no name, no message), because the address is unverified | The visitor |
 | Office notification | Always English. A **Language** row and an `[ES]` subject tag mark Spanish submissions | `INQUIRY_OWNER_EMAIL` |
 
-Outside production, both emails go to `DEV_EMAIL_OVERRIDE` instead (`src/lib/email.ts`).
+Those recipients apply only to `EMAIL_DELIVERY=live` in real production. Elsewhere both emails go to `DEV_EMAIL_OVERRIDE` (`redirect`), to local files (`capture`, the local default), or nowhere (`off`) — see `src/lib/email.ts` and `.env.example`.
 
 ## 1. Design preview (no email sent)
 

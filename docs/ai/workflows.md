@@ -20,15 +20,15 @@ Read only the section for the current task. Checks come from [verification.md](v
 ## Contact form, security, and email
 
 1. Trace the full chain (Contact page form → schema → `/api/inquiry` → services → email) and every failure path before editing.
-2. Preserve: shared Zod validation on server, 16 KB cap, JSON content type, honeypot silent-accept, fail-closed rate limit with dev-only bypass, server Turnstile, generic error codes, `Cache-Control: no-store`, server-controlled recipients, logs without tokens/payloads/message bodies, inline success (no success URL).
-3. Email safety depends on real environment classification. Read the known gap in [architecture.md](architecture.md#environment-classification-known-gap) before claiming preview safety. Mock providers in tests; never send test mail to real patients.
+2. Preserve every control listed at the top of `src/app/api/inquiry/route.ts` (and in `SECURITY.md`): exact JSON media type, same-origin boundary, shared readiness gate, 16 KB byte-bounded body, honeypot silent-accept, fail-closed rate limits (SDK timeouts count as unavailable; bypass only local/CI unconfigured), Turnstile bound to hostname + `contact` action, keyed-digest duplicate markers, per-purpose idempotency keys with deterministic payloads, fixed-text confirmation (no submitted content), generic error codes, `Cache-Control: no-store`, logs without tokens/addresses/message bodies, inline success that does not claim inbox delivery.
+3. Email permission comes only from `src/lib/deployment.ts` ([architecture.md](architecture.md#environment-classification)); never key it on `NODE_ENV`, Host, or request data. Tests: real classifier with env maps, real Resend SDK with HTTP stubbed; `vitest.setup.ts` blocks unstubbed network. Run `npm run build:verify && npm run test:e2e` for the browser path. Never send test mail to real people; provider integration tests use `EMAIL_DELIVERY=redirect` to a controlled inbox.
 4. Never import `src/lib/env.ts` from client code; public values belong in `src/lib/public-env.ts` only if truly public.
 
 ## Vendor integrations and security
 
 1. Aloha embed IDs, loader URLs, and CSP origins live only in `src/lib/integrations/reviewwave.ts`. Read the vendor notes there and in [architecture.md](architecture.md) before changing mounting, navigation, or cleanup.
 2. Never use `next/script` for `reviewwave.js` (it dedupes by `src`). Keep full document navigation into embed pages; a client-routed remount of an already-rendered ID cannot render.
-3. Do not read or mirror widget input, put it in URLs/storage, add analytics on it, or rewrite vendor DOM beyond the documented launcher hide (`src/lib/overlay.ts`). Never book, submit intake, or send chat messages while testing — every environment uses the live practice account.
+3. Do not read or mirror widget input, put it in URLs/storage, add analytics on it, or rewrite vendor DOM beyond the documented launcher hide (`src/lib/overlay.ts`). Never book, submit intake, or send chat messages while testing — the embed IDs are the live practice account. Widgets are stubbed outside production unless `ALOHA_WIDGETS=live` (render-only QA).
 4. CSP: keep the per-request script nonce, `strict-dynamic`, and dynamic rendering. Add origins only from observed parent-page requests, per directive, as precise origins; never wildcards or script `unsafe-*`. Keep JSON-LD escaping and its no-nonce rationale. Update `SECURITY.md`'s CSP table with the reason.
 5. A new first-party endpoint needs a security assessment and the Contact form's controls (see above and `AGENTS.md`).
 

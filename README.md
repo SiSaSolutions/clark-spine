@@ -38,6 +38,13 @@ cp .env.example .env.local   # fill in values (see below)
 npm run dev                  # http://localhost:3000  →  redirects to /en
 ```
 
+Local defaults are safe: Contact form emails are written to
+`artifacts/email-capture/` (no network), and the Aloha scheduler, patient
+forms, and chat are replaced by their phone fallback because they reach the
+real practice account. `NODE_ENV` does not change this — a local
+`npm run build && npm start` behaves the same. See the environment matrix in
+`.env.example`.
+
 The root path `/` redirects to a supported locale (`/en` or `/es`) based on a
 stored preference or the `Accept-Language` header.
 
@@ -47,11 +54,14 @@ stored preference or the `Accept-Language` header.
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Run the translation gate, then a production build |
+| `npm run build:verify` | Same build into `.next-verify` (leaves a running `next dev` alone) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (flat config) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:i18n` | Fail if any translation key/array is missing or empty |
-| `npm run test` | Vitest unit tests |
+| `npm run test` | Vitest unit/integration tests (scrubbed env, network blocked) |
+| `npm run test:e2e` | Browser + API test of the Contact flow against `.next-verify` (see Testing) |
+| `npm run audit:gate` | Fail on unreviewed high/critical production advisories (expiring allow-list in `scripts/security/`) |
 | `npm run format` | Prettier write |
 | `npm run format:check` | Prettier check (no writes) |
 | `npm run screenshots -- <scope>` | Targeted screenshot update (e.g. `about`, `about,en`, `mobile-menu`) |
@@ -62,7 +72,7 @@ stored preference or the `Accept-Language` header.
 | `npm run screenshots:clean` | Delete the generated screenshot set only |
 | `npm run email:dev` | Preview the Contact form emails (EN/ES samples) at localhost:3030 |
 | `npm run email:qa` | Screenshot the emails across client approximations, widths, light/dark → `artifacts/email-qa/` |
-| `npm run email:send-test` | Send every email sample to `DEV_EMAIL_OVERRIDE` for real-inbox checks (see `docs/email-qa.md`) |
+| `npm run email:send-test` | Send every email sample to `DEV_EMAIL_OVERRIDE` only, via real Resend (see `docs/email-qa.md`) |
 
 ## Project structure
 
@@ -157,7 +167,8 @@ taken).
 
 - **Environment isolation** — `src/lib/env.ts` (`server-only`) validates and
   gates the contact form's secrets; only `NEXT_PUBLIC_`-prefixed values
-  (`src/lib/public-env.ts`) reach the browser. The Aloha embed IDs are
+  (`src/lib/public-env.ts`) reach the browser. Deployment identity and email
+  permission come from `src/lib/deployment.ts`, never `NODE_ENV`. The Aloha embed IDs are
   browser-facing identifiers kept in `src/lib/integrations/reviewwave.ts`.
 - **Security headers** — static headers (HSTS, `X-Content-Type-Options`,
   `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) in
@@ -174,17 +185,21 @@ taken).
 ## Deployment (Vercel)
 
 1. Import the repository into Vercel.
-2. Set all environment variables from `.env.example` for **Production** and
-   **Preview** (do **not** set `DEV_EMAIL_OVERRIDE` in Production).
+2. Set variables per environment scope as listed in `.env.example` and
+   [`docs/release-checklist.md`](docs/release-checklist.md). In short:
+   Production gets `DEPLOYMENT_ENV=production` and `EMAIL_DELIVERY=live`;
+   Preview gets `EMAIL_DELIVERY=redirect` with `DEV_EMAIL_OVERRIDE` (or
+   nothing, which shows the phone fallback). Every hosted scope needs real
+   Turnstile keys, its own Upstash database, and its own `RATE_LIMIT_SALT`.
+   Missing or contradictory settings never send mail; they replace the form
+   with the call-the-office fallback and log the variable names.
 3. Indexing is host-based: only requests whose host equals the host of
    `NEXT_PUBLIC_SITE_URL` are indexable; every other host (`*.vercel.app`
    aliases, previews, localhost) gets `X-Robots-Tag: noindex` and a robots
    `noindex` meta tag. Leave `NEXT_PUBLIC_SITE_URL` unset until the domain
-   cutover (whole site noindex; the build warns). See
-   [`docs/release-checklist.md`](docs/release-checklist.md).
-4. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is read on the server per request; it and
-   `TURNSTILE_SECRET_KEY` must be in the runtime environment, or the Contact
-   form is replaced by a call-the-office notice.
+   cutover (whole site noindex; the build warns).
+4. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is read on the server per request; Vercel
+   applies env changes only to new deployments, so redeploy after changes.
 5. Build command `npm run build` / output handled by Vercel's Next.js preset.
 
 Environment variables are documented inline in `.env.example`.
@@ -211,11 +226,58 @@ strong mobile Core Web Vitals.
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
+### A. Isolated local / CI testing (default — no real providers)
+
+```bash
+npm test                                  # unit + route integration tests
+npm run build:verify && npm run test:e2e  # real build, browser + API, EN + ES
+```
+
+- `npm test` removes inherited provider/identity variables and replaces
+  `fetch` with a guard; any request a test did not stub fails that test. Route
+  and email tests run the real route, policy, Turnstile, and Resend SDK code
+  with only the HTTP layer stubbed, and assert the outgoing requests.
+- `npm run test:e2e` starts `next start` from `.next-verify` on
+  `127.0.0.1:3107` (`E2E_PORT` to change) with an explicit safe environment
+  (shell and `.env.local` values cannot override it): capture-only email, a
+  synthetic Turnstile secret answered by an in-process egress guard
+  (`scripts/e2e/egress-guard.mjs`), stubbed Aloha. It submits the real form
+  in English and Spanish and checks the captured office and confirmation
+  emails, duplicate suppression, CSP/nonce freshness, console/CSP errors,
+  fallbacks, API boundary responses, and that the server sent no other
+  outbound request. Results and captures go to `artifacts/e2e/` (git-ignored;
+  the script replaces only that directory on each run).
+- Playwright needs its browser once: `npx playwright install chromium`.
+- Under `npm run dev`, captured emails land in `artifacts/email-capture/`
+  (git-ignored; delete the folder to clear it).
+
+### B. Explicit provider integration testing (opt-in)
+
+Use dedicated non-production resources and synthetic data only.
+
+- **Email**: in `.env.local` set `EMAIL_DELIVERY=redirect`,
+  `DEV_EMAIL_OVERRIDE=<your test inbox>`, a Resend key for a test domain, and
+  `INQUIRY_FROM_EMAIL`. Every message — office and confirmation — goes only to
+  that inbox, whatever address is typed into the form. `npm run
+  email:send-test` sends the template samples the same way.
+- **Turnstile widget**: Cloudflare's test keys (in `.env.example`) render the
+  real widget locally; the always-pass secret returns hostname `example.com`
+  and no action, which is accepted on local/CI only. Use
+  `2x00000000000000000000AB` / `2x0000000000000000000000000000000AA` (always
+  fail) or secret `3x0000000000000000000000000000000AA` (already spent) for
+  the failure paths. Hostname/action enforcement is covered by unit tests and,
+  on a preview, by a dedicated non-production widget with real keys.
+- **Upstash**: point `UPSTASH_REDIS_REST_*` at a separate test database.
+- **Aloha**: no vendor sandbox is known, so the widgets stay stubbed.
+  `ALOHA_WIDGETS=live` renders them for visual checks only — never book,
+  submit intake, or send chat messages (they reach the live practice). Visual
+  QA of the widgets therefore needs `ALOHA_WIDGETS=live` on the server it
+  captures.
+
 Automated tests cover locale/translation integrity, routing and redirects, SEO
-helpers, security headers, the contact form and its security utilities, and the
-Aloha embed mounting/fallback behavior. They
-mock the vendor scripts; they do not prove the live provider integration, which
-needs a browser check (no real bookings, intake submissions, or chat messages).
+helpers, security headers, the contact form and its security controls, and the
+Aloha embed mounting/fallback behavior. They do not prove the live provider
+integrations, Vercel's proxy headers, DNS, or deliverability.
 
 ### Responsive / device matrix (manual, pre-deploy)
 
