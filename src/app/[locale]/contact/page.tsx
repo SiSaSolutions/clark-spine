@@ -194,8 +194,15 @@ export default async function ContactPage({
                 >
                   <dt className="text-ink font-medium">{dict.footer.days[h.day]}</dt>
                   <dd className="min-w-0 text-right">
-                    {h.display ? (
-                      <span className="text-ink-soft">{h.display}</span>
+                    {h.periods.length > 0 ? (
+                      h.periods.map((p) => (
+                        <span
+                          key={p.opens}
+                          className="text-ink-soft block whitespace-nowrap"
+                        >
+                          {p.display}
+                        </span>
+                      ))
                     ) : h.byAppointment ? (
                       <span className="text-brand-700 bg-brand-50 rounded-full px-2.5 py-0.5 text-sm font-medium">
                         {dict.common.byAppointment}

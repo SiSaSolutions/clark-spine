@@ -109,8 +109,15 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <div key={h.day} className="flex min-w-0 justify-between gap-3">
                   <dt className="text-brand-200">{dict.footer.days[h.day]}</dt>
                   <dd className="min-w-0 text-right text-white">
-                    {h.display ??
-                      (h.byAppointment ? dict.common.byAppointment : dict.common.closed)}
+                    {h.periods.length > 0
+                      ? h.periods.map((p) => (
+                          <span key={p.opens} className="block whitespace-nowrap">
+                            {p.display}
+                          </span>
+                        ))
+                      : h.byAppointment
+                        ? dict.common.byAppointment
+                        : dict.common.closed}
                   </dd>
                 </div>
               ))}

@@ -205,7 +205,7 @@ const es: Dictionary = {
       role: "Propietario y Director Clínico",
       paragraphs: [
         "El Dr. James Garabo fundó Clark Spine and Pain Relief — Garabo Chiropractic Health Center, PC — en Clark, Nueva Jersey en 1991, y ha dirigido el consultorio desde entonces. Obtuvo su título de Doctor en Quiropráctica en el Palmer College of Chiropractic de Davenport, Iowa, en 1988, y tiene licencia en Nueva Jersey desde 1989.",
-        "Su trabajo diario se centra en el dolor mecánico de la columna: dolor de espalda y de cuello, ciática, dolores de cabeza y dolor irradiado, además de lesiones por accidentes automovilísticos y caídas. Buena parte de su formación continua se ha dedicado a las imágenes de la columna — está calificado en MRI y completó una mini-especialización (mini-fellowship) en neurorradiología — y a la atención de lesiones traumáticas, y aporta experiencia como perito y en tribunales a los casos de lesiones.",
+        "Su trabajo diario se centra en el dolor mecánico de la columna: dolor de espalda y de cuello, ciática, dolores de cabeza y dolor irradiado, además de lesiones por accidentes automovilísticos y caídas. Buena parte de su formación continua se ha dedicado a las imágenes de la columna — está calificado en MRI, cuenta con calificación hospitalaria (Hospital Qualified) y completó una mini-especialización (mini-fellowship) en neurorradiología — y a la atención de lesiones traumáticas, y aporta experiencia como perito y en tribunales a los casos de lesiones.",
         "Cada plan de atención comienza con un examen y una explicación sencilla de lo que significan los hallazgos. El tratamiento se adapta a cada persona, y se recomiendan estudios de imagen o la derivación a otro profesional cuando ese es el paso correcto.",
       ],
     },
@@ -269,6 +269,7 @@ const es: Dictionary = {
             sub: "Miembro desde 2018",
           },
           { main: "Calificado en MRI", sub: "Interpretación de MRI de columna" },
+          { main: "Calificación hospitalaria (Hospital Qualified)", sub: "" },
           {
             main: "Mini-especialización en neurorradiología",
             sub: "Estudio avanzado de imágenes",
@@ -345,7 +346,7 @@ const es: Dictionary = {
     conditionsLabel: "Condiciones que atendemos",
     accidentLink: "Atención por lesiones en accidentes de auto",
     credentialsNote: {
-      body: "El Dr. James Garabo, DC está calificado en MRI y en trauma, y completó una mini-especialización (mini-fellowship) en neurorradiología.",
+      body: "El Dr. James Garabo, DC está calificado en MRI y en trauma, cuenta con calificación hospitalaria (Hospital Qualified) y completó una mini-especialización (mini-fellowship) en neurorradiología.",
       linkLabel: "Vea la formación y credenciales del Dr. Garabo",
     },
     categories: [
@@ -467,6 +468,24 @@ const es: Dictionary = {
             icon: "orthotics",
             title: "Ortesis a medida Foot Levelers",
             body: "Ortesis Foot Levelers hechas a la medida que apoyan los arcos de los pies y ayudan a mejorar la postura y la alineación desde la base.",
+            conditions: [],
+          },
+          {
+            icon: "ultrasound",
+            title: "Ultrasonido terapéutico",
+            body: "Ondas sonoras de alta frecuencia aplicadas a músculos, tendones y ligamentos lesionados para proporcionar un calor suave y profundo al tejido. Se utiliza como parte de su plan de cuidado cuando está clínicamente indicado.",
+            conditions: [],
+          },
+          {
+            icon: "estim",
+            title: "Estimulación muscular eléctrica",
+            body: "Una corriente eléctrica leve, aplicada mediante electrodos colocados sobre la piel, que estimula los músculos. Se utiliza junto con el tratamiento manual para abordar los espasmos musculares y las molestias como parte de su plan de cuidado.",
+            conditions: [],
+          },
+          {
+            icon: "rehab",
+            title: "Ejercicio terapéutico y programas de rehabilitación",
+            body: "Ejercicios guiados y programas en casa que desarrollan fuerza, flexibilidad y estabilidad, para que el progreso logrado en la consulta se mantenga entre visitas.",
             conditions: [],
           },
         ],
@@ -696,7 +715,7 @@ const es: Dictionary = {
       eyebrow: "Información del seguro",
       heading: "Comprenda su cobertura",
       intro:
-        "Clark Spine and Pain Relief acepta Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield de Nueva Jersey (incluidos los planes OMNIA) y los planes Inner Circle de Hackensack Meridian Health. La cobertura, los beneficios, las referencias, los deducibles, los copagos y la responsabilidad del paciente varían según el plan.",
+        "Clark Spine and Pain Relief acepta Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield de Nueva Jersey (incluidos los planes OMNIA), los planes Inner Circle de Hackensack Meridian Health, Aetna y Aetna Medicare. La cobertura, los beneficios, las referencias, los deducibles, los copagos y la responsabilidad del paciente varían según el plan.",
       intro2:
         "También trabajamos con casos de lesiones personales y ofrecemos opciones de pago para pacientes sin seguro o con seguro insuficiente. Comuníquese con su proveedor de seguro o con nuestra oficina antes del tratamiento para confirmar sus beneficios y cobertura individuales.",
       plansLabel: "Planes y Redes de Seguro",
@@ -712,6 +731,8 @@ const es: Dictionary = {
           note: "Proveedor Nivel 1",
         },
         { id: "hackensack-meridian", name: "Hackensack Meridian", note: "Inner Circle" },
+        { id: "aetna", name: "Aetna", note: "" },
+        { id: "aetna-medicare", name: "Aetna Medicare", note: "" },
         { id: "personal-injury", name: "Lesiones Personales", note: "" },
         {
           id: "uninsured",
@@ -734,7 +755,7 @@ const es: Dictionary = {
         {
           question: "¿Aceptan mi seguro?",
           answer:
-            "Aceptamos Medicare y UnitedHealthcare. Somos un proveedor de Nivel 1 de Horizon BC/BS de NJ, incluidos los planes OMNIA, y proveedor “Inner Circle” para empleados de Hackensack Meridian. La participación del plan y los beneficios individuales pueden variar, así que llámenos al (908) 497-9440 para verificar su plan específico.",
+            "Aceptamos Medicare, UnitedHealthcare, Aetna y Aetna Medicare. Somos un proveedor de Nivel 1 de Horizon BC/BS de NJ, incluidos los planes OMNIA, y proveedor “Inner Circle” para empleados de Hackensack Meridian. La participación del plan y los beneficios individuales pueden variar, así que llámenos al (908) 497-9440 para verificar su plan específico.",
         },
         {
           question: "¿Cuánto duran los planes de tratamiento?",
