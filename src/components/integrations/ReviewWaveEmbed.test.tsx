@@ -68,6 +68,14 @@ describe("ReviewWaveEmbed", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("reserves space only while loading, then lets the widget size itself", async () => {
+    render(<ReviewWaveEmbed widget="intake" nonce="n" labels={labels} />);
+    const host = document.querySelector("[data-embed]")!;
+    expect(host).toHaveClass("min-h-[36rem]");
+    await act(async () => vendorRenders(loaderScripts()[0]!));
+    expect(host).not.toHaveClass("min-h-[36rem]");
+  });
+
   it("shows the telephone fallback when the loader fails to download", async () => {
     render(<ReviewWaveEmbed widget="intake" nonce="n" labels={labels} />);
     await act(async () => {

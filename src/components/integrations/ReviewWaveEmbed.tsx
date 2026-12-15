@@ -150,12 +150,15 @@ export function ReviewWaveEmbed({
         </div>
       ) : null}
 
-      {/* Vendor-owned subtree: React renders no children here. */}
+      {/* Vendor-owned subtree: React renders no children here. Space is
+          reserved only while loading (so the page does not jump); once the
+          widget renders it takes its own height, so a short first step (the
+          intake consent screen) leaves no blank gap. */}
       <div
         ref={hostRef}
         data-embed={widget}
         hidden={status === "failed"}
-        className="min-h-[36rem] min-w-0"
+        className={status === "ready" ? "min-w-0" : "min-h-[36rem] min-w-0"}
       />
     </section>
   );
