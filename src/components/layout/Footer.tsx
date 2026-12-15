@@ -1,4 +1,5 @@
 import { ArrowRight, Clock, MapPin, Phone } from "lucide-react";
+import { Fragment } from "react";
 
 import { Container } from "@/components/ui/Container";
 import { practice } from "@/data/practice";
@@ -8,8 +9,8 @@ import { dayGroupLabel, groupedHours } from "@/lib/hours";
 import { localePath, primaryNav } from "@/lib/routes";
 
 /**
- * Site footer, kept compact: practice name and main links on one row, then one
- * outlined strip with phone, address, and office hours (days sharing a
+ * Site footer, kept compact: practice name and main links on one row, then a
+ * contact row between hairlines with phone, address, and office hours (days sharing a
  * schedule grouped into one line), then the disclaimer, copyright, and
  * secondary links. All content is localized; contact data and hours come from
  * the single `practice` source.
@@ -51,10 +52,11 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </nav>
         </div>
 
-        {/* Contact row: phone · address · hours, between hairlines with thin
-            column dividers (like the home page stats band), no box. */}
-        <div className="mt-6 grid border-y border-white/10 text-sm md:grid-cols-2 lg:grid-cols-[auto_auto_1fr]">
-          <div className="flex min-w-0 gap-3 py-4 md:pr-6">
+        {/* Contact row: phone · address · hours between two hairlines. Columns
+            are separated by space, not rules, and sized to their content so
+            each stays two or three lines. */}
+        <div className="mt-6 grid gap-x-12 gap-y-4 border-y border-white/10 py-5 text-sm md:grid-cols-2 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)]">
+          <div className="flex min-w-0 gap-3">
             <Phone aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <p>
               <a
@@ -70,7 +72,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 py-4 md:border-t-0 md:border-l md:px-6">
+          <div className="flex min-w-0 gap-3">
             <MapPin
               aria-hidden="true"
               className="text-brand-300 mt-0.5 size-4 shrink-0"
@@ -79,47 +81,53 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <span className="sr-only">{dict.common.address}: </span>
               <span className="text-white">
                 {address.line1}, {address.line2}
-                <br />
-                {address.city}, {address.region} {address.postalCode}
               </span>
-              <a
-                href={practice.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-300 mt-1 flex w-fit items-center gap-1 font-medium hover:text-white"
-              >
-                {dict.common.getDirections}
-                <ArrowRight aria-hidden="true" className="size-3.5" />
-              </a>
+              <span className="block">
+                <span className="text-brand-200">
+                  {address.city}, {address.region} {address.postalCode}
+                </span>
+                <span aria-hidden="true" className="text-brand-200/60">
+                  {" · "}
+                </span>
+                <a
+                  href={practice.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-300 inline-flex items-center gap-1 font-medium whitespace-nowrap hover:text-white"
+                >
+                  {dict.common.getDirections}
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </span>
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 py-4 md:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:pl-6">
+          <div className="flex min-w-0 gap-3 md:col-span-2 lg:col-span-1">
             <Clock aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
               <h2 className="sr-only">{dict.footer.hoursHeading}</h2>
-              <dl className="space-y-1">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5">
                 {groupedHours().map((group) => {
                   const label = dayGroupLabel(group.days, dict.footer);
                   return (
-                    <div key={group.days.join("-")} className="flex flex-wrap gap-x-2">
+                    <Fragment key={group.days.join("-")}>
                       <dt className="font-medium whitespace-nowrap text-white">
                         <span aria-hidden="true">{label.short}</span>
                         <span className="sr-only">{label.full}</span>
                       </dt>
-                      <dd>
+                      <dd className="text-brand-100">
                         {group.periods.length > 0
                           ? group.periods.map((p, i) => (
-                              <span key={p.opens} className="whitespace-nowrap">
+                              <Fragment key={p.opens}>
                                 {i > 0 ? ", " : ""}
-                                {p.display}
-                              </span>
+                                <span className="whitespace-nowrap">{p.display}</span>
+                              </Fragment>
                             ))
                           : group.byAppointment
                             ? dict.common.byAppointment
                             : dict.common.closed}
                       </dd>
-                    </div>
+                    </Fragment>
                   );
                 })}
               </dl>
