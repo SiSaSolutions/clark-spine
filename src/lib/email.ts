@@ -2,11 +2,15 @@ import "server-only";
 
 import { Resend } from "resend";
 
+import { emailLogo } from "@/emails/assets/logo";
+import { siteLink } from "@/emails/components/EmailLayout";
 import { InquiryConfirmation } from "@/emails/InquiryConfirmation";
 import { InquiryOwnerNotification } from "@/emails/InquiryOwnerNotification";
-import { confirmationLabels, ownerLabels } from "@/emails/copy";
+import { confirmationLabels, fill, layoutLabels, ownerLabels } from "@/emails/copy";
+import { formattedAddress, practice } from "@/data/practice";
 import type { InquiryData } from "@/lib/schemas/inquiry";
 import type { Locale } from "@/i18n/locales";
+import { siteUrl } from "@/lib/public-env";
 import { formatUsPhone } from "@/lib/utils";
 import { isEmailConfigured, isProduction, serverEnv } from "./env";
 
@@ -50,6 +54,38 @@ function resolveRecipient(intended: string): string | null {
   return pickRecipient(intended, isProduction(), serverEnv().DEV_EMAIL_OVERRIDE);
 }
 
+/**
+ * The office reads notifications in English whichever site the visitor used;
+ * the notification states the visitor's language so staff can reply in kind.
+ */
+const OWNER_LOCALE: Locale = "en";
+
+const LOGO_CID = "clark-spine-logo";
+
+/**
+ * Header logo source. A public https origin serves the PNG from `public/`;
+ * otherwise (local development) the image travels inline as a CID attachment,
+ * because mail providers cannot fetch `localhost` and Gmail blocks `data:` URIs.
+ */
+export function emailLogoSource(origin: string): {
+  src: string;
+  attachments?: { filename: string; content: Buffer; contentId: string }[];
+} {
+  if (/^https:\/\//.test(origin) && !/\/\/(localhost|127\.0\.0\.1)(:|$)/.test(origin)) {
+    return { src: `${origin}${emailLogo.path}` };
+  }
+  return {
+    src: `cid:${LOGO_CID}`,
+    attachments: [
+      {
+        filename: "clark-spine-logo.png",
+        content: Buffer.from(emailLogo.base64, "base64"),
+        contentId: LOGO_CID,
+      },
+    ],
+  };
+}
+
 export interface SendResult {
   ok: boolean;
 }
@@ -69,8 +105,10 @@ export async function sendInquiryEmails(
   const ownerTo = resolveRecipient(env.INQUIRY_OWNER_EMAIL!);
   const patientTo = resolveRecipient(data.email);
 
-  const oLabels = ownerLabels[locale];
+  const oLabels = ownerLabels[OWNER_LOCALE];
   const cLabels = confirmationLabels[locale];
+  const logo = emailLogoSource(siteUrl);
+  const fullName = `${data.firstName} ${data.lastName}`;
 
   try {
     // Owner notification (with reply-to set to the patient's validated email).
@@ -79,9 +117,18 @@ export async function sendInquiryEmails(
         from,
         to: ownerTo,
         replyTo: data.email,
-        subject: `${oLabels.heading}: ${data.firstName} ${data.lastName}`,
-        react: InquiryOwnerNotification({ locale, labels: oLabels, data, requestId }),
-        text: ownerText(data, oLabels, requestId),
+        // Tag Spanish submissions in the subject so they stand out in the inbox.
+        subject: `${locale === "es" ? "[ES] " : ""}${oLabels.heading}: ${fullName}`,
+        react: InquiryOwnerNotification({
+          locale: OWNER_LOCALE,
+          submittedLocale: locale,
+          labels: oLabels,
+          data,
+          requestId,
+          logoSrc: logo.src,
+        }),
+        text: ownerText(data, oLabels, locale, requestId),
+        attachments: logo.attachments,
       });
       if (error) {
         console.error(`[inquiry] owner send failed (request ${requestId})`);
@@ -94,9 +141,10 @@ export async function sendInquiryEmails(
       const { error } = await resend().emails.send({
         from,
         to: patientTo,
-        subject: cLabels.heading,
-        react: InquiryConfirmation({ locale, labels: cLabels, data }),
-        text: confirmationText(data, cLabels),
+        subject: `${cLabels.heading} — ${practice.name}`,
+        react: InquiryConfirmation({ locale, labels: cLabels, data, logoSrc: logo.src }),
+        text: confirmationText(data, cLabels, locale),
+        attachments: logo.attachments,
       });
       if (error) {
         // Owner was already notified; log but treat the request as accepted.
@@ -114,6 +162,7 @@ export async function sendInquiryEmails(
 function ownerText(
   data: InquiryData,
   labels: (typeof ownerLabels)[Locale],
+  submittedLocale: Locale,
   requestId: string,
 ): string {
   return [
@@ -123,6 +172,7 @@ function ownerText(
     `${labels.email}: ${data.email}`,
     `${labels.phone}: ${formatUsPhone(data.phone)}`,
     `${labels.subject}: ${data.subject || labels.notProvided}`,
+    `${labels.language}: ${labels.languageNames[submittedLocale]}`,
     "",
     `${labels.message}:`,
     data.message,
@@ -134,20 +184,28 @@ function ownerText(
 function confirmationText(
   data: InquiryData,
   labels: (typeof confirmationLabels)[Locale],
+  locale: Locale,
 ): string {
   return [
     `${labels.greeting} ${data.firstName},`,
     "",
     labels.body1,
-    labels.body2,
     "",
     `${labels.yourMessage}:`,
     data.message,
+    "",
+    labels.soonerHeading,
+    labels.soonerBody,
+    fill(labels.callCta, { phone: practice.phone.display }),
+    `${labels.scheduleCta}: ${siteLink(locale, "schedule")}`,
     "",
     labels.emergencyNote,
     "",
     labels.signoff,
     labels.practiceName,
-    labels.phone,
+    formattedAddress(),
+    `${layoutLabels[locale].phone}: ${practice.phone.display}`,
+    "",
+    labels.body2,
   ].join("\n");
 }
