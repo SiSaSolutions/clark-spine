@@ -5,6 +5,7 @@
 
 # Build output
 /.next
+/.next-*
 /out
 /build
 *.tsbuildinfo
