@@ -80,9 +80,17 @@ remains an office contact detail only.
 
 **Supplied by the practice:** the embed codes for the online scheduler
 (`114919a20c8f5a8a84d51be2ddd96a7ea3a98`), the patient intake form
-(`1149186218c737f42429eaf7b9c955d9556d0`), and web chat (`4bb48c2176488f`),
-configured in `src/lib/integrations/reviewwave.ts`. Pages: `/schedule`,
-`/patient-forms`; chat on every page.
+(`1149186218c737f42429eaf7b9c955d9556d0`), and web chat (`4be68c2c76cb8f`,
+sent by Aloha support on Dec 14, 2026), configured in
+`src/lib/integrations/reviewwave.ts`. Pages: `/schedule`, `/patient-forms`;
+chat on every page, loaded after 6 seconds or the visitor's first
+scroll/tap/key press.
+
+**Chat ID — pending confirmation:** the practice originally supplied
+`4bb48c2176488f`. Both IDs are active, belong to the practice, and publish
+identical settings; whether they deliver messages to different inboxes is
+unknown. Confirm with Aloha before launch, and send one office-expected test
+message after switching.
 
 Observed from the vendor loaders and public embed configuration (Dec 2026),
 not confirmed with the provider:
@@ -92,6 +100,13 @@ not confirmed with the provider:
   no page-level control. Spanish pages say so and offer the office phone.
 - Chat strings are hard-coded **English**; the chat collects name/phone/message
   and the office replies **by text message** (SMS), per the vendor's own copy.
+  Aloha support said (Dec 14, 2026) the chat follows the site's language; in
+  testing it stayed English on `/es` pages (after the EN/ES toggle and with a
+  Spanish browser), and the loader reads no page, URL, or browser language.
+- Both chat IDs use `layout_version: 1`: the "Let's Chat?" label has no dismiss
+  control (only the opened message panel closes). The vendor's newer layout (v3)
+  adds a dismissible greeting, "Replies in a few minutes", and quick questions;
+  switching is an Aloha account setting. Aloha has no greeting-delay setting.
 - The scheduler configuration's confirmation text reads "Your appointment is
   scheduled…". Site copy does not promise instant confirmation or availability.
 - The Aloha scheduler info card lists Mon/Wed/Fri 8:30 AM–1:00 PM and

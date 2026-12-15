@@ -217,7 +217,7 @@ needs a browser check (no real bookings, intake submissions, or chat messages).
 
 ### Responsive / device matrix (manual, pre-deploy)
 
-Verify every page, the Contact form, the scheduler, the patient forms page, and the chat launcher at: **320, 360, 375, 390, 414** (mobile),
+Verify every page, the Contact form, the scheduler, the patient forms page, and the chat launcher (it appears after 6 seconds or on the first scroll, tap, or key press) at: **320, 360, 375, 390, 414** (mobile),
 **768, 820, 1024** (tablet), **1280, 1440**, and a large desktop width — in
 portrait and landscape, at 200% zoom and with increased browser text size, in
 current Chrome/Chromium, Safari/WebKit, and Firefox, plus a physical iPhone,
