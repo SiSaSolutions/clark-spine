@@ -42,6 +42,12 @@ jobs:
       # Committed lockfile only; fails if package.json and the lockfile disagree.
       - run: npm ci
       - run: npm run lint
+      # next-env.d.ts and Next's route types are generated and git-ignored;
+      # a fresh checkout must generate them before `tsc` can resolve image
+      # imports and route types.
+      - run: npx next typegen
+        env:
+          NEXT_DIST_DIR: .next-verify
       - run: npm run typecheck
       - run: npm test
       - run: npm run build:verify

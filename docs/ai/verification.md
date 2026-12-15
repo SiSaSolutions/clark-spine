@@ -5,7 +5,7 @@ The single authority for which checks to run. Pick by scope **and** risk; a smal
 ## Commands
 
 - `npm run lint` — ESLint over `.`. Appending a file does not narrow it. For one file: `npx eslint "src/app/[locale]/about/page.tsx"` (quote `[locale]`).
-- `npm run typecheck` — project `tsc --noEmit`. Never substitute a single-file compile that ignores `tsconfig.json`.
+- `npm run typecheck` — project `tsc --noEmit`. Never substitute a single-file compile that ignores `tsconfig.json`. On a fresh checkout (no `next-env.d.ts` yet), run `NEXT_DIST_DIR=.next-verify npx next typegen` first, as CI does.
 - `npm test` — full Vitest suite. Focused: `npm test -- src/components/integrations/ReviewWaveEmbed.test.tsx`.
 - `npm run check:i18n` — dictionary gate (not `src/emails/copy.ts`).
 - `npm run email:qa` — email screenshot matrix (clients × widths × light/dark); run after any `src/emails/` change. Real-inbox checks: `docs/email-qa.md`.
