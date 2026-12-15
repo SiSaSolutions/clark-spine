@@ -52,7 +52,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </div>
 
         {/* Contact strip: phone · address · hours */}
-        <div className="mt-6 grid rounded-lg border border-white/10 text-sm lg:grid-cols-[auto_auto_1fr]">
+        <div className="mt-6 grid rounded-lg border border-white/10 text-sm md:grid-cols-2 lg:grid-cols-[auto_auto_1fr]">
           <div className="flex min-w-0 gap-3 p-4 lg:px-5">
             <Phone aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <p>
@@ -69,7 +69,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 lg:border-t-0 lg:border-l lg:px-5">
+          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 md:border-t-0 md:border-l lg:px-5">
             <MapPin
               aria-hidden="true"
               className="text-brand-300 mt-0.5 size-4 shrink-0"
@@ -93,7 +93,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 lg:border-t-0 lg:border-l lg:px-5">
+          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 md:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:px-5">
             <Clock aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
               <h2 className="sr-only">{dict.footer.hoursHeading}</h2>
