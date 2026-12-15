@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Version updates wait 7 days after a release is published, so a hijacked
+  # or broken release is usually caught upstream before it is proposed here.
+  # Security updates (enabled in repository settings) are not delayed.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
