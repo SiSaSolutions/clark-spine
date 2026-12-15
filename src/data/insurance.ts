@@ -6,7 +6,8 @@
  * Localized display names and participation notes live in the locale
  * dictionaries (`patientCenter.insurance.providers`), paired by `id`. The
  * plans group follows the carrier list Dr. Garabo supplied (Dec 2026):
- * Medicare, UnitedHealthcare, Horizon BCBS / OMNIA, and HMH Inner Circle.
+ * Medicare, UnitedHealthcare, Horizon BCBS / OMNIA, HMH Inner Circle, and
+ * (added in his second round of feedback) Aetna and Aetna Medicare.
  * Entries the practice no longer lists are kept in `archivedInsuranceEntries`
  * below so they can be restored without rewriting their copy.
  *
@@ -22,6 +23,8 @@ export type InsuranceEntryId =
   | "medicare"
   | "horizon-bcbs-nj"
   | "hackensack-meridian"
+  | "aetna"
+  | "aetna-medicare"
   | "unitedhealthcare"
   | "uninsured"
   | "personal-injury"
@@ -53,6 +56,8 @@ export const insuranceEntries: InsuranceEntry[] = [
   { id: "unitedhealthcare", group: "plans", icon: "shield", verified: false },
   { id: "horizon-bcbs-nj", group: "plans", icon: "health", verified: true },
   { id: "hackensack-meridian", group: "plans", icon: "network", verified: true },
+  { id: "aetna", group: "plans", icon: "shield", verified: false },
+  { id: "aetna-medicare", group: "plans", icon: "hospital", verified: false },
   { id: "personal-injury", group: "options", icon: "scale", verified: true },
   { id: "uninsured", group: "options", icon: "support", verified: true },
   { id: "payment-plans", group: "options", icon: "wallet", verified: true },
@@ -60,18 +65,11 @@ export const insuranceEntries: InsuranceEntry[] = [
 
 /**
  * Plans the practice no longer lists (removed at Dr. Garabo's request, Dec
- * 2026). Not rendered anywhere — kept so an entry can be restored by moving it
+ * 2026; Aetna was later restored as a live entry). Not rendered anywhere — kept so an entry can be restored by moving it
  * back into `insuranceEntries`, re-adding its id to `InsuranceEntryId`, and
  * re-adding its `providers` row (names below) to both locale dictionaries.
  */
 export const archivedInsuranceEntries = [
-  {
-    id: "aetna",
-    group: "plans",
-    icon: "shield",
-    names: { en: "Aetna", es: "Aetna" },
-    note: "Participation wording was never confirmed at the plan level.",
-  },
   {
     id: "major-plans",
     group: "plans",

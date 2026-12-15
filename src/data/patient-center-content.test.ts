@@ -92,16 +92,20 @@ describe("insurance providers", () => {
       "unitedhealthcare",
       "horizon-bcbs-nj",
       "hackensack-meridian",
+      "aetna",
+      "aetna-medicare",
       "personal-injury",
       "uninsured",
       "payment-plans",
     ]);
     const enNames = en.patientCenter.insurance.providers.map((p) => p.name);
-    expect(enNames.slice(0, 4)).toEqual([
+    expect(enNames.slice(0, 6)).toEqual([
       "Medicare",
       "UnitedHealthcare",
       "Horizon BC/BS NJ / OMNIA",
       "Hackensack Meridian",
+      "Aetna",
+      "Aetna Medicare",
     ]);
 
     const esNames = es.patientCenter.insurance.providers.map((p) => p.name);
@@ -111,12 +115,11 @@ describe("insurance providers", () => {
 
   it("keeps retired carriers archived and off every page", () => {
     const archivedIds = archivedInsuranceEntries.map((entry) => entry.id);
-    expect(archivedIds).toEqual(["aetna", "major-plans"]);
+    expect(archivedIds).toEqual(["major-plans"]);
     const liveIds: string[] = insuranceEntries.map((entry) => entry.id);
     for (const id of archivedIds) expect(liveIds).not.toContain(id);
     for (const dict of [en, es]) {
       const text = JSON.stringify(dict);
-      expect(text).not.toContain("Aetna");
       expect(text).not.toContain("Most Major Insurance Plans");
     }
   });
@@ -134,6 +137,8 @@ describe("insurance providers", () => {
       "unitedhealthcare",
       "horizon-bcbs-nj",
       "hackensack-meridian",
+      "aetna",
+      "aetna-medicare",
     ]) {
       expect(groupOf(id)).toBe("plans");
     }
@@ -149,7 +154,7 @@ describe("insurance providers", () => {
     // The About page used to repeat the carrier list as a hand-maintained
     // credential group, which meant carrier wording had to be kept in sync in
     // two places. It now links to the Patient Center instead.
-    const carriers = ["Medicare", "UnitedHealthcare", "Horizon", "Hackensack"];
+    const carriers = ["Medicare", "UnitedHealthcare", "Horizon", "Hackensack", "Aetna"];
     for (const dict of [en, es]) {
       const aboutText = JSON.stringify(dict.about);
       for (const carrier of carriers) {

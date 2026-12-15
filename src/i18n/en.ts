@@ -205,7 +205,7 @@ const en = {
       role: "Owner and Clinic Director",
       paragraphs: [
         "Dr. James Garabo founded Clark Spine and Pain Relief — Garabo Chiropractic Health Center, PC — in Clark, New Jersey in 1991, and has led the practice ever since. He earned his Doctor of Chiropractic degree from Palmer College of Chiropractic in Davenport, Iowa in 1988 and has been licensed in New Jersey since 1989.",
-        "His day-to-day work centers on mechanical spine pain: back and neck pain, sciatica, headaches, and radiating pain, along with injuries from car accidents and falls. Much of his continued study has gone into spinal imaging — he is MRI qualified and has completed a mini-fellowship in neuroradiology — and into the care of trauma-related injuries, and he brings expert witness and courtroom experience to injury cases.",
+        "His day-to-day work centers on mechanical spine pain: back and neck pain, sciatica, headaches, and radiating pain, along with injuries from car accidents and falls. Much of his continued study has gone into spinal imaging — he is MRI qualified and hospital qualified, and has completed a mini-fellowship in neuroradiology — and into the care of trauma-related injuries, and he brings expert witness and courtroom experience to injury cases.",
         "Every plan of care begins with an examination and a plain explanation of what the findings mean. Treatment is matched to the individual, and imaging or a referral to another provider is recommended when that is the right next step.",
       ],
     },
@@ -266,6 +266,7 @@ const en = {
           { main: "Trauma qualified", sub: "Care for collision and injury cases" },
           { main: "Academy of Chiropractic trauma team", sub: "Member since 2018" },
           { main: "MRI qualified", sub: "Spinal MRI interpretation" },
+          { main: "Hospital qualified", sub: "" },
           { main: "Mini-fellowship in neuroradiology", sub: "Advanced imaging study" },
         ],
       },
@@ -339,7 +340,7 @@ const en = {
     conditionsLabel: "Conditions addressed",
     accidentLink: "Auto accident injury care",
     credentialsNote: {
-      body: "Dr. James Garabo, DC is MRI qualified, trauma qualified, and has completed a mini-fellowship in neuroradiology.",
+      body: "Dr. James Garabo, DC is MRI qualified, hospital qualified, and trauma qualified, and has completed a mini-fellowship in neuroradiology.",
       linkLabel: "See Dr. Garabo’s training and credentials",
     },
     categories: [
@@ -458,6 +459,24 @@ const en = {
             icon: "orthotics",
             title: "Foot Levelers custom orthotics",
             body: "Custom-made Foot Levelers orthotics that support the arches of the feet and help improve posture and alignment from the ground up.",
+            conditions: [],
+          },
+          {
+            icon: "ultrasound",
+            title: "Therapeutic ultrasound",
+            body: "High-frequency sound waves applied to injured muscles, tendons, and ligaments to deliver gentle, deep heat to the tissue. Used as part of your care plan when clinically indicated.",
+            conditions: [],
+          },
+          {
+            icon: "estim",
+            title: "Electrical muscle stimulation",
+            body: "A mild electrical current, delivered through pads placed on the skin, that stimulates the muscles. Used alongside hands-on care to address muscle spasm and discomfort as part of your care plan.",
+            conditions: [],
+          },
+          {
+            icon: "rehab",
+            title: "Therapeutic exercise and rehab programs",
+            body: "Guided exercises and home programs that build strength, flexibility, and stability, so the progress made in the office holds between visits.",
             conditions: [],
           },
         ],
@@ -687,7 +706,7 @@ const en = {
       eyebrow: "Insurance Information",
       heading: "Understanding your coverage",
       intro:
-        "Clark Spine and Pain Relief accepts Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield of New Jersey (including OMNIA plans), and Hackensack Meridian Health Inner Circle plans. Coverage, benefits, referrals, deductibles, copayments, and patient responsibility vary by plan.",
+        "Clark Spine and Pain Relief accepts Medicare, UnitedHealthcare, Horizon Blue Cross Blue Shield of New Jersey (including OMNIA plans), Hackensack Meridian Health Inner Circle plans, Aetna, and Aetna Medicare. Coverage, benefits, referrals, deductibles, copayments, and patient responsibility vary by plan.",
       intro2:
         "We also work with personal injury cases and offer payment options for uninsured or underinsured patients. Contact your insurance provider or our office before treatment to confirm your individual benefits and coverage.",
       plansLabel: "Insurance Plans & Networks",
@@ -707,6 +726,8 @@ const en = {
           note: "Tier 1 Provider",
         },
         { id: "hackensack-meridian", name: "Hackensack Meridian", note: "Inner Circle" },
+        { id: "aetna", name: "Aetna", note: "" },
+        { id: "aetna-medicare", name: "Aetna Medicare", note: "" },
         { id: "personal-injury", name: "Personal Injury Cases", note: "" },
         { id: "uninsured", name: "Uninsured & Underinsured Patients", note: "" },
         { id: "payment-plans", name: "Payment Plans", note: "" },
@@ -725,7 +746,7 @@ const en = {
         {
           question: "Do you accept my insurance?",
           answer:
-            "We accept Medicare and UnitedHealthcare. We are a Tier 1 provider for Horizon BC/BS of NJ, including OMNIA plans, and an “Inner Circle” provider for Hackensack Meridian employees. Plan participation and individual benefits can vary, so call us at (908) 497-9440 to verify your specific plan.",
+            "We accept Medicare, UnitedHealthcare, Aetna, and Aetna Medicare. We are a Tier 1 provider for Horizon BC/BS of NJ, including OMNIA plans, and an “Inner Circle” provider for Hackensack Meridian employees. Plan participation and individual benefits can vary, so call us at (908) 497-9440 to verify your specific plan.",
         },
         {
           question: "How long are treatment plans?",
