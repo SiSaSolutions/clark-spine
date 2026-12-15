@@ -14,7 +14,20 @@ if (process.env.NODE_ENV === "production" && !configuredSiteHost()) {
   );
 }
 
+/**
+ * Optional isolated build output, e.g. `.next-verify` for the local
+ * verification build and browser tests, so they never overwrite the `.next`
+ * directory of a running `next dev`. Restricted to `.next-<name>`.
+ */
+const distDir = process.env.NEXT_DIST_DIR?.trim();
+if (distDir && !/^\.next-[a-z0-9-]+$/.test(distDir)) {
+  throw new Error(
+    "NEXT_DIST_DIR must look like .next-<name> (lowercase, digits, hyphens).",
+  );
+}
+
 const nextConfig: NextConfig = {
+  ...(distDir ? { distDir } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   // Fail the production build on type or lint errors rather than shipping them.

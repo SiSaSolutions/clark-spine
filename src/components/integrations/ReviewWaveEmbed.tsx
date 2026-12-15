@@ -19,8 +19,13 @@ export interface ReviewWaveEmbedLabels {
   call: string;
 }
 
-/** "idle" = server render / no JavaScript: nothing claims to be loading. */
-type Status = "idle" | "loading" | "ready" | "failed";
+/**
+ * "idle" = server render / no JavaScript: nothing claims to be loading.
+ * "disabled" = live widgets are off for this deployment (non-production
+ * default, see src/lib/deployment.ts): the vendor script never loads and the
+ * phone fallback is shown instead.
+ */
+type Status = "idle" | "loading" | "ready" | "failed" | "disabled";
 
 /** How long to wait for the vendor to render before showing the fallback. */
 export const EMBED_TIMEOUT_MS = 20_000;
@@ -58,19 +63,22 @@ export function ReviewWaveEmbed({
   nonce,
   labels,
   timeoutMs = EMBED_TIMEOUT_MS,
+  enabled = true,
 }: {
   widget: ReviewWaveWidget;
   nonce: string;
   labels: ReviewWaveEmbedLabels;
   timeoutMs?: number;
+  /** False keeps the live vendor widget (real practice account) unloaded. */
+  enabled?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<Status>(enabled ? "idle" : "disabled");
   const embedId = REVIEWWAVE_EMBED_IDS[widget];
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host || !enabled) return;
 
     // Re-mounted in a document where the vendor already rendered this ID
     // (e.g. browser back/forward through client routing): it cannot render
@@ -118,7 +126,7 @@ export function ReviewWaveEmbed({
       window.clearTimeout(timer);
       host.replaceChildren();
     };
-  }, [embedId, nonce, timeoutMs]);
+  }, [embedId, nonce, timeoutMs, enabled]);
 
   return (
     <section aria-label={labels.region} aria-busy={status === "loading"}>
@@ -132,11 +140,11 @@ export function ReviewWaveEmbed({
         </p>
       ) : null}
 
-      {status === "failed" ? (
+      {status === "failed" || status === "disabled" ? (
         <div
-          role="alert"
+          role={status === "failed" ? "alert" : "note"}
           className="border-line bg-surface-subtle rounded-lg border p-6"
-          data-testid="embed-fallback"
+          data-testid={status === "failed" ? "embed-fallback" : "embed-disabled"}
         >
           <h2 className="text-xl">{labels.failedTitle}</h2>
           <p className="text-ink-soft mt-2">{labels.failedBody}</p>
@@ -157,7 +165,7 @@ export function ReviewWaveEmbed({
       <div
         ref={hostRef}
         data-embed={widget}
-        hidden={status === "failed"}
+        hidden={status === "failed" || status === "disabled"}
         className={status === "ready" ? "min-w-0" : "min-h-[36rem] min-w-0"}
       />
     </section>

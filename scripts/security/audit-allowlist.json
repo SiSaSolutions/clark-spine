@@ -1,0 +1,26 @@
+{
+  "$comment": "Production advisories accepted after review. Every entry expires (max 180 days ahead) and must be re-reviewed; see SECURITY.md 'Dependency and advisory review'. Checked by scripts/security/audit-gate.mjs.",
+  "entries": [
+    {
+      "id": "GHSA-6g55-p6wh-862q",
+      "package": "postcss",
+      "reason": "Next.js's bundled build-time postcss@8.4.31 (next/node_modules/postcss). Needs attacker-controlled CSS/source maps; the build processes first-party CSS only and nothing at runtime. Fix requires Next 16.",
+      "reviewed": "2026-12-15",
+      "expires": "2027-03-15"
+    },
+    {
+      "id": "GHSA-r28c-9q8g-f849",
+      "package": "postcss",
+      "reason": "Same bundled build-time postcss copy as GHSA-6g55-p6wh-862q (source-map auto-loading); not reachable with first-party CSS. Fix requires Next 16.",
+      "reviewed": "2026-12-15",
+      "expires": "2027-03-15"
+    },
+    {
+      "id": "GHSA-68fv-2mgg-jv7q",
+      "package": "source-map-js",
+      "reason": "Dependency of Next.js's bundled build-time postcss; DoS needs attacker-supplied source maps, which the build never processes. Fix requires Next 16.",
+      "reviewed": "2026-12-15",
+      "expires": "2027-03-15"
+    }
+  ]
+}

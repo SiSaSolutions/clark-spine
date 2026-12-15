@@ -6,55 +6,101 @@ import { Redis } from "@upstash/redis";
 import { isRateLimitConfigured, serverEnv } from "./env";
 
 /**
- * Serverless-safe rate limiting backed by Upstash Redis (sliding window).
+ * Serverless-safe rate limiting backed by Upstash Redis (sliding windows
+ * shared across all serverless instances). Three independent limits:
  *
- * Not in-memory: state is shared across serverless instances. If Upstash is not
- * configured or is unavailable, we FAIL CLOSED (deny) for the inquiry route —
- * this is a low-traffic contact form, so favouring safety over availability is
- * the right trade-off and prevents unbounded abuse when the limiter is down.
+ *  - ip:        per client (keyed digest of the trusted client IP). Checked
+ *               before the body is parsed, so junk requests count too.
+ *  - recipient: per visitor email address (keyed digest). Caps how often any
+ *               one address can be sent a confirmation, whatever IPs are used.
+ *  - global:    whole-deployment ceiling on verified submissions. Bounds the
+ *               cost of a distributed attack; legitimate visitors beyond it get
+ *               the "try again later / call the office" message.
+ *
+ * Fails CLOSED: unconfigured, unreachable, erroring, or slow (the SDK resolves
+ * a timeout as `success: true, reason: "timeout"`) all count as unavailable.
+ * The only bypass is local/CI with no limiter configured (route decides).
  */
 
-let limiter: Ratelimit | null = null;
+export type LimitScope = "ip" | "recipient" | "global";
 
-function getLimiter(): Ratelimit | null {
-  if (limiter) return limiter;
+export const RATE_LIMITS: Readonly<
+  Record<LimitScope, { tokens: number; window: `${number} ${"m" | "h"}` }>
+> = Object.freeze({
+  ip: { tokens: 5, window: "10 m" },
+  recipient: { tokens: 3, window: "24 h" },
+  global: { tokens: 40, window: "1 h" },
+});
+
+/** Upper bound on any single Upstash round trip. */
+export const UPSTASH_TIMEOUT_MS = 2_000;
+
+export type RateLimitOutcome =
+  | { status: "allowed" }
+  | { status: "limited"; retryAfterSeconds: number }
+  | { status: "unavailable" };
+
+let redis: Redis | null = null;
+const limiters = new Map<LimitScope, Ratelimit>();
+
+/** Shared Upstash client (also used for duplicate-submission markers). */
+export function getRedis(): Redis | null {
+  if (redis) return redis;
   if (!isRateLimitConfigured()) return null;
   const env = serverEnv();
-  const redis = new Redis({
+  redis = new Redis({
     url: env.UPSTASH_REDIS_REST_URL!,
     token: env.UPSTASH_REDIS_REST_TOKEN!,
+    // Bounded: at most one quick retry, each request aborted after the timeout.
+    retry: { retries: 1, backoff: () => 100 },
+    signal: () => AbortSignal.timeout(UPSTASH_TIMEOUT_MS),
+    enableTelemetry: false,
   });
-  limiter = new Ratelimit({
-    redis,
-    // 5 submissions per 10 minutes per client, with a short burst window.
-    limiter: Ratelimit.slidingWindow(5, "10 m"),
-    prefix: "rl:inquiry",
+  return redis;
+}
+
+function limiterFor(scope: LimitScope): Ratelimit | null {
+  const existing = limiters.get(scope);
+  if (existing) return existing;
+  const client = getRedis();
+  if (!client) return null;
+  const { tokens, window } = RATE_LIMITS[scope];
+  const limiter = new Ratelimit({
+    redis: client,
+    limiter: Ratelimit.slidingWindow(tokens, window),
+    prefix: `rl:inquiry:${scope}`,
     analytics: false,
+    timeout: UPSTASH_TIMEOUT_MS,
   });
+  limiters.set(scope, limiter);
   return limiter;
 }
 
-export interface RateLimitOutcome {
-  success: boolean;
-  /** Seconds until the limit resets (best-effort), for a Retry-After hint. */
-  retryAfterSeconds: number;
-  /** True when the limiter could not be reached and we failed closed. */
-  unavailable: boolean;
-}
-
-export async function checkInquiryRateLimit(
+export async function checkRateLimit(
+  scope: LimitScope,
   identifier: string,
 ): Promise<RateLimitOutcome> {
-  const rl = getLimiter();
-  if (!rl) {
-    return { success: false, retryAfterSeconds: 60, unavailable: true };
-  }
+  const limiter = limiterFor(scope);
+  if (!limiter) return { status: "unavailable" };
   try {
-    const { success, reset } = await rl.limit(identifier);
-    const retryAfterSeconds = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
-    return { success, retryAfterSeconds, unavailable: false };
+    const result = await limiter.limit(identifier);
+    // The SDK reports its own timeout as a pass; that is NOT an allowance.
+    if (result.reason === "timeout") return { status: "unavailable" };
+    if (result.success) return { status: "allowed" };
+    const seconds = Math.ceil((result.reset - Date.now()) / 1000);
+    return {
+      status: "limited",
+      retryAfterSeconds: Number.isFinite(seconds)
+        ? Math.min(Math.max(seconds, 1), 86_400)
+        : 60,
+    };
   } catch {
-    // Upstash unreachable — fail closed.
-    return { success: false, retryAfterSeconds: 60, unavailable: true };
+    return { status: "unavailable" };
   }
+}
+
+/** Test-only: drop cached clients so a test can change configuration. */
+export function resetRateLimitForTests(): void {
+  redis = null;
+  limiters.clear();
 }

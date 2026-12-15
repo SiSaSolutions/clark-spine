@@ -1,0 +1,78 @@
+name: CI
+
+# Runs on pull requests (including forks) and pushes to main. It needs and
+# receives NO provider secrets: `pull_request` never exposes repository
+# secrets to fork PRs, and no step references `secrets.*`. Tests run with a
+# scrubbed environment (vitest.setup.ts) and the browser test uses the local
+# capture sink plus a server-side egress guard (scripts/e2e/).
+#
+# The weekly scheduled run re-checks main against newly published advisories
+# and dependency/runtime changes even when nobody pushes code. A failed
+# scheduled run emails the repository's watchers (GitHub's default).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 6 * * 1" # Mondays 06:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Committed lockfile only; fails if package.json and the lockfile disagree.
+      - run: npm ci
+      - run: npm run lint
+      # next-env.d.ts and Next's route types are generated and git-ignored;
+      # a fresh checkout must generate them before `tsc` can resolve image
+      # imports and route types.
+      - run: npx next typegen
+        env:
+          NEXT_DIST_DIR: .next-verify
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:verify
+      - run: npx playwright install --with-deps chromium
+      # Real form → route → services → captured email, both locales, with
+      # every outbound provider request refused and reported.
+      - run: npm run test:e2e
+
+  advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Install exactly the lockfile without running package scripts, then
+      # verify registry signatures/provenance attestations of what was installed.
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
+      # Blocks on high/critical production advisories unless reviewed in
+      # scripts/security/audit-allowlist.json with an unexpired entry
+      # (entries expire within 180 days, forcing re-review).
+      - run: npm run audit:gate
+      - name: Full advisory report incl. dev dependencies (informational)
+        run: npm audit || true

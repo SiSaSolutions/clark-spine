@@ -7,6 +7,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
 import { localePath } from "@/lib/routes";
+import { deploymentPolicy } from "@/lib/deployment";
 import { getNonce } from "@/lib/security/nonce";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
@@ -67,6 +68,7 @@ export default async function PatientFormsPage({
       <EmbedPageBody
         widget="intake"
         nonce={nonce}
+        enabled={deploymentPolicy().alohaWidgets}
         copy={forms}
         callLabel={dict.common.call}
       />

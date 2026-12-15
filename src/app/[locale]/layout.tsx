@@ -7,6 +7,7 @@ import { ReviewWaveChat } from "@/components/integrations/ReviewWaveChat";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { deploymentPolicy } from "@/lib/deployment";
 import { inter, lora } from "@/lib/fonts";
 import { siteUrl } from "@/lib/public-env";
 import { getNonce } from "@/lib/security/nonce";
@@ -75,7 +76,9 @@ export default async function LocaleLayout({
           </main>
           <Footer locale={locale} dict={dict} />
         </div>
-        <ReviewWaveChat nonce={nonce} />
+        {/* Live chat reaches the real practice account: production only by
+            default (ALOHA_WIDGETS, src/lib/deployment.ts). */}
+        {deploymentPolicy().alohaWidgets ? <ReviewWaveChat nonce={nonce} /> : null}
       </body>
     </html>
   );

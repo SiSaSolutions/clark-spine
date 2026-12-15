@@ -23,7 +23,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { practice, formattedAddress } from "@/data/practice";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { localePath } from "@/lib/routes";
-import { contactFormSiteKey } from "@/lib/turnstile";
+import { contactFormSiteKey } from "@/lib/contact-config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/locales";
 

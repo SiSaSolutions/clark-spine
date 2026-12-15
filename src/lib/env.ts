@@ -22,7 +22,7 @@ const serverSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   INQUIRY_FROM_EMAIL: z.string().email().optional(),
   INQUIRY_OWNER_EMAIL: z.string().email().optional(),
-  // In non-production, all mail is redirected here so real patients are never emailed.
+  // Single controlled inbox for EMAIL_DELIVERY=redirect (see src/lib/deployment.ts).
   DEV_EMAIL_OVERRIDE: z.string().email().optional(),
 
   // Cloudflare Turnstile secret (server-side verification only).
@@ -31,15 +31,38 @@ const serverSchema = z.object({
   // Upstash Redis (serverless rate limiting).
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+
+  // Deployment identity, email delivery mode, and Aloha widget mode are read
+  // (and validated, with safe fallbacks) by src/lib/deployment.ts — kept loose
+  // here so one bad value never breaks unrelated configuration.
+  DEPLOYMENT_ENV: z.string().optional(),
+  EMAIL_DELIVERY: z.string().optional(),
+  ALOHA_WIDGETS: z.string().optional(),
+  // Local-only capture directory for EMAIL_DELIVERY=capture (inside the project).
+  EMAIL_CAPTURE_DIR: z.string().optional(),
+  // Secret for keyed digests (rate-limit identifiers, duplicate detection).
+  RATE_LIMIT_SALT: z.string().optional(),
+  // Comma-separated hostnames a Turnstile token must have been issued on.
+  TURNSTILE_ALLOWED_HOSTNAMES: z.string().optional(),
 });
 
 type ServerEnv = z.infer<typeof serverSchema>;
 
 let cached: ServerEnv | null = null;
 
+/** Test-only: forget the cached parse so a test can change process.env. */
+export function resetServerEnvForTests(): void {
+  cached = null;
+}
+
 export function serverEnv(): ServerEnv {
   if (cached) return cached;
-  const parsed = serverSchema.safeParse(process.env);
+  // An empty value means "unset" (hosting dashboards and test launchers set
+  // "" to blank a variable); it must not fail unrelated validation.
+  const source = Object.fromEntries(
+    Object.entries(process.env).filter(([, value]) => value !== ""),
+  );
+  const parsed = serverSchema.safeParse(source);
   if (!parsed.success) {
     // Never interpolate the raw values into the message.
     const fields = Object.keys(parsed.error.flatten().fieldErrors).join(", ");
@@ -61,8 +84,4 @@ export function isEmailConfigured(): boolean {
 export function isRateLimitConfigured(): boolean {
   const e = serverEnv();
   return Boolean(e.UPSTASH_REDIS_REST_URL && e.UPSTASH_REDIS_REST_TOKEN);
-}
-
-export function isProduction(): boolean {
-  return serverEnv().NODE_ENV === "production";
 }

@@ -19,8 +19,11 @@ export function EmbedPageBody({
   copy,
   callLabel,
   emergencyNotice,
+  enabled = true,
 }: {
   widget: ReviewWaveWidget;
+  /** Load the live vendor widget (see `deploymentPolicy().alohaWidgets`). */
+  enabled?: boolean;
   nonce: string;
   copy: {
     languageNote: string;
@@ -74,7 +77,12 @@ export function EmbedPageBody({
           </p>
         </noscript>
 
-        <ReviewWaveEmbed widget={widget} nonce={nonce} labels={copy.embed} />
+        <ReviewWaveEmbed
+          widget={widget}
+          nonce={nonce}
+          labels={copy.embed}
+          enabled={enabled}
+        />
       </div>
     </Section>
   );

@@ -1,0 +1,51 @@
+name: Production health
+
+# Daily read-only check of the live site (GET/OPTIONS only; never submits the
+# form or touches Aloha; no secrets). Catches configuration drift: Contact
+# form switched to its phone fallback, lost security headers, stale CSP nonce,
+# changed API method handling. On a failed scheduled run it opens (or comments
+# on) one tracking issue.
+#
+# Target: repository variable PRODUCTION_URL (Settings → Secrets and variables
+# → Actions → Variables), default https://clark-spine.vercel.app. Update it at
+# the custom-domain cutover.
+on:
+  schedule:
+    - cron: "17 12 * * *" # daily 12:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/ops/health-check.mjs
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://clark-spine.vercel.app' }}
+      - name: Open or update the tracking issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Production health check failing"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body \
+              "The scheduled read-only production check failed: $RUN_URL
+
+          See the run summary for the failing checks. If the Contact form check failed, look for the \`[alert] contact_form_disabled\` line in the Vercel function logs (it lists variable names). Close this issue once a run passes."
+          fi

@@ -5,11 +5,13 @@ The single authority for which checks to run. Pick by scope **and** risk; a smal
 ## Commands
 
 - `npm run lint` — ESLint over `.`. Appending a file does not narrow it. For one file: `npx eslint "src/app/[locale]/about/page.tsx"` (quote `[locale]`).
-- `npm run typecheck` — project `tsc --noEmit`. Never substitute a single-file compile that ignores `tsconfig.json`.
+- `npm run typecheck` — project `tsc --noEmit`. Never substitute a single-file compile that ignores `tsconfig.json`. On a fresh checkout (no `next-env.d.ts` yet), run `NEXT_DIST_DIR=.next-verify npx next typegen` first, as CI does.
 - `npm test` — full Vitest suite. Focused: `npm test -- src/components/integrations/ReviewWaveEmbed.test.tsx`.
 - `npm run check:i18n` — dictionary gate (not `src/emails/copy.ts`).
 - `npm run email:qa` — email screenshot matrix (clients × widths × light/dark); run after any `src/emails/` change. Real-inbox checks: `docs/email-qa.md`.
-- `npm run build` — runs `check:i18n`, then `next build` (with its lint/type checks; do not disable them). Font downloads may need network.
+- `npm run build` — runs `check:i18n`, then `next build` (with its lint/type checks; do not disable them). Font downloads may need network. Overwrites `.next`: if a `next dev`/`next start` is running, use `npm run build:verify` (same build into `.next-verify`) instead.
+- `npm run audit:gate` — production advisory gate (CI runs it); dependency changes must pass it or add a reviewed, expiring allow-list entry.
+- `npm run test:e2e` — after `build:verify`: Contact flow in a real browser against `next start` on 127.0.0.1 with capture-only email, in-server egress guard, stubbed Turnstile/Aloha; both locales. Needs `npx playwright install chromium` once.
 
 **Full gate** (defined once here): `npm run lint && npm run typecheck && npm test && npm run build`. Skip a standalone `check:i18n` when this build runs on the same input.
 
@@ -22,17 +24,17 @@ Prettier ignores `*.md`; `format:check` says nothing about Markdown.
 | Markdown / workflow docs | Paths, links, commands, imports, consistency, diff scope. No app tests, build, or screenshots by default. |
 | Copy / localization / resources | `check:i18n`, relevant content/resource tests, `UNVERIFIED.md` status, rendered output in both locales. Add `typecheck` when keys, shapes, or typed consumers change. |
 | Local UI / behavior | `lint`, `typecheck`, relevant tests; regression test for real behavior changes; scoped screenshots and interaction checks. |
-| Contact form / vendor embeds / security / email / shared contracts | Trace callers and failure paths, mocked vendor tests, full gate once on the finished change, plus a live browser pass (console + `securitypolicyviolation`, blocked-vendor fallback) without submitting anything. State coverage gaps. |
+| Contact form / vendor embeds / security / email / shared contracts | Trace callers and failure paths, mocked vendor tests, full gate once on the finished change, plus `npm run build:verify && npm run test:e2e` (console + `securitypolicyviolation`, blocked-vendor fallbacks, captured email). Never submit to live Aloha. State coverage gaps. |
 | Global styles, layout, routing, dependencies, config | Full gate; broad route/visual checks. Global visual impact → `npm run screenshots:all`. |
 | Release / deploy prep | Full gate on the final revision, plus visual, accessibility, security, and real-environment checks (README "Browser-dependent audits", device matrix). Unit tests alone are not production readiness. |
 
 ## What tests cover
 
-Contact form schema, error mapping, inline success and rate-limit UI (`InquiryForm`, mocked fetch/Turnstile), Turnstile verification, rate limiting, `pickRecipient` (with a supplied Boolean), email helpers, Aloha embed config, mounting/readiness/failure/cleanup/remount (`ReviewWaveEmbed`, mocked vendor), single chat injection, legacy redirects, security headers/CSP origins, locales, SEO metadata and structured data, Patient Center content and insurance, `MobileNav` (including the overlay marker), `EducationCredentials`, `FaqAccordion`, `PracticeLocationGallery`/lightbox.
+Contact form schema, error mapping, inline success, preserved input, and error states (`InquiryForm`, mocked fetch/Turnstile), deployment classification from env maps (`deployment.test.ts`), Turnstile verification incl. hostname/action binding and retries, rate limiting incl. the installed Upstash SDK's timeout (`rate-limit.sdk.test.ts`), request guard (media type, Fetch Metadata/Origin, byte-bounded streams), outgoing Resend requests per delivery mode, partial/ambiguous outcomes, idempotency (`email.test.ts`), email templates, Aloha embed config, mounting/readiness/failure/cleanup/remount (`ReviewWaveEmbed`, mocked vendor), single chat injection, legacy redirects, security headers/CSP origins, locales, SEO metadata and structured data, Patient Center content and insurance, `MobileNav` (including the overlay marker), `EducationCredentials`, `FaqAccordion`, `PracticeLocationGallery`/lightbox.
 
-Also: the contact route handler with mocked siteverify/email (`src/app/api/inquiry/route.test.ts`), host-based indexing, robots.txt, and public URL generation.
+Also: the contact route through real modules with only HTTP stubbed — replay, concurrency, provider failure, zero sends on every rejection (`src/app/api/inquiry/route.test.ts`); the browser path in `scripts/e2e/contact-flow.mjs`; host-based indexing, robots.txt, and public URL generation.
 
-**Not covered:** real email/Turnstile/Upstash providers, the live vendor widgets (rendering, language, booking/submission/chat behavior), email-safety environment classification (`NODE_ENV`). These need a real browser; mocked tests are not proof of the live integration.
+**Not covered:** real email/Turnstile/Upstash providers and their account settings, Vercel's proxy headers and runtime variables, DNS/deliverability, the live vendor widgets (rendering, language, booking/submission/chat behavior). Mocked tests are not proof of the live integration; see `docs/release-checklist.md`.
 
 ## Visual QA (`scripts/visual-qa/`)
 

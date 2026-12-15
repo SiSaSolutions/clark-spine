@@ -86,7 +86,6 @@ export function SampleEmail({ id }: { id: string }) {
     <InquiryConfirmation
       locale={sample.locale}
       labels={confirmationLabels[sample.locale]}
-      data={sample.data}
       images={previewImages}
     />
   ) : (

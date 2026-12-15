@@ -906,11 +906,15 @@ const es: Dictionary = {
         server: "Algo salió mal de nuestro lado. Intente de nuevo o llámenos.",
         network:
           "No pudimos conectar con el servidor. Verifique su conexión e intente de nuevo.",
+        unavailable:
+          "Los mensajes en línea no están disponibles temporalmente. Intente más tarde o llame a la oficina al {phone}.",
+        inProgress:
+          "Su mensaje ya se está enviando. Espere un momento antes de intentar de nuevo.",
       },
     },
     success: {
       title: "Gracias — su mensaje fue enviado",
-      body: "Nuestro equipo le dará seguimiento. Recibirá un correo de confirmación en breve.",
+      body: "Nuestro equipo le dará seguimiento. También es posible que reciba un correo de confirmación.",
       sendAnother: "Enviar otro mensaje",
     },
   },

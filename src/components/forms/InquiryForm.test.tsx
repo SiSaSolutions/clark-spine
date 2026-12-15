@@ -174,3 +174,122 @@ describe("InquiryForm (Contact page)", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(fallback));
   });
 });
+
+describe("InquiryForm — recoverable failures and submission states", () => {
+  function respond(status: number, body: Record<string, unknown>) {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(body), { status }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  it("binds the Turnstile widget to the contact action", () => {
+    const renderSpy = vi.fn(() => "widget-1");
+    window.turnstile = { render: renderSpy, reset } as unknown as typeof window.turnstile;
+    render(
+      <InquiryForm locale="en" copy={en.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    expect(renderSpy).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.objectContaining({ action: "contact", sitekey: "site-key" }),
+    );
+  });
+
+  it("keeps everything the visitor typed after a delivery failure", async () => {
+    respond(502, { ok: false, error: "send_failed" });
+    render(
+      <InquiryForm locale="en" copy={en.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    const user = await fillValid();
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        en.contactForm.form.errors.server,
+      ),
+    );
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus());
+    expect(screen.getByLabelText(/First name/)).toHaveValue("Ana");
+    expect(screen.getByLabelText(/^Message/)).toHaveValue(
+      "I have a question about insurance.",
+    );
+    expect(screen.queryByText(en.contactForm.success.title)).toBeNull();
+  });
+
+  it("offers the phone when the service is unavailable", async () => {
+    respond(503, { ok: false, error: "unavailable" });
+    render(
+      <InquiryForm locale="es" copy={es.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/Nombre/), "Ana");
+    await user.type(screen.getByLabelText(/Apellido/), "Lopez");
+    await user.type(screen.getByLabelText(/Correo/), "ana@example.com");
+    await user.type(screen.getByLabelText(/teléfono/i), "9085551234");
+    await user.type(
+      screen.getByLabelText(/^Mensaje/),
+      "Tengo una pregunta sobre el seguro.",
+    );
+    await user.click(screen.getByRole("button", { name: es.contactForm.form.submit }));
+    const alert = await screen.findByRole("alert");
+    await waitFor(() =>
+      expect(alert).toHaveTextContent(
+        es.contactForm.form.errors.unavailable.split("{phone}")[0]!,
+      ),
+    );
+    expect(alert.querySelector(`a[href="${PHONE.href}"]`)).not.toBeNull();
+    expect(screen.getByLabelText(/^Mensaje/)).toHaveValue(
+      "Tengo una pregunta sobre el seguro.",
+    );
+  });
+
+  it("explains a duplicate that is still in progress", async () => {
+    respond(409, { ok: false, error: "in_progress" });
+    render(
+      <InquiryForm locale="en" copy={en.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    const user = await fillValid();
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        en.contactForm.form.errors.inProgress,
+      ),
+    );
+  });
+
+  it("sends one request for a double click", async () => {
+    let resolve!: (r: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>((r) => (resolve = r)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <InquiryForm locale="en" copy={en.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    const user = await fillValid();
+    const button = screen.getByRole("button", { name: "Send message" });
+    await user.dblClick(button);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    resolve(new Response("{}", { status: 200 }));
+    await screen.findByText(en.contactForm.success.title);
+  });
+
+  it("confirms in Spanish with wording that does not promise delivery", async () => {
+    respond(200, { ok: true });
+    render(
+      <InquiryForm locale="es" copy={es.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/Nombre/), "Ana");
+    await user.type(screen.getByLabelText(/Apellido/), "Lopez");
+    await user.type(screen.getByLabelText(/Correo/), "ana@example.com");
+    await user.type(screen.getByLabelText(/teléfono/i), "9085551234");
+    await user.type(
+      screen.getByLabelText(/^Mensaje/),
+      "Tengo una pregunta sobre el seguro.",
+    );
+    await user.click(screen.getByRole("button", { name: es.contactForm.form.submit }));
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent(es.contactForm.success.title);
+    await waitFor(() => expect(status).toHaveFocus());
+    expect(es.contactForm.success.body).not.toMatch(/en breve|on its way/i);
+  });
+});

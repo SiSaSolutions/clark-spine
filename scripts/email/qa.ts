@@ -110,7 +110,6 @@ async function main() {
     const rendered =
       sample.kind === "confirmation"
         ? await renderConfirmationEmail({
-            data: sample.data,
             locale: sample.locale,
             origin: LOCAL_ORIGIN,
           })
