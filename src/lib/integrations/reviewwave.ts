@@ -28,7 +28,16 @@ export const REVIEWWAVE_EMBED_IDS: Readonly<Record<ReviewWaveWidget, string>> =
     intake: "1149186218c737f42429eaf7b9c955d9556d0",
   });
 
-export const REVIEWWAVE_CHAT_ID = "4bb48c2176488f";
+export const REVIEWWAVE_CHAT_ID = "4be68c2c76cb8f";
+
+/**
+ * The chat loader is deferred so the launcher does not appear the moment a
+ * page opens: it loads after this delay, or on the visitor's first scroll,
+ * pointer press, or key press — whichever comes first. Aloha offers no setting
+ * to delay its greeting (Dec 2026), so the whole launcher is deferred here.
+ */
+export const REVIEWWAVE_CHAT_DELAY_MS = 6000;
+export const REVIEWWAVE_CHAT_EARLY_LOAD_EVENTS = ["scroll", "pointerdown", "keydown"] as const;
 
 /**
  * Origins the parent page contacts for the embeds, by CSP directive. Each is a

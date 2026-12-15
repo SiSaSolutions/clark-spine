@@ -16,7 +16,7 @@ describe("Aloha (ReviewWave) embed configuration", () => {
       scheduler: "114919a20c8f5a8a84d51be2ddd96a7ea3a98",
       intake: "1149186218c737f42429eaf7b9c955d9556d0",
     });
-    expect(REVIEWWAVE_CHAT_ID).toBe("4bb48c2176488f");
+    expect(REVIEWWAVE_CHAT_ID).toBe("4be68c2c76cb8f");
   });
 
   it("lists only precise https origins for the CSP", () => {
