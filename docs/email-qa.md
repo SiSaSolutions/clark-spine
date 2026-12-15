@@ -41,10 +41,9 @@ This renders every sample and screenshots it under browser approximations of the
 | Scenario | Engine | Widths | Approximates |
 | --- | --- | --- | --- |
 | `apple-light` | WebKit | 320, 375, 768, 1024 | Apple Mail and iOS Mail, light |
-| `apple-dark` | WebKit | 375, 1024 | Apple Mail and iOS Mail, dark (`prefers-color-scheme`) |
+| `apple-dark` | WebKit | 375, 1024 | Apple Mail and iOS Mail with dark mode on (the email should stay light) |
 | `gmail-light` | Chromium, web fonts blocked | 320, 375, 600, 1024 | Gmail web and apps (fallback fonts) |
-| `gmail-app-forced-dark` | Chromium + full color inversion | 375 | Gmail iOS/Android dark mode |
-| `outlook-com-dark` | Chromium + `data-ogsc` | 1024 | Outlook.com dark mode |
+| `gmail-app-forced-dark` | Chromium + full color inversion | 375 | Gmail iOS/Android dark mode (the app recolors the email itself) |
 
 The script exits non-zero and lists the problem if any of these happen:
 
@@ -77,12 +76,12 @@ Check each row in light **and** dark mode, unless the row says otherwise.
 
 | Client | How to switch dark mode | What to expect |
 | --- | --- | --- |
-| Apple Mail (macOS) | System Settings → Appearance | Full custom dark palette, light-on-dark logo |
-| iOS Mail (iPhone, iPad) | Settings → Display & Brightness | Same as above; buttons and footer stack under 520px |
+| Apple Mail (macOS) | System Settings → Appearance | Stays in the light design |
+| iOS Mail (iPhone, iPad) | Settings → Display & Brightness | Stays light; buttons and the footer columns stack under 520px |
 | Gmail web | Gmail themes don't recolor message bodies | Light design, fallback fonts (Georgia and Helvetica/Arial) |
 | Gmail iOS / Android app | Device dark mode | Gmail inverts colors itself. Navy areas turn light, but everything stays readable and the logo sits on a white badge |
-| Outlook.com / Outlook web | Settings → General → Appearance | Custom dark palette via `[data-ogsc]` rules |
-| Outlook for Mac / iOS / Android | Device or app appearance | Custom dark palette (`prefers-color-scheme`) |
+| Outlook.com / Outlook web | Settings → General → Appearance | Outlook may darken light areas itself; check that text stays readable |
+| Outlook for Mac / iOS / Android | Device or app appearance | Usually stays light; may darken like Outlook.com |
 | New Outlook for Windows | Settings → Appearance | Similar to Outlook.com |
 | Classic Outlook for Windows (Word engine) | File → Office Account → Office Theme | Fixed 600px width (MSO wrapper); square corners. Outlook may recolor dark mode on its own |
 | Yahoo Mail / AOL | — | Light design; check that buttons and links work |
@@ -91,10 +90,10 @@ Classic Outlook for Windows can't be reproduced on a Mac. Use a Windows machine,
 
 ### Checklist per client
 
-- [ ] Logo is sharp and readable. In dark mode, it shows the light-on-dark version or the white badge.
+- [ ] Logo is sharp and readable. If the app darkens the email, the logo sits on its white badge.
 - [ ] Heading, body text, cards, and emergency notice are readable. No dark text on a dark background.
 - [ ] Buttons open the phone dialer or the localized `/schedule` page, and **Reply by email** opens a reply to the visitor.
-- [ ] Footer hours show the lunch break (two lines on Mon/Wed/Fri).
+- [ ] Footer band shows the address, phone, and fax beside the grouped hours (Mon · Wed · Fri with two time ranges, Tue · Thu · Sat by appointment, Sunday closed).
 - [ ] Phone, around 375px wide: one column, no sideways scrolling, buttons full width.
 - [ ] Spanish confirmation is Spanish everywhere, including the footer and day names.
 - [ ] Office notification from the Spanish site has the `[ES]` subject tag and the Language row.
@@ -103,9 +102,8 @@ Classic Outlook for Windows can't be reproduced on a Mac. Use a Windows machine,
 ## How the design adapts
 
 - **Inline styles** are the baseline that every client renders. Colors mirror `src/styles/globals.css` in `src/emails/components/theme.ts`.
-- **Head styles** (`headStyles` in `theme.ts`) add progressive enhancement in separate `<style>` blocks, because Gmail discards a whole block when it meets a rule it doesn't support:
-  - single-column layout under 520px
-  - dark palette for `prefers-color-scheme: dark`
-  - the same dark palette for Outlook.com via `[data-ogsc]`
-- **Logos** are 3× PNGs made by `node scripts/generate-brand-assets.mjs --only=email`. Mail clients load neither the SVG mark nor web fonts, so the logo has to be an image. The light logo sits on a white rounded badge, so it stays readable when Gmail inverts colors.
+- **Dark mode:** the design is light-only. `color-scheme: light only` asks Apple Mail, iOS Mail, and Outlook for Mac to keep it light. Apps that darken emails anyway (Gmail apps, Outlook.com, Outlook for Windows) recolor it themselves. The design uses colors that stay readable when inverted, and the logo sits on a white badge.
+- **Head styles** (`headStyles` in `theme.ts`) add only the single-column layout under 520px. It lives in its own `<style>` block, because Gmail discards a whole block when it meets a rule it doesn't support.
+- **The header logo** is a 3× PNG made by `node scripts/generate-brand-assets.mjs --only=email`, because mail clients don't reliably render SVG or web fonts.
+- **Footer** mirrors the site footer (`src/components/layout/Footer.tsx`). Both group the hours with `groupedHours()` from `src/lib/hours.ts`.
 - **Fonts:** Lora and Inter load where clients allow web fonts (Apple Mail, iOS Mail). Elsewhere the same system fallbacks as the site apply.

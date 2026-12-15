@@ -3,7 +3,7 @@ import { Button, Section, Text } from "@react-email/components";
 import { practice } from "@/data/practice";
 import type { Locale } from "@/i18n/locales";
 
-import { EmailLayout, type LogoSources, siteLink } from "./components/EmailLayout";
+import { EmailLayout, type EmailImageSources, siteLink } from "./components/EmailLayout";
 import { button, card, color, font, text } from "./components/theme";
 import { fill } from "./copy";
 
@@ -29,8 +29,8 @@ export interface ConfirmationProps {
     firstName: string;
     message: string;
   };
-  /** Hosted logo URLs, or `cid:` references when the site origin is not public. */
-  logo: LogoSources;
+  /** Hosted image URLs, or `cid:` references when the site origin is not public. */
+  images: EmailImageSources;
 }
 
 /**
@@ -39,71 +39,55 @@ export interface ConfirmationProps {
  * doctor–patient relationship. All user-provided values render as React text
  * nodes (auto-escaped).
  */
-export function InquiryConfirmation({ locale, labels, data, logo }: ConfirmationProps) {
+export function InquiryConfirmation({ locale, labels, data, images }: ConfirmationProps) {
   return (
     <EmailLayout
       locale={locale}
       preview={labels.preview}
       eyebrow={labels.eyebrow}
       heading={labels.heading}
-      logo={logo}
+      images={images}
     >
-      <Text style={text.p} className="em-text">
+      <Text style={text.p}>
         {labels.greeting} {data.firstName},
       </Text>
-      <Text style={text.p} className="em-text">
-        {labels.body1}
-      </Text>
+      <Text style={text.p}>{labels.body1}</Text>
 
-      <Section style={card} className="em-card">
-        <Text style={text.cardLabel} className="em-muted">
-          {labels.yourMessage}
-        </Text>
-        <Text style={message} className="em-text">
-          {data.message}
-        </Text>
+      <Section style={card}>
+        <Text style={text.cardLabel}>{labels.yourMessage}</Text>
+        <Text style={message}>{data.message}</Text>
       </Section>
 
-      <Text style={h2} className="em-h2">
-        {labels.soonerHeading}
-      </Text>
-      <Text style={text.p} className="em-text">
-        {labels.soonerBody}
-      </Text>
+      <Text style={h2}>{labels.soonerHeading}</Text>
+      <Text style={text.p}>{labels.soonerBody}</Text>
       <Section style={{ margin: "0 0 18px" }}>
-        <Button
-          href={practice.phone.href}
-          style={button.primary}
-          className="em-btn em-btn-primary"
-        >
+        <Button href={practice.phone.href} style={button.primary} className="em-btn">
           {fill(labels.callCta, { phone: practice.phone.display })}
         </Button>
         <span className="em-btn-gap" style={{ display: "inline-block", width: "12px" }} />
         <Button
           href={siteLink(locale, "schedule")}
           style={button.outline}
-          className="em-btn em-btn-outline"
+          className="em-btn"
         >
           {labels.scheduleCta}
         </Button>
       </Section>
 
       {/* Mirrors the site's EmergencyNotice (icon + text, not color alone). */}
-      <Section style={emergency} className="em-emergency">
-        <Text style={emergencyText} className="em-emergency-text">
+      <Section style={emergency}>
+        <Text style={emergencyText}>
           <span style={{ color: color.warning, fontWeight: 700 }}>⚠&nbsp;</span>
           {labels.emergencyNote}
         </Text>
       </Section>
 
-      <Text style={text.p} className="em-text">
+      <Text style={text.p}>
         {labels.signoff}
         <br />
         <strong style={{ fontFamily: font.serif }}>{labels.practiceName}</strong>
       </Text>
-      <Text style={{ ...text.small, margin: "0 0 24px" }} className="em-muted">
-        {labels.body2}
-      </Text>
+      <Text style={{ ...text.small, margin: "0 0 24px" }}>{labels.body2}</Text>
     </EmailLayout>
   );
 }

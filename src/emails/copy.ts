@@ -16,33 +16,18 @@ type ConfirmationLabels = ConfirmationProps["labels"];
 export const layoutLabels: Record<
   Locale,
   {
-    tagline: string;
-    contactHeading: string;
-    hoursHeading: string;
     phone: string;
-    fax: string;
-    directions: string;
     website: string;
     schedule: string;
   }
 > = {
   en: {
-    tagline: "Chiropractic care in Clark, New Jersey, since 1991.",
-    contactHeading: "Contact",
-    hoursHeading: "Office hours",
     phone: "Phone",
-    fax: "Fax",
-    directions: "Get directions",
     website: "Visit our website",
     schedule: "Schedule online",
   },
   es: {
-    tagline: "Atención quiropráctica en Clark, Nueva Jersey, desde 1991.",
-    contactHeading: "Contacto",
-    hoursHeading: "Horario de oficina",
     phone: "Teléfono",
-    fax: "Fax",
-    directions: "Cómo llegar",
     website: "Visite nuestro sitio web",
     schedule: "Programar en línea",
   },

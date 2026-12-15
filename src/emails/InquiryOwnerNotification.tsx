@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/locales";
 import { formatUsPhone } from "@/lib/utils";
 
-import { EmailLayout, type LogoSources } from "./components/EmailLayout";
+import { EmailLayout, type EmailImageSources } from "./components/EmailLayout";
 import { button, card, color, font, text } from "./components/theme";
 import { fill } from "./copy";
 
@@ -42,8 +42,8 @@ export interface OwnerNotificationProps {
     message: string;
   };
   requestId: string;
-  /** Hosted logo URLs, or `cid:` references when the site origin is not public. */
-  logo: LogoSources;
+  /** Hosted image URLs, or `cid:` references when the site origin is not public. */
+  images: EmailImageSources;
 }
 
 /**
@@ -58,7 +58,7 @@ export function InquiryOwnerNotification({
   labels,
   data,
   requestId,
-  logo,
+  images,
 }: OwnerNotificationProps) {
   const fullName = `${data.firstName} ${data.lastName}`;
   const phoneDisplay = formatUsPhone(data.phone);
@@ -71,13 +71,13 @@ export function InquiryOwnerNotification({
     [labels.name, fullName],
     [
       labels.email,
-      <Link key="email" href={mailtoHref} style={link} className="em-link">
+      <Link key="email" href={mailtoHref} style={link}>
         {data.email}
       </Link>,
     ],
     [
       labels.phone,
-      <Link key="phone" href={telHref} style={link} className="em-link">
+      <Link key="phone" href={telHref} style={link}>
         {phoneDisplay}
       </Link>,
     ],
@@ -92,48 +92,38 @@ export function InquiryOwnerNotification({
       eyebrow={labels.eyebrow}
       heading={fill(labels.headingFrom, { name: fullName })}
       intro={labels.intro}
-      logo={logo}
+      images={images}
     >
-      <Section style={detailsCard} className="em-card">
-        <Text style={text.cardLabel} className="em-muted">
-          {labels.details}
-        </Text>
+      <Section style={detailsCard}>
+        <Text style={text.cardLabel}>{labels.details}</Text>
         {rows.map(([label, value]) => (
-          <Row key={label} style={detailRow} className="em-row">
-            <Column style={detailLabel} className="em-detail-label em-muted" valign="top">
+          <Row key={label} style={detailRow}>
+            <Column style={detailLabel} className="em-detail-label" valign="top">
               {label}
             </Column>
-            <Column style={detailValue} className="em-detail-value em-text" valign="top">
+            <Column style={detailValue} className="em-detail-value" valign="top">
               {value}
             </Column>
           </Row>
         ))}
       </Section>
 
-      <Section style={card} className="em-card">
-        <Text style={text.cardLabel} className="em-muted">
-          {labels.message}
-        </Text>
-        <Text style={message} className="em-text">
-          {data.message}
-        </Text>
+      <Section style={card}>
+        <Text style={text.cardLabel}>{labels.message}</Text>
+        <Text style={message}>{data.message}</Text>
       </Section>
 
       <Section style={{ margin: "0 0 18px" }}>
-        <Button
-          href={mailtoHref}
-          style={button.primary}
-          className="em-btn em-btn-primary"
-        >
+        <Button href={mailtoHref} style={button.primary} className="em-btn">
           {labels.replyCta}
         </Button>
         <span className="em-btn-gap" style={{ display: "inline-block", width: "12px" }} />
-        <Button href={telHref} style={button.outline} className="em-btn em-btn-outline">
+        <Button href={telHref} style={button.outline} className="em-btn">
           {fill(labels.callCta, { phone: phoneDisplay })}
         </Button>
       </Section>
 
-      <Text style={{ ...text.small, margin: "0 0 24px" }} className="em-muted">
+      <Text style={{ ...text.small, margin: "0 0 24px" }}>
         {labels.requestId}: {requestId}
       </Text>
     </EmailLayout>

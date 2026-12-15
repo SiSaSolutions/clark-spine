@@ -1,8 +1,8 @@
 /**
  * Email visual QA — renders every sample in `src/emails/samples.tsx` through
  * the real send-path renderer (`src/emails/render.tsx`) and screenshots it
- * under approximations of the major mail clients, in light and dark mode,
- * from 320px phones to desktop. Writes HTML, PNGs, and a contact sheet
+ * under approximations of the major mail clients, with the reader in light or
+ * dark mode, from 320px phones to desktop. Writes HTML, PNGs, and a contact sheet
  * (`index.html`) to artifacts/email-qa/ (git-ignored).
  *
  * These are browser approximations, not the clients themselves. They catch
@@ -17,7 +17,7 @@ import path from "node:path";
 import { type Browser, chromium, webkit } from "playwright";
 import React from "react";
 
-import { emailLogos } from "@/emails/assets/logo";
+import { type EmailImageKey, emailImages } from "@/emails/assets/images";
 import { renderConfirmationEmail, renderOwnerEmail } from "@/emails/render";
 import { emailSamples } from "@/emails/samples";
 
@@ -38,8 +38,6 @@ interface Scenario {
   blockWebFonts?: boolean;
   /** Approximate Gmail iOS / Android forced dark mode (full color inversion). */
   forcedInversion?: boolean;
-  /** Approximate Outlook.com dark mode (adds its `data-ogsc` marker). */
-  outlookDark?: boolean;
 }
 
 const scenarios: Scenario[] = [
@@ -52,7 +50,7 @@ const scenarios: Scenario[] = [
   },
   {
     id: "apple-dark",
-    label: "Apple Mail / iOS Mail — dark (prefers-color-scheme)",
+    label: "Apple Mail / iOS Mail — dark mode (should stay light)",
     engine: "webkit",
     widths: [375, 1024],
     colorScheme: "dark",
@@ -74,28 +72,18 @@ const scenarios: Scenario[] = [
     blockWebFonts: true,
     forcedInversion: true,
   },
-  {
-    id: "outlook-com-dark",
-    label: "Outlook.com dark — [data-ogsc] rules (approximation)",
-    engine: "chromium",
-    widths: [1024],
-    colorScheme: "light",
-    blockWebFonts: true,
-    outlookDark: true,
-  },
 ];
 
 /** Browser previews cannot resolve cid: images; swap in data URIs. */
-function inlineLogos(html: string): string {
-  return html
-    .replaceAll(
-      "cid:clark-spine-logo-light",
-      `data:image/png;base64,${emailLogos.light.base64}`,
-    )
-    .replaceAll(
-      "cid:clark-spine-logo-dark",
-      `data:image/png;base64,${emailLogos.dark.base64}`,
-    );
+function inlineImages(html: string): string {
+  return (Object.keys(emailImages) as EmailImageKey[]).reduce(
+    (out, key) =>
+      out.replaceAll(
+        `cid:clark-spine-${key}`,
+        `data:image/png;base64,${emailImages[key].base64}`,
+      ),
+    html,
+  );
 }
 
 const INVERSION_CSS = `
@@ -133,7 +121,7 @@ async function main() {
             origin: LOCAL_ORIGIN,
           });
     const htmlFile = path.join(OUT, `${sample.id}.html`);
-    await writeFile(htmlFile, inlineLogos(rendered.html));
+    await writeFile(htmlFile, inlineImages(rendered.html));
     await writeFile(path.join(OUT, `${sample.id}.txt`), rendered.text);
 
     const bytes = Buffer.byteLength(rendered.html);
@@ -158,9 +146,6 @@ async function main() {
         const page = await context.newPage();
         await page.goto(`file://${htmlFile}`, { waitUntil: "load" });
         if (scenario.forcedInversion) await page.addStyleTag({ content: INVERSION_CSS });
-        if (scenario.outlookDark) {
-          await page.evaluate(() => document.body.setAttribute("data-ogsc", ""));
-        }
         await page.evaluate(() => document.fonts.ready);
 
         const overflow = await page.evaluate(

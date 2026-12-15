@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 
-import { emailLogos } from "./assets/logo";
-import type { LogoSources } from "./components/EmailLayout";
+import { type EmailImageKey, emailImages } from "./assets/images";
+import type { EmailImageSources } from "./components/EmailLayout";
 import { confirmationLabels, ownerLabels } from "./copy";
 import { InquiryConfirmation } from "./InquiryConfirmation";
 import { InquiryOwnerNotification } from "./InquiryOwnerNotification";
@@ -70,11 +70,13 @@ export const emailSamples: EmailSample[] = [
   { id: "owner-from-es-long", kind: "owner", locale: "es", data: long },
 ];
 
-/** Logos as data URIs — for browser previews only (Gmail blocks data URIs). */
-export const previewLogo: LogoSources = {
-  light: `data:image/png;base64,${emailLogos.light.base64}`,
-  dark: `data:image/png;base64,${emailLogos.dark.base64}`,
-};
+/** Images as data URIs — for browser previews only (Gmail blocks data URIs). */
+export const previewImages = Object.fromEntries(
+  (Object.keys(emailImages) as EmailImageKey[]).map((key) => [
+    key,
+    `data:image/png;base64,${emailImages[key].base64}`,
+  ]),
+) as EmailImageSources;
 
 /** Preview element for one sample (used by `src/emails/previews/`). */
 export function SampleEmail({ id }: { id: string }) {
@@ -85,7 +87,7 @@ export function SampleEmail({ id }: { id: string }) {
       locale={sample.locale}
       labels={confirmationLabels[sample.locale]}
       data={sample.data}
-      logo={previewLogo}
+      images={previewImages}
     />
   ) : (
     <InquiryOwnerNotification
@@ -94,7 +96,7 @@ export function SampleEmail({ id }: { id: string }) {
       labels={ownerLabels[OWNER_LOCALE]}
       data={sample.data}
       requestId="preview-0000"
-      logo={previewLogo}
+      images={previewImages}
     />
   );
 }

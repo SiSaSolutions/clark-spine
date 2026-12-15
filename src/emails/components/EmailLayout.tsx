@@ -14,14 +14,15 @@ import {
 } from "@react-email/components";
 import type { ReactNode } from "react";
 
-import { formattedAddress, practice } from "@/data/practice";
+import { practice } from "@/data/practice";
 import en from "@/i18n/en";
 import es from "@/i18n/es";
 import type { Locale } from "@/i18n/locales";
+import { dayGroupLabel, groupedHours } from "@/lib/hours";
 import { siteUrl } from "@/lib/public-env";
 import { localePath } from "@/lib/routes";
 
-import { emailLogos } from "../assets/logo";
+import { type EmailImageKey, emailImages } from "../assets/images";
 import { layoutLabels } from "../copy";
 import { color, font, googleFontsHref, headStyles, text } from "./theme";
 
@@ -32,23 +33,19 @@ export function siteLink(locale: Locale, page: Parameters<typeof localePath>[1])
   return `${siteUrl}${localePath(locale, page)}`;
 }
 
-/** Image sources for the light and dark header logos. */
-export interface LogoSources {
-  light: string;
-  dark: string;
-}
+/** Image `src` per email image: hosted URLs, or `cid:` references locally. */
+export type EmailImageSources = Record<EmailImageKey, string>;
 
 /**
  * Shared email shell, laid out like the website: white header with the logo,
  * a navy interior-page hero (eyebrow + serif heading), white content, and a
- * navy footer with the practice's contact details and office hours.
+ * slim navy footer band (contact details + grouped office hours) matching the
+ * site footer (`src/components/layout/Footer.tsx`).
  *
- * Built from React Email table primitives with inline styles as the baseline
- * for every client. `em-*` classes layer on progressive enhancement from
- * `headStyles`: a single-column layout under 520px, and a dark palette for
- * clients that honor `prefers-color-scheme` (see `theme.ts`). `locale` sets
- * the document language and picks the footer copy. `logo` holds hosted URLs
- * in production or `cid:` references for local development (`src/lib/email.ts`).
+ * Built from React Email table primitives with inline styles. The design is
+ * light-only (see `headStyles` in `theme.ts` for how it holds up when a mail
+ * app force-darkens it); `em-*` classes only drive the single-column layout
+ * under 520px. `locale` sets the document language and picks the footer copy.
  */
 export function EmailLayout({
   locale,
@@ -56,7 +53,7 @@ export function EmailLayout({
   eyebrow,
   heading,
   intro,
-  logo,
+  images,
   children,
 }: {
   locale: Locale;
@@ -64,50 +61,37 @@ export function EmailLayout({
   eyebrow: string;
   heading: string;
   intro?: string;
-  logo: LogoSources;
+  images: EmailImageSources;
   children: ReactNode;
 }) {
   const labels = layoutLabels[locale];
   const dict = dictionaries[locale];
+  const { address } = practice;
 
   return (
     <Html lang={locale} dir="ltr">
       <Head>
-        <meta name="color-scheme" content="light dark" />
-        <meta name="supported-color-schemes" content="light dark" />
+        <meta name="color-scheme" content="light only" />
+        <meta name="supported-color-schemes" content="light" />
         <meta name="x-apple-disable-message-reformatting" />
         <meta name="format-detection" content="telephone=no, address=no, email=no" />
         <link href={googleFontsHref} rel="stylesheet" />
         <style>{headStyles.base}</style>
         <style>{headStyles.responsive}</style>
-        <style>{headStyles.dark}</style>
-        <style>{headStyles.outlookDark}</style>
       </Head>
       <Preview>{preview}</Preview>
-      <Body style={body} className="em-body">
-        <Container style={container} className="em-container">
+      <Body style={body}>
+        <Container style={container}>
           {/* Header — matches the site header: logo on white, hairline below. */}
-          <Section style={header} className="em-header em-pad">
+          <Section style={header} className="em-pad">
             <Link href={siteLink(locale, "home")} style={{ display: "inline-block" }}>
-              <div className="em-logo-light">
-                <Img
-                  src={logo.light}
-                  width={emailLogos.light.width}
-                  height={emailLogos.light.height}
-                  alt={practice.name}
-                  style={logoImg}
-                />
-              </div>
-              {/* Hidden unless the client applies the dark-mode styles. */}
-              <div className="em-logo-dark" style={darkLogoWrap}>
-                <Img
-                  src={logo.dark}
-                  width={emailLogos.dark.width}
-                  height={emailLogos.dark.height}
-                  alt={practice.name}
-                  style={logoImg}
-                />
-              </div>
+              <Img
+                src={images.logo}
+                width={emailImages.logo.width}
+                height={emailImages.logo.height}
+                alt={practice.name}
+                style={imgReset}
+              />
             </Link>
           </Section>
 
@@ -120,74 +104,68 @@ export function EmailLayout({
             {intro ? <Text style={heroIntro}>{intro}</Text> : null}
           </Section>
 
-          <Section style={content} className="em-content em-pad">
+          <Section style={content} className="em-pad">
             {children}
           </Section>
 
-          {/* Footer — matches the site footer: contact details + office hours. */}
+          {/* Footer — a slim navy band matching the site footer: contact on
+              the left, grouped office hours on the right (stacked on phones). */}
           <Section style={footer} className="em-pad">
-            <Text style={footerBrand}>
-              Clark <span style={{ color: color.accentOnDark }}>Spine</span>
-            </Text>
-            <Text style={footerTagline}>{labels.tagline}</Text>
-
             <Row>
-              <Column style={footerColumn} className="em-col" valign="top">
-                <Text style={footerHeading}>{labels.contactHeading}</Text>
+              <Column style={footerColLeft} className="em-col" valign="top">
+                <Text style={footerBrand}>{practice.name}</Text>
                 <Text style={footerText}>
-                  {practice.address.line1}, {practice.address.line2}
+                  {address.line1}, {address.line2}
                   <br />
-                  {practice.address.city}, {practice.address.region}{" "}
-                  {practice.address.postalCode}
+                  {address.city}, {address.region} {address.postalCode}
                 </Text>
-                <Text style={footerText}>
-                  {labels.phone}:{" "}
-                  <Link href={practice.phone.href} style={{ ...footerLink, ...noWrap }}>
+                <Text style={{ ...footerText, marginTop: "6px" }}>
+                  <Link href={practice.phone.href} style={phoneLink}>
                     {practice.phone.display}
                   </Link>
-                  <br />
-                  {labels.fax}: <span style={noWrap}>{practice.fax.display}</span>
-                </Text>
-                <Text style={{ ...footerText, margin: "0 0 20px" }}>
-                  <Link href={practice.mapsUrl} style={footerLink}>
-                    {labels.directions}
-                  </Link>
+                  {" · "}
+                  <span style={noWrap}>
+                    {dict.common.fax} {practice.fax.display}
+                  </span>
                 </Text>
               </Column>
-              <Column style={footerColumn} className="em-col" valign="top">
-                <Text style={footerHeading}>{labels.hoursHeading}</Text>
-                {practice.hours.map((h) => (
-                  <Text key={h.day} style={hoursRow}>
-                    <span style={{ color: color.brand200 }}>
-                      {dict.footer.days[h.day]}
-                    </span>
-                    <br />
-                    {h.periods.length > 0
-                      ? h.periods.map((p) => (
-                          <span key={p.opens} style={noWrap}>
-                            {p.display}
-                            <br />
-                          </span>
-                        ))
-                      : h.byAppointment
-                        ? dict.common.byAppointment
-                        : dict.common.closed}
-                  </Text>
-                ))}
+              <Column style={footerColRight} className="em-col" valign="top">
+                {groupedHours().map((group) => {
+                  const label = dayGroupLabel(group.days, dict.footer);
+                  return (
+                    <Row key={group.days.join("-")}>
+                      <Column style={hoursDays} valign="top">
+                        {label.short}
+                      </Column>
+                      <Column style={hoursTimes} valign="top">
+                        {group.periods.length > 0
+                          ? group.periods.map((p) => (
+                              <span key={p.opens} style={{ ...noWrap, display: "block" }}>
+                                {p.display}
+                              </span>
+                            ))
+                          : group.byAppointment
+                            ? dict.common.byAppointment
+                            : dict.common.closed}
+                      </Column>
+                    </Row>
+                  );
+                })}
               </Column>
             </Row>
 
-            <Text style={footerLinks}>
+            <Text style={footerMeta}>
               <Link href={siteLink(locale, "home")} style={footerLink}>
                 {labels.website}
               </Link>
-              {"  ·  "}
+              {" · "}
               <Link href={siteLink(locale, "schedule")} style={footerLink}>
                 {labels.schedule}
               </Link>
-            </Text>
-            <Text style={footerNote}>
-              {practice.name} · {formattedAddress()}
+              {" · "}
+              <Link href={practice.mapsUrl} style={footerLink}>
+                {dict.common.getDirections}
+              </Link>
             </Text>
           </Section>
         </Container>
@@ -219,16 +197,7 @@ const header = {
   padding: "16px 22px",
 };
 
-const logoImg = { border: "0", display: "block", outline: "none" };
-
-// Hidden by default (Gmail and others keep inline display:none); `mso-hide`
-// covers Outlook for Windows.
-const darkLogoWrap = {
-  display: "none",
-  maxHeight: "0",
-  overflow: "hidden",
-  msoHide: "all",
-};
+const imgReset = { border: "0", display: "block", outline: "none" };
 
 const hero = {
   backgroundColor: color.surfaceDark,
@@ -257,60 +226,64 @@ const content = { backgroundColor: color.surface, padding: "36px 32px 12px" };
 
 const footer = {
   backgroundColor: color.surfaceDark,
-  padding: "32px 32px 28px",
+  padding: "22px 32px 20px",
 };
+
+const footerColLeft = { paddingRight: "16px", width: "50%" };
+const footerColRight = { width: "50%" };
 
 const footerBrand = {
   color: "#ffffff",
   fontFamily: font.serif,
-  fontSize: "22px",
-  fontWeight: 700,
-  lineHeight: "28px",
-  margin: "0",
-};
-
-const footerTagline = {
-  color: color.textOnDarkMuted,
-  fontFamily: font.sans,
-  fontSize: "14px",
+  fontSize: "15px",
+  fontWeight: 500,
   lineHeight: "22px",
-  margin: "6px 0 24px",
-};
-
-const footerColumn = { paddingRight: "16px", width: "50%" };
-
-const footerHeading = {
-  ...text.eyebrow,
-  color: "#ffffff",
-  fontSize: "12px",
-  margin: "0 0 10px",
+  margin: "0 0 6px",
 };
 
 const footerText = {
-  color: "#ffffff",
+  color: color.textOnDarkMuted,
   fontFamily: font.sans,
-  fontSize: "14px",
-  lineHeight: "22px",
-  margin: "0 0 12px",
+  fontSize: "13px",
+  lineHeight: "20px",
+  margin: "0",
 };
 
-const hoursRow = { ...footerText, margin: "0 0 8px" };
+const phoneLink = {
+  color: "#ffffff",
+  textDecoration: "none",
+  whiteSpace: "nowrap" as const,
+};
+
+const hoursDays = {
+  color: "#ffffff",
+  fontFamily: font.sans,
+  fontSize: "13px",
+  fontWeight: 500,
+  lineHeight: "20px",
+  padding: "0 12px 6px 0",
+  whiteSpace: "nowrap" as const,
+};
+
+const hoursTimes = {
+  color: color.textOnDarkMuted,
+  fontFamily: font.sans,
+  fontSize: "13px",
+  lineHeight: "20px",
+  padding: "0 0 6px",
+  textAlign: "right" as const,
+};
 
 const noWrap = { whiteSpace: "nowrap" as const };
 
 const footerLink = { color: color.accentOnDark, textDecoration: "underline" };
 
-const footerLinks = {
-  ...footerText,
-  borderTop: "1px solid #0f3a5c",
-  margin: "16px 0 12px",
-  paddingTop: "20px",
-};
-
-const footerNote = {
+const footerMeta = {
+  borderTop: "1px solid #13304f",
   color: color.brand200,
   fontFamily: font.sans,
   fontSize: "12px",
   lineHeight: "18px",
-  margin: "0",
+  margin: "12px 0 0",
+  paddingTop: "12px",
 };

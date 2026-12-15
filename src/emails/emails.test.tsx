@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/locales";
 
 import { confirmationLabels, layoutLabels, ownerLabels } from "./copy";
 import {
-  emailLogoSources,
+  emailImageSources,
   isPublicOrigin,
   renderConfirmationEmail,
   renderOwnerEmail,
@@ -36,7 +36,7 @@ describe("inquiry confirmation email", () => {
     expect(html).toContain(`lang="${locale}"`);
     expect(html).toContain(confirmationLabels[locale].heading);
     expect(html).toContain(confirmationLabels[locale].emergencyNote);
-    expect(html).toContain(layoutLabels[locale].hoursHeading);
+    expect(html).toContain(layoutLabels[locale].website);
     expect(html).toContain(`/${locale}/schedule`);
     expect(subject).toContain(confirmationLabels[locale].heading);
     expect(text).toContain(confirmationLabels[locale].emergencyNote);
@@ -45,10 +45,10 @@ describe("inquiry confirmation email", () => {
   it("uses Spanish copy throughout the Spanish email, including the footer", async () => {
     const { html, text } = await confirmation("es");
     expect(html).toContain("Recibimos su mensaje");
-    expect(html).toContain("Lunes");
+    expect(html).toContain("Lun · Mié · Vie");
     expect(html).toContain("Solo con cita");
     expect(html).not.toContain("We received your message");
-    expect(html).not.toContain("Office hours");
+    expect(html).not.toContain("Office Hours");
     expect(text).toContain("Teléfono:");
   });
 
@@ -92,28 +92,21 @@ describe("inquiry owner notification email", () => {
 });
 
 describe("cross-client support", () => {
-  it("declares light and dark support and ships a dark palette", async () => {
+  it("stays light in dark mode instead of shipping a dark theme", async () => {
     const { html } = await confirmation("en");
-    expect(html).toContain('name="color-scheme" content="light dark"');
-    expect(html).toContain("@media (prefers-color-scheme: dark)");
-    expect(html).toContain("[data-ogsc] .em-text");
+    expect(html).toContain('name="color-scheme" content="light only"');
+    expect(html).not.toContain("prefers-color-scheme");
+    expect(html).not.toContain("data-ogsc");
   });
 
-  it("keeps responsive and dark-mode rules in separate style blocks (Gmail)", async () => {
+  it("keeps the responsive rules in their own style block (Gmail)", async () => {
     const { html } = await confirmation("en");
     const blocks = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(
       (m) => m[1] ?? "",
     );
     const responsive = blocks.find((b) => b.includes("max-width:520px"));
     expect(responsive).toBeDefined();
-    expect(responsive).not.toContain("prefers-color-scheme");
-    expect(responsive).not.toContain("data-ogsc");
-  });
-
-  it("hides the dark logo by default, including in Outlook for Windows", async () => {
-    const { html } = await confirmation("en");
-    expect(html).toMatch(/class="em-logo-dark"[^>]*display:none/);
-    expect(html).toMatch(/class="em-logo-dark"[^>]*mso-hide:all/);
+    expect(blocks.filter((b) => b.includes("max-width:520px"))).toHaveLength(1);
   });
 
   it("fixes the width for Outlook for Windows", async () => {
@@ -124,7 +117,30 @@ describe("cross-client support", () => {
   });
 });
 
-describe("email logo sources", () => {
+describe("email footer", () => {
+  it("groups the hours like the site footer", async () => {
+    const en = (await confirmation("en")).html;
+    expect(en).toContain("Mon · Wed · Fri");
+    expect(en).toContain("Tue · Thu · Sat");
+    expect(en).toContain("Sunday");
+    const es = (await confirmation("es")).html;
+    expect(es).toContain("Lun · Mié · Vie");
+    expect(es).toContain("Mar · Jue · Sáb");
+    expect(es).toContain("Domingo");
+  });
+
+  it("shows the address, phone, fax, and footer links", async () => {
+    // React separates adjacent text nodes with <!-- --> markers.
+    const html = (await confirmation("es")).html.replaceAll("<!-- -->", "");
+    expect(html).toContain("118 Westfield Avenue, Suites 3 &amp; 4");
+    expect(html).toContain('href="tel:+19084979440"');
+    expect(html).toContain("Fax (908) 497-9442");
+    expect(html).toContain("Cómo llegar");
+    expect(html).toContain("/es/schedule");
+  });
+});
+
+describe("email image sources", () => {
   it("treats only https, non-local origins as public", () => {
     expect(isPublicOrigin(PUBLIC)).toBe(true);
     expect(isPublicOrigin("http://example.com")).toBe(false);
@@ -133,28 +149,19 @@ describe("email logo sources", () => {
   });
 
   it("uses the hosted PNGs on a public origin", async () => {
-    const { logo, attachments } = emailLogoSources(PUBLIC);
-    expect(logo.light).toBe(`${PUBLIC}/brand/clark-spine-email-logo.png`);
-    expect(logo.dark).toBe(`${PUBLIC}/brand/clark-spine-email-logo-dark.png`);
+    const { images, attachments } = emailImageSources(PUBLIC);
+    expect(images.logo).toBe(`${PUBLIC}/brand/clark-spine-email-logo.png`);
     expect(attachments).toBeUndefined();
-    expect((await confirmation("en", PUBLIC)).html).toContain(logo.light);
+    expect((await confirmation("en", PUBLIC)).html).toContain(images.logo);
   });
 
-  it("attaches both logos inline when the origin is not public", async () => {
-    const { logo, attachments } = emailLogoSources(LOCAL);
-    expect(logo).toEqual({
-      light: "cid:clark-spine-logo-light",
-      dark: "cid:clark-spine-logo-dark",
-    });
-    expect(attachments?.map((a) => a.contentId)).toEqual([
-      "clark-spine-logo-light",
-      "clark-spine-logo-dark",
-    ]);
+  it("attaches the logo inline when the origin is not public", async () => {
+    const { images, attachments } = emailImageSources(LOCAL);
+    expect(images.logo).toBe("cid:clark-spine-logo");
+    expect(attachments?.map((a) => a.contentId)).toEqual(["clark-spine-logo"]);
     for (const a of attachments ?? []) {
       expect(a.content.subarray(1, 4).toString()).toBe("PNG");
     }
-    const rendered = await confirmation("en");
-    expect(rendered.html).toContain('src="cid:clark-spine-logo-light"');
-    expect(rendered.attachments).toHaveLength(2);
+    expect((await confirmation("en")).attachments).toHaveLength(1);
   });
 });

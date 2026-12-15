@@ -4,8 +4,8 @@ import { formattedAddress, practice } from "@/data/practice";
 import type { Locale } from "@/i18n/locales";
 import { formatUsPhone } from "@/lib/utils";
 
-import { emailLogos } from "./assets/logo";
-import { type LogoSources, siteLink } from "./components/EmailLayout";
+import { type EmailImageKey, emailImages } from "./assets/images";
+import { type EmailImageSources, siteLink } from "./components/EmailLayout";
 import { confirmationLabels, fill, layoutLabels, ownerLabels } from "./copy";
 import { InquiryConfirmation } from "./InquiryConfirmation";
 import { InquiryOwnerNotification } from "./InquiryOwnerNotification";
@@ -54,30 +54,32 @@ export function isPublicOrigin(origin: string): boolean {
 }
 
 /**
- * Header logo sources. A public https origin serves the PNGs from `public/`;
- * otherwise (local development) they travel inline as CID attachments, because
- * providers cannot fetch `localhost` and Gmail blocks `data:` URIs.
+ * Email image sources (header logo, footer icon chips). A public https origin
+ * serves the PNGs from `public/brand/`; otherwise (local development) they
+ * travel inline as CID attachments, because providers cannot fetch
+ * `localhost` and Gmail blocks `data:` URIs.
  */
-export function emailLogoSources(origin: string): {
-  logo: LogoSources;
+export function emailImageSources(origin: string): {
+  images: EmailImageSources;
   attachments?: InlineAttachment[];
 } {
+  const keys = Object.keys(emailImages) as EmailImageKey[];
   if (isPublicOrigin(origin)) {
     return {
-      logo: {
-        light: `${origin}${emailLogos.light.path}`,
-        dark: `${origin}${emailLogos.dark.path}`,
-      },
+      images: Object.fromEntries(
+        keys.map((key) => [key, `${origin}${emailImages[key].path}`]),
+      ) as EmailImageSources,
     };
   }
-  const attachment = (variant: keyof typeof emailLogos): InlineAttachment => ({
-    filename: `clark-spine-logo-${variant}.png`,
-    content: Buffer.from(emailLogos[variant].base64, "base64"),
-    contentId: `clark-spine-logo-${variant}`,
-  });
   return {
-    logo: { light: "cid:clark-spine-logo-light", dark: "cid:clark-spine-logo-dark" },
-    attachments: [attachment("light"), attachment("dark")],
+    images: Object.fromEntries(
+      keys.map((key) => [key, `cid:clark-spine-${key}`]),
+    ) as EmailImageSources,
+    attachments: keys.map((key) => ({
+      filename: emailImages[key].path.split("/").pop() ?? `${key}.png`,
+      content: Buffer.from(emailImages[key].base64, "base64"),
+      contentId: `clark-spine-${key}`,
+    })),
   };
 }
 
@@ -107,7 +109,7 @@ export async function renderOwnerEmail({
   origin: string;
 }): Promise<RenderedEmail> {
   const labels = ownerLabels[OWNER_LOCALE];
-  const { logo, attachments } = emailLogoSources(origin);
+  const { images, attachments } = emailImageSources(origin);
   const html = await render(
     <InquiryOwnerNotification
       locale={OWNER_LOCALE}
@@ -115,7 +117,7 @@ export async function renderOwnerEmail({
       labels={labels}
       data={data}
       requestId={requestId}
-      logo={logo}
+      images={images}
     />,
   );
   return {
@@ -150,9 +152,9 @@ export async function renderConfirmationEmail({
   origin: string;
 }): Promise<RenderedEmail> {
   const labels = confirmationLabels[locale];
-  const { logo, attachments } = emailLogoSources(origin);
+  const { images, attachments } = emailImageSources(origin);
   const html = await render(
-    <InquiryConfirmation locale={locale} labels={labels} data={data} logo={logo} />,
+    <InquiryConfirmation locale={locale} labels={labels} data={data} images={images} />,
   );
   return {
     subject: `${labels.heading} — ${practice.name}`,
