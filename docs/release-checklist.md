@@ -15,7 +15,10 @@ live in `UNVERIFIED.md`.
       `/en/contact` and `/es/contact` that should accept messages.
 - [ ] Email (`RESEND_API_KEY`, `INQUIRY_FROM_EMAIL`, `INQUIRY_OWNER_EMAIL`)
       and rate limiting (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)
-      set; send one real test message and confirm office receipt.
+      set; send one real test message and confirm office receipt. During
+      testing `INQUIRY_OWNER_EMAIL` points at the developer inbox
+      (`admin@sisa.dev`); switch it to the practice's address
+      (`garabochiro@gmail.com`, `UNVERIFIED.md` §1) and redeploy before launch.
 - [ ] Practice approves the Privacy Policy wording and effective date
       (`UNVERIFIED.md` §3) — release blocker.
 - [ ] Clinician signs off concussion and treatment-length wording

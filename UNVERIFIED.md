@@ -13,7 +13,14 @@ The following items remain open:
 
 No public inbox address is displayed; `practice.email` stays `null` until the
 practice supplies one. The general Contact form (Contact page) delivers
-server-side to `INQUIRY_OWNER_EMAIL`; confirm that inbox is monitored. The
+server-side to `INQUIRY_OWNER_EMAIL`.
+
+**Recipient (Dec 2026):** Dr. Garabo asked for Contact form messages to go to
+`garabochiro@gmail.com`. During testing and confirmation-email design,
+`INQUIRY_OWNER_EMAIL` is set to the developer inbox (`admin@sisa.dev`); switch
+it to `garabochiro@gmail.com` before launch (see `docs/release-checklist.md`)
+and send one test message the office confirms. That address is a delivery
+target only; it is not published on the site. The
 former forms-submission address was removed with the document workflow; it is
 not used for Aloha submissions.
 
@@ -110,14 +117,17 @@ not confirmed with the provider:
 - The scheduler configuration's confirmation text reads "Your appointment is
   scheduled…". Site copy does not promise instant confirmation or availability.
 - The Aloha scheduler info card lists Mon/Wed/Fri 8:30 AM–1:00 PM and
-  3:00–6:00 PM; the site shows 8:30 AM–6:00 PM. Reconcile with the practice.
+  3:00–6:00 PM. **Resolved (Dec 2026):** the practice confirmed the 1:00–3:00
+  PM lunch closure, and the site now shows the same split hours.
 - Widgets rendered on `http://localhost` without domain allow-listing; confirm
   with the provider that the production and preview domains need no setup.
 - Aloha CAPTCHA is disabled in the embed configuration; enabling it would need a
   CSP review (see `SECURITY.md`).
 
-Still open: Spanish-language embeds (or a provider setting) if the practice wants
-Spanish widgets; the intake form's specific contents and acknowledgments are the
+Still open: **the practice wants Spanish versions** of the scheduler, patient
+forms, and chat (confirmed Dec 2026). A request to Aloha for Spanish embeds
+(or a per-embed language setting) is pending; until then the Spanish pages keep
+their "this tool is in English" notes and phone fallback; the intake form's specific contents and acknowledgments are the
 provider's and the practice's responsibility and are not described on the site.
 
 ## 7. About page claims — practice-supplied, pending written sign-off
@@ -161,20 +171,23 @@ is asserted anywhere on the page or in its structured data.
 ## 8. Insurance list — practice-supplied (Dec 2026)
 
 The Patient Center plans list now matches the carrier list Dr. Garabo supplied:
-**Medicare, UnitedHealthcare, Horizon BC/BS NJ / OMNIA, and Hackensack Meridian
-(HMH) Inner Circle**. Still to confirm:
+**Medicare, UnitedHealthcare, Horizon BC/BS NJ / OMNIA, Hackensack Meridian
+(HMH) Inner Circle, Aetna, and Aetna Medicare**. Aetna and Aetna Medicare were
+added in Dr. Garabo's second round of feedback (Dec 2026), in answer to which
+plans besides Inner Circle are accepted. Still to confirm:
 
 - **UnitedHealthcare** participation terminology (network, plan types).
   Tracked as `verified: false` in `src/data/insurance.ts`.
 - **Horizon OMNIA** — that the existing "Tier 1 Provider" note applies to the
   OMNIA plans as listed.
-- **HMH hospital plans** — the practice's note says to check with Gail which
-  Hackensack Meridian hospital plans are accepted. Nothing beyond "Inner
-  Circle" is published until then.
+- **Aetna / Aetna Medicare** plan types (commercial network, which Medicare
+  Advantage plans). Both are listed by carrier name only and tracked as
+  `verified: false` in `src/data/insurance.ts`.
 
-**Archived (removed from the site, kept for restoration):** Aetna and "Most
-Major Insurance Plans". Both live in `archivedInsuranceEntries` in
-`src/data/insurance.ts` with their EN/ES names and restore steps.
+**Archived (removed from the site, kept for restoration):** "Most Major
+Insurance Plans", in `archivedInsuranceEntries` in `src/data/insurance.ts` with
+its EN/ES names and restore steps. (Aetna was archived earlier and is now
+live again.)
 
 ## 9. Doctor-supplied content additions (Dec 2026) — pending sign-off
 
@@ -184,9 +197,11 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
   qualified; mini-fellowship in neuroradiology; expert witness and courtroom
   experience. Presented as training and experience, not as a board or
   specialty certification, and not added to the Person structured data.
-- **"Hospital"** — the feedback lists "MRI Qualified/Hospital/Mini Fellowship
-  in Neuroradiology". The meaning of "Hospital" (privileges? hospital-based
-  training?) is unconfirmed, so it is **not** published yet.
+- **"Hospital Qualified"** — Dr. Garabo confirmed the wording (Dec 2026). It
+  now appears in the About bio, the "Advanced clinical training" card (no
+  sub-label, since its scope was not described), and the Services credentials
+  note. Spanish renders it as "calificación hospitalaria (Hospital
+  Qualified)". Not added to the Person structured data.
 - **New conditions** (Services and Auto Accident Care): orthopedic injuries
   (knees, shoulders, arms, hands, feet), concussion (mTBI/TBI), and anxiety.
   Anxiety is deliberately worded as a symptom taken into account with referral
@@ -197,7 +212,9 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
   says "we" because the practice has one provider.
 - **Office hours**: Tuesday, Thursday, and Saturday are shown as "By
   appointment only" (no set times, so they are omitted from the LocalBusiness
-  `openingHoursSpecification`). Mon/Wed/Fri hours are unchanged.
+  `openingHoursSpecification`). Mon/Wed/Fri are 8:30 AM–1:00 PM and
+  3:00–6:00 PM (lunch closure confirmed Dec 2026), published as two
+  opening-hours entries per day.
 
 ## 10. Audit content changes (Dec 2026) — pending clinician sign-off
 
@@ -217,3 +234,13 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
   attorney/insurer procedures. Staff could confirm: which accident documents
   (claim number, adjuster/attorney contact, police report) to bring; whether
   the office bills auto insurers directly.
+
+## 11. New treatments (Dec 2026) — pending wording sign-off
+
+Added to Services → "Treatments & therapies" at Dr. Garabo's request:
+therapeutic ultrasound, electrical muscle stimulation ("muscle stim"), and
+therapeutic exercise / rehab programs. The names came from the practice; the
+one-paragraph descriptions (EN/ES) were written for the site and describe the
+modality only, with no outcome claims. Confirm the descriptions, and that each
+is offered as described (for example, that exercise programs include home
+programs).
