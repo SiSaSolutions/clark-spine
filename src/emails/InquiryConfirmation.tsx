@@ -4,7 +4,7 @@ import { practice } from "@/data/practice";
 import type { Locale } from "@/i18n/locales";
 
 import { EmailLayout, type EmailImageSources, siteLink } from "./components/EmailLayout";
-import { button, card, color, font, text } from "./components/theme";
+import { button, color, font, text } from "./components/theme";
 import { fill } from "./copy";
 
 export interface ConfirmationProps {
@@ -16,7 +16,6 @@ export interface ConfirmationProps {
     greeting: string;
     body1: string;
     body2: string;
-    yourMessage: string;
     soonerHeading: string;
     soonerBody: string;
     callCta: string;
@@ -25,10 +24,6 @@ export interface ConfirmationProps {
     practiceName: string;
     emergencyNote: string;
   };
-  data: {
-    firstName: string;
-    message: string;
-  };
   /** Hosted image URLs, or `cid:` references when the site origin is not public. */
   images: EmailImageSources;
 }
@@ -36,10 +31,10 @@ export interface ConfirmationProps {
 /**
  * Sender-facing confirmation that their contact-form message was received. Sets clear,
  * non-clinical expectations and repeats the emergency guidance. Does not imply a
- * doctor–patient relationship. All user-provided values render as React text
- * nodes (auto-escaped).
+ * doctor–patient relationship. Contains NO submitted content (see
+ * `renderConfirmationEmail`): the recipient address is unverified.
  */
-export function InquiryConfirmation({ locale, labels, data, images }: ConfirmationProps) {
+export function InquiryConfirmation({ locale, labels, images }: ConfirmationProps) {
   return (
     <EmailLayout
       locale={locale}
@@ -48,15 +43,8 @@ export function InquiryConfirmation({ locale, labels, data, images }: Confirmati
       heading={labels.heading}
       images={images}
     >
-      <Text style={text.p}>
-        {labels.greeting} {data.firstName},
-      </Text>
+      <Text style={text.p}>{labels.greeting},</Text>
       <Text style={text.p}>{labels.body1}</Text>
-
-      <Section style={card}>
-        <Text style={text.cardLabel}>{labels.yourMessage}</Text>
-        <Text style={message}>{data.message}</Text>
-      </Section>
 
       <Text style={h2}>{labels.soonerHeading}</Text>
       <Text style={text.p}>{labels.soonerBody}</Text>
@@ -91,18 +79,6 @@ export function InquiryConfirmation({ locale, labels, data, images }: Confirmati
     </EmailLayout>
   );
 }
-
-const message = {
-  color: color.ink,
-  fontFamily: font.sans,
-  fontSize: "15px",
-  lineHeight: "24px",
-  margin: "0",
-  whiteSpace: "pre-wrap" as const,
-  // Long unbroken tokens (claim numbers, URLs) must wrap, not widen the email.
-  overflowWrap: "anywhere" as const,
-  wordBreak: "break-word" as const,
-};
 
 const h2 = {
   color: color.brand900,

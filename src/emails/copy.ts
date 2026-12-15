@@ -83,10 +83,9 @@ export const confirmationLabels: Record<Locale, ConfirmationLabels> = {
     heading: "We received your message",
     greeting: "Hello",
     body1:
-      "Thank you for contacting Clark Spine and Pain Relief. This email confirms we received your message; our team will be in touch to follow up.",
+      "Thank you for contacting Clark Spine and Pain Relief. This email confirms we received a message sent from our website with this email address; our team will be in touch to follow up. If you did not contact us, you can ignore this email.",
     body2:
       "This message is a confirmation only and does not establish a doctor–patient relationship.",
-    yourMessage: "Your message",
     soonerHeading: "Need to reach us sooner?",
     soonerBody:
       "Call the office during business hours, or schedule an appointment online.",
@@ -103,10 +102,9 @@ export const confirmationLabels: Record<Locale, ConfirmationLabels> = {
     heading: "Recibimos su mensaje",
     greeting: "Hola",
     body1:
-      "Gracias por comunicarse con Clark Spine and Pain Relief. Este correo confirma que recibimos su mensaje; nuestro equipo se comunicará con usted para dar seguimiento.",
+      "Gracias por comunicarse con Clark Spine and Pain Relief. Este correo confirma que recibimos un mensaje enviado desde nuestro sitio web con esta dirección de correo; nuestro equipo se comunicará con usted para dar seguimiento. Si usted no se comunicó con nosotros, puede ignorar este correo.",
     body2:
       "Este mensaje es solo una confirmación y no establece una relación médico–paciente.",
-    yourMessage: "Su mensaje",
     soonerHeading: "¿Necesita comunicarse antes?",
     soonerBody: "Llame a la oficina en horario de atención o programe una cita en línea.",
     callCta: "Llamar al {phone}",

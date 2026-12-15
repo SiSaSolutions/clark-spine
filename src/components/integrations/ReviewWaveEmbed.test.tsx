@@ -143,3 +143,16 @@ describe("ReviewWaveEmbed", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 });
+
+describe("ReviewWaveEmbed — disabled (non-production default)", () => {
+  it("never loads the vendor script and shows the phone alternative", () => {
+    render(
+      <ReviewWaveEmbed widget="intake" nonce="abc123" labels={labels} enabled={false} />,
+    );
+    expect(document.querySelector('script[src*="reviewwave"]')).toBeNull();
+    const note = screen.getByTestId("embed-disabled");
+    expect(note).toHaveAttribute("role", "note");
+    expect(note.querySelector('a[href^="tel:"]')).not.toBeNull();
+    expect(document.querySelector('[data-embed="intake"]')).toHaveAttribute("hidden");
+  });
+});

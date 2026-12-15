@@ -896,11 +896,15 @@ const en = {
         server: "Something went wrong on our end. Please try again or call us.",
         network:
           "We couldn’t reach the server. Please check your connection and try again.",
+        unavailable:
+          "Online messages are temporarily unavailable. Please try again later, or call the office at {phone}.",
+        inProgress:
+          "Your message is already being sent. Please wait a moment before trying again.",
       },
     },
     success: {
-      title: "Thank you — your message was sent",
-      body: "Our team will follow up with you. A confirmation email is on its way.",
+      title: "Thank you — your message was submitted",
+      body: "Our team will follow up with you. You may also receive a confirmation email.",
       sendAnother: "Send another message",
     },
   },

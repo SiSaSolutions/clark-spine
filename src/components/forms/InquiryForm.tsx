@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmergencyNotice } from "@/components/ui/EmergencyNotice";
 import { resolveFieldMessage } from "@/lib/inquiry-errors";
-import { inquirySchema } from "@/lib/schemas/inquiry";
+import { inquirySchema, TURNSTILE_ACTION } from "@/lib/schemas/inquiry";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,10 @@ const TURNSTILE_SRC =
 
 /**
  * General contact form on the Contact page. Posts to `/api/inquiry`, which
- * enforces every control server-side (content type, size cap, rate limit,
- * honeypot, schema, Turnstile, generic errors, no-store). On success it shows
+ * enforces every control server-side (content type, same-origin, size cap,
+ * rate limits, honeypot, schema, Turnstile bound to this action, duplicate
+ * suppression, generic errors, no-store). Entered values are kept after any
+ * recoverable failure and cleared only after the server accepts the message. On success it shows
  * an inline confirmation instead of navigating, so no success URL exists that
  * could be bookmarked or revisited.
  *
@@ -81,6 +83,7 @@ export function InquiryForm({
       return;
     widgetIdRef.current = window.turnstile.render(widgetRef.current, {
       sitekey: siteKey,
+      action: TURNSTILE_ACTION,
       language: locale,
       theme: "auto",
       callback: (t) => {
@@ -221,6 +224,12 @@ export function InquiryForm({
       } else if (result.error === "verification_unavailable") {
         setFormError(withPhone(messages.verificationUnavailable));
         focusSummary();
+      } else if (result.error === "unavailable") {
+        setFormError(withPhone(messages.unavailable));
+        focusSummary();
+      } else if (result.error === "in_progress") {
+        setFormError(messages.inProgress);
+        focusSummary();
       } else if (result.error === "captcha") {
         setFormError(messages.captcha);
         focusSummary();
@@ -249,7 +258,12 @@ export function InquiryForm({
     return (
       <>
         <EmergencyNotice message={copy.emergencyNotice} compact className="mb-6" />
-        <div role="note" className="border-line bg-surface-subtle rounded-lg border p-6">
+        <div
+          role="note"
+          // Stable marker for the read-only production health check.
+          data-contact-form="unavailable"
+          className="border-line bg-surface-subtle rounded-lg border p-6"
+        >
           <h3 className="text-xl">{form.unavailableTitle}</h3>
           <p className="text-ink-soft mt-2">{withPhone(form.unavailableBody)}</p>
         </div>
@@ -284,7 +298,14 @@ export function InquiryForm({
       ) : null}
 
       {/* Kept mounted (hidden) after success so the Turnstile widget survives. */}
-      <form noValidate onSubmit={onSubmit} aria-busy={submitting} hidden={sent}>
+      <form
+        noValidate
+        onSubmit={onSubmit}
+        aria-busy={submitting}
+        hidden={sent}
+        // Stable marker for the read-only production health check.
+        data-contact-form="ready"
+      >
         {/* Form-level error summary (live region). */}
         <div
           ref={summaryRef}

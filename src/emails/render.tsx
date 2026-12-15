@@ -142,30 +142,31 @@ export async function renderOwnerEmail({
   };
 }
 
+/**
+ * The visitor confirmation is a fixed template per locale: it carries no
+ * submitted content (no name, no message). The address it goes to is
+ * syntactically valid but unverified, so echoing input would let anyone relay
+ * text of their choosing — or someone's sensitive details — to any inbox.
+ */
 export async function renderConfirmationEmail({
-  data,
   locale,
   origin,
 }: {
-  data: Pick<InquiryEmailData, "firstName" | "message">;
   locale: Locale;
   origin: string;
 }): Promise<RenderedEmail> {
   const labels = confirmationLabels[locale];
   const { images, attachments } = emailImageSources(origin);
   const html = await render(
-    <InquiryConfirmation locale={locale} labels={labels} data={data} images={images} />,
+    <InquiryConfirmation locale={locale} labels={labels} images={images} />,
   );
   return {
     subject: `${labels.heading} — ${practice.name}`,
     html: withOutlookWidth(html),
     text: [
-      `${labels.greeting} ${data.firstName},`,
+      `${labels.greeting},`,
       "",
       labels.body1,
-      "",
-      `${labels.yourMessage}:`,
-      data.message,
       "",
       labels.soonerHeading,
       labels.soonerBody,

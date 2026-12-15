@@ -25,7 +25,7 @@ const LOCAL = "http://localhost:3000";
 const PUBLIC = "https://clark-spine.vercel.app";
 
 const confirmation = (locale: Locale, origin = LOCAL) =>
-  renderConfirmationEmail({ data, locale, origin });
+  renderConfirmationEmail({ locale, origin });
 
 const owner = (submittedLocale: Locale, origin = LOCAL) =>
   renderOwnerEmail({ data, submittedLocale, requestId: "req-123", origin });
@@ -58,10 +58,15 @@ describe("inquiry confirmation email", () => {
     expect(html).toContain("3:00 PM – 6:00 PM");
   });
 
-  it("escapes the visitor's message", async () => {
-    const { html } = await confirmation("en");
-    expect(html).not.toContain("<script>alert(1)</script>");
-    expect(html).toContain("&lt;script&gt;");
+  it("contains no submitted content (the recipient address is unverified)", async () => {
+    for (const locale of ["en", "es"] as const) {
+      const { html, text, subject } = await confirmation(locale);
+      for (const value of [data.firstName, data.lastName, data.message, "Line one"]) {
+        expect(html).not.toContain(value);
+        expect(text).not.toContain(value);
+        expect(subject).not.toContain(value);
+      }
+    }
   });
 });
 
