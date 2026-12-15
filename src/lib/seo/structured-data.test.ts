@@ -60,3 +60,22 @@ describe("localBusinessJsonLd", () => {
     }
   });
 });
+
+describe("localBusinessJsonLd opening hours", () => {
+  const hours = localBusinessJsonLd("en").openingHoursSpecification;
+
+  it("lists each open period separately so the lunch closure is represented", () => {
+    const monday = hours.filter((h) => h.dayOfWeek === "https://schema.org/Monday");
+    expect(monday.map((h) => [h.opens, h.closes])).toEqual([
+      ["08:30", "13:00"],
+      ["15:00", "18:00"],
+    ]);
+  });
+
+  it("omits by-appointment and closed days, which have no set times", () => {
+    const days = new Set(
+      hours.map((h) => h.dayOfWeek.replace("https://schema.org/", "")),
+    );
+    expect([...days]).toEqual(["Monday", "Wednesday", "Friday"]);
+  });
+});

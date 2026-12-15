@@ -189,17 +189,26 @@ describe("office hours", () => {
     );
     expect(byAppointment.map((h) => h.day)).toEqual(["tuesday", "thursday", "saturday"]);
     for (const h of byAppointment) {
-      expect(h.opens).toBeNull();
-      expect(h.closes).toBeNull();
+      expect(h.periods).toEqual([]);
     }
   });
 
-  it("keeps the Monday, Wednesday, and Friday hours unchanged", () => {
-    const open = practice.hours.filter((h) => h.opens);
-    expect(open.map((h) => [h.day, h.opens, h.closes])).toEqual([
-      ["monday", "08:30", "18:00"],
-      ["wednesday", "08:30", "18:00"],
-      ["friday", "08:30", "18:00"],
-    ]);
+  it("closes Monday, Wednesday, and Friday for lunch from 1:00 to 3:00 PM", () => {
+    const open = practice.hours.filter((h) => h.periods.length > 0);
+    expect(open.map((h) => [h.day, h.periods.map((p) => [p.opens, p.closes])])).toEqual(
+      ["monday", "wednesday", "friday"].map((day) => [
+        day,
+        [
+          ["08:30", "13:00"],
+          ["15:00", "18:00"],
+        ],
+      ]),
+    );
+  });
+
+  it("leaves Sunday closed", () => {
+    const sunday = practice.hours.find((h) => h.day === "sunday");
+    expect(sunday?.periods).toEqual([]);
+    expect(sunday && "byAppointment" in sunday).toBe(false);
   });
 });

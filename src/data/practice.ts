@@ -6,20 +6,29 @@
  * and LocalBusiness structured data so there is exactly one place to update.
  */
 
+/** One continuous block of open time within a day. */
+export interface OpeningPeriod {
+  /** 24h "HH:MM". */
+  opens: string;
+  closes: string;
+  /** Human-readable range shown in the UI. */
+  display: string;
+}
+
 export interface OpeningHours {
   /** Day index, 0 = Monday … 6 = Sunday (matches dictionary `footer.days`). */
   day: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
   /** Schema.org day name for structured data. */
   schemaDay:
     "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
-  /** 24h "HH:MM" open/close, or null when closed. */
-  opens: string | null;
-  closes: string | null;
-  /** Human-readable range shown in the UI, or null when closed. */
-  display: string | null;
+  /**
+   * Set open periods in display order; several when the office closes midday
+   * (e.g. a lunch break). Empty when the day has no set hours.
+   */
+  periods: readonly OpeningPeriod[];
   /**
    * True on days the office has no set hours but sees patients by appointment
-   * only. Such days carry no times, so they are omitted from structured data.
+   * only. Such days carry no periods, so they are omitted from structured data.
    */
   byAppointment?: boolean;
 }
@@ -71,53 +80,39 @@ export const practice = {
 
   establishedYear: 1991,
 
+  /**
+   * Mon/Wed/Fri close for lunch 1:00–3:00 PM (confirmed by Dr. Garabo, Dec
+   * 2026; matches the Aloha scheduler).
+   */
   hours: [
     {
       day: "monday",
       schemaDay: "Monday",
-      opens: "08:30",
-      closes: "18:00",
-      display: "8:30 AM – 6:00 PM",
+      periods: [
+        { opens: "08:30", closes: "13:00", display: "8:30 AM – 1:00 PM" },
+        { opens: "15:00", closes: "18:00", display: "3:00 PM – 6:00 PM" },
+      ],
     },
-    {
-      day: "tuesday",
-      schemaDay: "Tuesday",
-      opens: null,
-      closes: null,
-      display: null,
-      byAppointment: true,
-    },
+    { day: "tuesday", schemaDay: "Tuesday", periods: [], byAppointment: true },
     {
       day: "wednesday",
       schemaDay: "Wednesday",
-      opens: "08:30",
-      closes: "18:00",
-      display: "8:30 AM – 6:00 PM",
+      periods: [
+        { opens: "08:30", closes: "13:00", display: "8:30 AM – 1:00 PM" },
+        { opens: "15:00", closes: "18:00", display: "3:00 PM – 6:00 PM" },
+      ],
     },
-    {
-      day: "thursday",
-      schemaDay: "Thursday",
-      opens: null,
-      closes: null,
-      display: null,
-      byAppointment: true,
-    },
+    { day: "thursday", schemaDay: "Thursday", periods: [], byAppointment: true },
     {
       day: "friday",
       schemaDay: "Friday",
-      opens: "08:30",
-      closes: "18:00",
-      display: "8:30 AM – 6:00 PM",
+      periods: [
+        { opens: "08:30", closes: "13:00", display: "8:30 AM – 1:00 PM" },
+        { opens: "15:00", closes: "18:00", display: "3:00 PM – 6:00 PM" },
+      ],
     },
-    {
-      day: "saturday",
-      schemaDay: "Saturday",
-      opens: null,
-      closes: null,
-      display: null,
-      byAppointment: true,
-    },
-    { day: "sunday", schemaDay: "Sunday", opens: null, closes: null, display: null },
+    { day: "saturday", schemaDay: "Saturday", periods: [], byAppointment: true },
+    { day: "sunday", schemaDay: "Sunday", periods: [] },
   ] satisfies OpeningHours[],
 } as const;
 

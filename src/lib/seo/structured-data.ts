@@ -24,14 +24,15 @@ function absolute(path: string): string {
  * have no verified data for them. One `@id` across locales: the same entity.
  */
 export function localBusinessJsonLd(locale: Locale) {
-  const openingHours = practice.hours
-    .filter((h) => h.opens && h.closes)
-    .map((h) => ({
+  // One specification per open period, so a midday closure is represented.
+  const openingHours = practice.hours.flatMap((h) =>
+    h.periods.map((p) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: `https://schema.org/${h.schemaDay}`,
-      opens: h.opens,
-      closes: h.closes,
-    }));
+      opens: p.opens,
+      closes: p.closes,
+    })),
+  );
 
   return {
     "@context": "https://schema.org",
