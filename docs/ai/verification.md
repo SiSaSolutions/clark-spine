@@ -8,6 +8,7 @@ The single authority for which checks to run. Pick by scope **and** risk; a smal
 - `npm run typecheck` — project `tsc --noEmit`. Never substitute a single-file compile that ignores `tsconfig.json`.
 - `npm test` — full Vitest suite. Focused: `npm test -- src/components/integrations/ReviewWaveEmbed.test.tsx`.
 - `npm run check:i18n` — dictionary gate (not `src/emails/copy.ts`).
+- `npm run email:qa` — email screenshot matrix (clients × widths × light/dark); run after any `src/emails/` change. Real-inbox checks: `docs/email-qa.md`.
 - `npm run build` — runs `check:i18n`, then `next build` (with its lint/type checks; do not disable them). Font downloads may need network.
 
 **Full gate** (defined once here): `npm run lint && npm run typecheck && npm test && npm run build`. Skip a standalone `check:i18n` when this build runs on the same input.
