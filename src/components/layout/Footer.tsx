@@ -51,9 +51,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </nav>
         </div>
 
-        {/* Contact strip: phone · address · hours */}
-        <div className="mt-6 grid rounded-lg border border-white/10 text-sm md:grid-cols-2 lg:grid-cols-[auto_auto_1fr]">
-          <div className="flex min-w-0 gap-3 p-4 lg:px-5">
+        {/* Contact row: phone · address · hours, between hairlines with thin
+            column dividers (like the home page stats band), no box. */}
+        <div className="mt-6 grid border-y border-white/10 text-sm md:grid-cols-2 lg:grid-cols-[auto_auto_1fr]">
+          <div className="flex min-w-0 gap-3 py-4 md:pr-6">
             <Phone aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <p>
               <a
@@ -69,7 +70,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 md:border-t-0 md:border-l lg:px-5">
+          <div className="flex min-w-0 gap-3 border-t border-white/10 py-4 md:border-t-0 md:border-l md:px-6">
             <MapPin
               aria-hidden="true"
               className="text-brand-300 mt-0.5 size-4 shrink-0"
@@ -93,7 +94,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </p>
           </div>
 
-          <div className="flex min-w-0 gap-3 border-t border-white/10 p-4 md:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:px-5">
+          <div className="flex min-w-0 gap-3 border-t border-white/10 py-4 md:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:pl-6">
             <Clock aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
               <h2 className="sr-only">{dict.footer.hoursHeading}</h2>
@@ -128,7 +129,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
         {/* Bottom clearance so the last lines can scroll above the fixed
             vendor chat launcher (bottom-right) instead of sitting under it. */}
-        <div className="border-brand-800 text-brand-200 mt-6 space-y-2 border-t pt-5 pb-20 text-xs">
+        <div className="text-brand-200 mt-5 space-y-2 pb-20 text-xs">
           <p>{dict.footer.disclaimer}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>
