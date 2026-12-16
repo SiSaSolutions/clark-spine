@@ -43,7 +43,7 @@ export function HomeHero({ locale, dict }: { locale: Locale; dict: Dictionary })
           <AnimateIn className="mx-auto flex max-w-4xl flex-col items-center text-center">
             <p className="border-brand-200/70 bg-brand-50 text-brand-700 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase">
               <span aria-hidden="true" className="relative flex size-2 shrink-0">
-                <span className="bg-success motion-safe:animate-[status-pulse_2.8s_ease-out_infinite] absolute inset-0 rounded-full opacity-0" />
+                <span className="bg-success absolute inset-0 rounded-full opacity-0 motion-safe:animate-[status-pulse_2.8s_ease-out_infinite]" />
                 <span className="bg-success relative size-2 rounded-full" />
               </span>
               {hero.eyebrow}

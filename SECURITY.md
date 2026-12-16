@@ -86,9 +86,9 @@ Aloha's loaders run in the parent document with full DOM access (no iframe); the
 
 - CI (`.github/workflows/ci.yml`, read-only token, no secrets) runs `npm run audit:gate`: any high/critical production advisory fails unless `scripts/security/audit-allowlist.json` has a reviewed entry with a reason and an expiry ≤ 180 days ahead. Expired entries fail too, so accepted risks return for review automatically. CI also prints the full report and verifies package signatures.
 - To accept an advisory: assess reachability, add an entry (id, package, reason, reviewed, expires), and summarize it below. Never `npm audit fix --force`.
-- Accepted as of 2026-12-15 (high ones are in the allow-list until 2027-03-15; re-check at each Next.js update):
+- Accepted as of 2026-12-15 (high ones are in the allow-list until 2027-03-15; re-check at each Next.js update — re-checked at `next@15.5.31`, which still bundles `postcss@8.4.31`):
   - `next/node_modules/postcss@8.4.31` and its `source-map-js` (GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849, GHSA-68fv-2mgg-jv7q): Next.js's bundled build-time CSS pipeline. Exploitation needs attacker-controlled CSS or source maps; the build processes only first-party CSS and nothing at runtime. The fix requires Next 16 (major).
-  - Dev-only: `vitest@3` (mocker/tinypool advisories, fixed in v4), `@react-email/preview-server` and its bundled `next@15.5.2`, `react-email`/`glob`, `@typescript-eslint` → `minimatch`. These run only on developer machines/CI against first-party code; the email preview server binds to localhost. Upgrade with the next tooling refresh.
+- Resolved 2026-12-15 (dependency refresh): `next` → 15.5.31; dev tooling `vitest` 3 → 5 (with `vite` 8 and `@vitejs/plugin-react` 6), `react-email` 4 → 6 with `@react-email/ui` replacing `@react-email/preview-server` (and its bundled `next@15.5.2`), clearing the dev-only vitest/tinypool, preview-server, `glob`, and `minimatch` advisories; semver-compatible runtime updates (`react` 19.3, `resend`, `@upstash/*`). `npm audit` now reports only the accepted `next`/`postcss` entry above.
 - Resolved 2026-12-15: `next` 15.5.20 → 15.5.29 (critical/high advisories incl. Image Optimizer RCE and cache poisoning), `zod` → 4.6.7, `sharp` → 0.35.6, `playwright` → 1.66.0, plus semver-compatible transitive fixes.
 
 ## Secrets and rotation

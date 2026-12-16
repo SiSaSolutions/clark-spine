@@ -47,7 +47,9 @@ describe("inquirySchema", () => {
 
   it("rejects phone numbers containing non-digit characters", () => {
     expect(fieldCode({ ...valid, phone: "90a5550123" }, "phone")).toBe("phone_invalid");
-    expect(fieldCode({ ...valid, phone: "(908) 555-0123" }, "phone")).toBe("phone_invalid");
+    expect(fieldCode({ ...valid, phone: "(908) 555-0123" }, "phone")).toBe(
+      "phone_invalid",
+    );
     expect(fieldCode({ ...valid, phone: "abcdefghij" }, "phone")).toBe("phone_invalid");
   });
 
