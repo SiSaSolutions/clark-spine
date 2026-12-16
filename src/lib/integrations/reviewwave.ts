@@ -37,7 +37,11 @@ export const REVIEWWAVE_CHAT_ID = "4be68c2c76cb8f";
  * to delay its greeting (Dec 2026), so the whole launcher is deferred here.
  */
 export const REVIEWWAVE_CHAT_DELAY_MS = 6000;
-export const REVIEWWAVE_CHAT_EARLY_LOAD_EVENTS = ["scroll", "pointerdown", "keydown"] as const;
+export const REVIEWWAVE_CHAT_EARLY_LOAD_EVENTS = [
+  "scroll",
+  "pointerdown",
+  "keydown",
+] as const;
 
 /**
  * Origins the parent page contacts for the embeds, by CSP directive. Each is a
