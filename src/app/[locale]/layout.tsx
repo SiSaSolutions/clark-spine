@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ReviewWaveChat } from "@/components/integrations/ReviewWaveChat";
+import { VercelInsights } from "@/components/integrations/VercelInsights";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -58,6 +59,7 @@ export default async function LocaleLayout({
   // script tags in production. It is also attached to the vendor chat loader.
   // (JSON-LD itself no longer needs the nonce.)
   const nonce = await getNonce();
+  const policy = deploymentPolicy();
 
   return (
     <html lang={localeHtmlLang[locale]} className={`${inter.variable} ${lora.variable}`}>
@@ -78,7 +80,10 @@ export default async function LocaleLayout({
         </div>
         {/* Live chat reaches the real practice account: production only by
             default (ALOHA_WIDGETS, src/lib/deployment.ts). */}
-        {deploymentPolicy().alohaWidgets ? <ReviewWaveChat nonce={nonce} /> : null}
+        {policy.alohaWidgets ? <ReviewWaveChat nonce={nonce} /> : null}
+        {/* Cookieless page-view and performance analytics: the /_vercel/
+            endpoints exist only on Vercel deployments. */}
+        {policy.onVercel ? <VercelInsights /> : null}
       </body>
     </html>
   );

@@ -40,6 +40,8 @@ Relief website and the controls implemented against the OWASP Top 10.
 | `connect-src` | `https://app.reviewwave.com` | Scheduler availability/booking, form definitions/submissions, chat messages (from loader code; not exercised in testing because it requires entering data). |
 | `frame-src` | `https://cdn.reviewwave.com` | Vendor privacy-policy frame (observed). `https://www.google.com` remains for the Contact map. |
 
+Vercel Web Analytics and Speed Insights (`src/components/integrations/VercelInsights.tsx`, rendered on Vercel deployments only) need no new origin: their scripts load from the site's own `/_vercel/...` paths through elements created by trusted code (`'strict-dynamic'`), and their beacons go to the same origin (`connect-src 'self'`). They are cookieless, report the page path only (query strings and fragments stripped, `src/lib/analytics.ts`), and record no custom events — never form or widget input.
+
 Unchanged: `frame-ancestors 'none'`, `form-action 'self'`, no production `unsafe-eval`, no script `unsafe-inline`, no wildcards. The success state of the Contact form is inline (no success URL); the retired `/inquiry` page and thank-you URLs redirect to `/schedule`. If the practice enables Aloha CAPTCHA, its loader adds `cdn.jsdelivr.net` (Altcha module) and `captcha.getaloha.com`, which would need a reviewed CSP change; inline scripts in vendor confirmation HTML would be blocked by design.
 
 ## Contact form data flow

@@ -59,6 +59,10 @@ with the provider, the provider's data retention, and whether chat/scheduling
 consent language meets the practice's obligations. The site makes no HIPAA
 compliance claim.
 
+The policy also describes the site's cookieless Vercel Web Analytics and Speed
+Insights (added Dec 2026, section "Website analytics", EN/ES); include that
+wording in the practice's review.
+
 **Release blocker (Dec 2026):** no practice-approved wording or effective date
 is on record. Both privacy pages therefore show "Draft pending practice
 approval" (EN/ES, `privacy.lastUpdated`) instead of a date. Once the practice
