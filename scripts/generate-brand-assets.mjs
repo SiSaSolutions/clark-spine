@@ -54,8 +54,14 @@ const OFF_WHITE = "#f5f8fb";
 
 /** Strip the outer <svg> wrapper + comments, keeping defs/geometry intact. */
 function extractInner(svg) {
-  return svg
-    .replace(/<!--[\s\S]*?-->/g, "")
+  let sanitized = svg;
+  let previous;
+  do {
+    previous = sanitized;
+    sanitized = sanitized.replace(/<!--[\s\S]*?-->/g, "");
+  } while (sanitized !== previous);
+
+  return sanitized
     .replace(/^[\s\S]*?<svg[^>]*>/, "")
     .replace(/<\/svg>\s*$/, "")
     .trim();
