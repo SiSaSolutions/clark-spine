@@ -988,6 +988,7 @@ const es: Dictionary = {
         body: [
           "Cuando usa el formulario de contacto de este sitio web, recopilamos la información que usted decide enviar: su nombre, dirección de correo electrónico, número de teléfono, un asunto y su mensaje.",
           "Este sitio web no recibe ni almacena la información que usted ingresa en las herramientas de citas, formularios para pacientes o chat que se describen a continuación.",
+          "Cuando usted visita este sitio web, nuestro proveedor de alojamiento recopila estadísticas de uso anónimas, como se describe más abajo en “Analítica del sitio web”.",
           "Por favor, no comparta información médica sensible ni detalles de una emergencia médica a través del formulario de contacto ni del chat del sitio web.",
         ],
       },
@@ -1010,6 +1011,14 @@ const es: Dictionary = {
         heading: "Proveedores de servicios del formulario de contacto",
         body: [
           "Usamos servicios externos de confianza para operar el formulario de contacto: un proveedor de entrega de correo para enviar su mensaje a la oficina, un servicio de seguridad para ayudar a prevenir el abuso automatizado y un servicio de límite de solicitudes para proteger el formulario. Estos proveedores procesan información técnica limitada en nuestro nombre.",
+        ],
+      },
+      {
+        heading: "Analítica del sitio web",
+        body: [
+          "Este sitio web utiliza Vercel Web Analytics y Vercel Speed Insights, proporcionados por nuestro proveedor de alojamiento, para entender cómo se usa el sitio y con qué rapidez cargan sus páginas.",
+          "Estos servicios recopilan información agregada, como las páginas visitadas, el sitio web desde el que usted llegó, el país desde el que nos visita, su tipo de dispositivo, navegador y sistema operativo, y los tiempos de carga de las páginas. No utilizan cookies y no se usan para identificarle personalmente.",
+          "No registran lo que usted escribe en el formulario de contacto ni en las herramientas de citas, formularios para pacientes o chat.",
         ],
       },
       {

@@ -977,6 +977,7 @@ const en = {
         body: [
           "When you use the contact form on this website, we collect the information you choose to submit: your name, email address, phone number, a subject, and your message.",
           "This website does not receive or store the information you enter into the scheduling, patient form, or chat tools described below.",
+          "When you visit this website, our hosting provider collects anonymous usage statistics, as described under “Website analytics” below.",
           "Please do not share sensitive medical information or details of a medical emergency through the contact form or the website chat.",
         ],
       },
@@ -999,6 +1000,14 @@ const en = {
         heading: "Contact form service providers",
         body: [
           "We use trusted third-party services to operate the contact form: an email delivery provider to send your message to the office, a security service to help prevent automated abuse, and a rate-limiting service to protect the form. These providers process limited technical information on our behalf.",
+        ],
+      },
+      {
+        heading: "Website analytics",
+        body: [
+          "This website uses Vercel Web Analytics and Vercel Speed Insights, provided by our hosting provider, to understand how the website is used and how quickly its pages load.",
+          "These services collect aggregated information such as the pages viewed, the website that referred you, the country you visit from, your type of device, browser, and operating system, and page loading times. They do not use cookies and are not used to identify you personally.",
+          "They do not record what you type into the contact form or into the scheduling, patient form, or chat tools.",
         ],
       },
       {
