@@ -40,16 +40,49 @@ const cleanText = (value: string) =>
 // control characters — mitigates header/URL injection attempts in names.
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
 
+/**
+ * Typographic apostrophes that keyboards insert for "'" (iOS/macOS smart
+ * punctuation, the modifier-letter apostrophe), so "O’Brien" is accepted.
+ */
+const TYPOGRAPHIC_APOSTROPHES = /[\u2018\u2019\u02bc]/g;
+
+const cleanName = (value: string) =>
+  cleanText(value).replace(TYPOGRAPHIC_APOSTROPHES, "'");
+
 /** Reject CR/LF anywhere — defense against email header injection. */
 const noNewlines = (value: string) => !/[\r\n]/.test(value);
 
+// "required" precedes "too_short" so an empty field reports the right message
+// (callers keep the first issue per field).
 const nameField = z
   .string()
-  .trim()
-  .min(2, "too_short")
-  .max(NAME_MAX, "too_long")
-  .refine(noNewlines, "invalid")
-  .refine((v) => NAME_PATTERN.test(v), "invalid");
+  .transform(cleanName)
+  .pipe(
+    z
+      .string()
+      .trim()
+      .min(1, "required")
+      .min(2, "too_short")
+      .max(NAME_MAX, "too_long")
+      .refine(noNewlines, "invalid")
+      .refine((v) => NAME_PATTERN.test(v), "invalid"),
+  );
+
+/** Upper bound on digits kept while the visitor edits the phone field. */
+export const PHONE_INPUT_MAX_DIGITS = 15;
+
+/**
+ * Normalize whatever the phone field receives — typing, paste, autofill, voice
+ * input — to digits. A leading US country code ("+1 908 555 0100",
+ * "1-908-555-0100") is dropped. Extra digits are kept (up to a bound) rather
+ * than cut off, so validation reports a wrong length instead of silently
+ * accepting a different number.
+ */
+export function normalizePhoneInput(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1);
+  return digits.slice(0, PHONE_INPUT_MAX_DIGITS);
+}
 
 export const inquirySchema = z.object({
   firstName: nameField,
@@ -61,15 +94,19 @@ export const inquirySchema = z.object({
     .max(254, "too_long")
     .refine(noNewlines, "invalid")
     .pipe(z.string().email("invalid")),
-  // Required phone: exactly 10 digits, no separators. The client sanitizes to
-  // digits before submitting; the server rejects anything else. Ordered so the
-  // first issue is the most relevant message (required → non-digit → length).
+  // Required phone: exactly 10 digits, no separators. The client normalizes to
+  // digits before submitting (`normalizePhoneInput`); the server rejects
+  // anything else. Ordered so the first issue is the most relevant message
+  // (required → non-digit → length). US area codes start with 2–9, so a value
+  // starting with 0 or 1 (e.g. a country code followed by too few digits) is
+  // reported as an invalid number rather than accepted.
   phone: z
     .string({ error: "phone_required" })
     .trim()
     .min(1, "phone_required")
     .refine((v) => /^\d+$/.test(v), "phone_invalid")
-    .refine((v) => v.length === 10, "phone_length"),
+    .refine((v) => v.length === 10, "phone_length")
+    .refine((v) => /^[2-9]/.test(v), "phone_length"),
   subject: z
     .string()
     .transform(cleanText)

@@ -293,3 +293,79 @@ describe("InquiryForm — recoverable failures and submission states", () => {
     expect(es.contactForm.success.body).not.toMatch(/en breve|on its way/i);
   });
 });
+
+describe("InquiryForm — phone and name input", () => {
+  function renderForm() {
+    render(
+      <InquiryForm locale="en" copy={en.contactForm} siteKey="site-key" phone={PHONE} />,
+    );
+    return screen.getByLabelText(/Phone number/) as HTMLInputElement;
+  }
+
+  it("keeps the whole number when a formatted number is pasted", async () => {
+    const user = userEvent.setup();
+    const phone = renderForm();
+    await user.click(phone);
+    await user.paste("(908) 555-0100");
+    expect(phone.value).toBe("9085550100");
+  });
+
+  it("drops a typed US country code instead of the last digit", async () => {
+    const user = userEvent.setup();
+    const phone = renderForm();
+    await user.type(phone, "+1 908 555 0100");
+    expect(phone.value).toBe("9085550100");
+  });
+
+  it("does not submit a wrong number when a country code is followed by too few digits", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    const phone = renderForm();
+    await user.type(screen.getByLabelText(/First name/), "Ana");
+    await user.type(screen.getByLabelText(/Last name/), "Lopez");
+    await user.type(screen.getByLabelText(/Email address/), "ana@example.com");
+    await user.type(phone, "+1 908 555 010");
+    await user.type(
+      screen.getByLabelText(/^Message/),
+      "I have a question about insurance.",
+    );
+    await user.click(screen.getByRole("button", { name: /Send message/ }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(phone).toHaveAttribute("aria-invalid", "true");
+    expect(
+      await screen.findByText(en.contactForm.form.errors.phoneLength),
+    ).toBeInTheDocument();
+  });
+
+  it("says a missing name is required", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const user = userEvent.setup();
+    renderForm();
+    await user.click(screen.getByRole("button", { name: /Send message/ }));
+    const firstName = screen.getByLabelText(/First name/);
+    expect(firstName).toHaveAttribute("aria-invalid", "true");
+    const describedBy = firstName.getAttribute("aria-describedby") ?? "";
+    const messages = describedBy
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "");
+    expect(messages).toContain(en.contactForm.form.errors.required);
+  });
+
+  it("accepts a name typed with a typographic apostrophe", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderForm();
+    await user.type(screen.getByLabelText(/First name/), "Ana");
+    await user.type(screen.getByLabelText(/Last name/), "O\u2019Brien");
+    await user.type(screen.getByLabelText(/Email address/), "ana@example.com");
+    await user.type(screen.getByLabelText(/Phone number/), "9085551234");
+    await user.type(
+      screen.getByLabelText(/^Message/),
+      "I have a question about insurance.",
+    );
+    await user.click(screen.getByRole("button", { name: /Send message/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  });
+});

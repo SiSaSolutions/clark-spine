@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { inquirySchema } from "./inquiry";
+import { inquirySchema, normalizePhoneInput } from "./inquiry";
 
 const valid = {
   firstName: "Jane",
@@ -53,6 +53,26 @@ describe("inquirySchema", () => {
     expect(fieldCode({ ...valid, phone: "abcdefghij" }, "phone")).toBe("phone_invalid");
   });
 
+  it("rejects 10-digit numbers that cannot be US numbers (area code 0 or 1)", () => {
+    // e.g. "+1 908 555 010" — a country code followed by too few digits.
+    expect(fieldCode({ ...valid, phone: "1908555010" }, "phone")).toBe("phone_length");
+    expect(fieldCode({ ...valid, phone: "0908555010" }, "phone")).toBe("phone_length");
+  });
+
+  it("reports an empty name as required, not as an invalid name", () => {
+    expect(fieldCode({ ...valid, firstName: "" }, "firstName")).toBe("required");
+    expect(fieldCode({ ...valid, lastName: "   " }, "lastName")).toBe("required");
+    expect(fieldCode({ ...valid, firstName: "J" }, "firstName")).toBe("too_short");
+  });
+
+  it("accepts typographic apostrophes in names and stores a plain apostrophe", () => {
+    for (const lastName of ["O\u2019Brien", "O\u2018Brien", "O\u02bcBrien"]) {
+      const result = inquirySchema.safeParse({ ...valid, lastName });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.lastName).toBe("O'Brien");
+    }
+  });
+
   it("accepts a bare 10-digit phone number", () => {
     expect(inquirySchema.safeParse({ ...valid, phone: "7325551234" }).success).toBe(true);
   });
@@ -89,5 +109,37 @@ describe("inquirySchema", () => {
     expect(fieldCode({ ...valid, message: "x".repeat(2001) }, "message")).toBe(
       "too_long",
     );
+  });
+});
+
+describe("normalizePhoneInput", () => {
+  it("reduces formatted US numbers to the 10-digit number", () => {
+    for (const raw of [
+      "(908) 555-0100",
+      "908-555-0100",
+      "908.555.0100",
+      "+1 908-555-0100",
+      "1-908-555-0100",
+      "+1 (908) 555-0100",
+    ]) {
+      expect(normalizePhoneInput(raw)).toBe("9085550100");
+    }
+  });
+
+  it("keeps extra digits instead of cutting the number short", () => {
+    expect(normalizePhoneInput("90855501001")).toBe("90855501001");
+    expect(
+      fieldCode({ ...valid, phone: normalizePhoneInput("90855501001") }, "phone"),
+    ).toBe("phone_length");
+  });
+
+  it("never yields a valid wrong number from a country code with a missing digit", () => {
+    const value = normalizePhoneInput("+1 908 555 010");
+    expect(value).toBe("1908555010");
+    expect(inquirySchema.safeParse({ ...valid, phone: value }).success).toBe(false);
+  });
+
+  it("bounds the number of digits kept", () => {
+    expect(normalizePhoneInput("1".repeat(40))).toHaveLength(15);
   });
 });
