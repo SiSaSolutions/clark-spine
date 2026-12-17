@@ -584,6 +584,22 @@ async function renderingChecks(browser) {
     missing.length === 0,
     missing.join(", "),
   );
+
+  // The 404 page has a title in <head> and offers the office phone.
+  for (const [locale, title] of [
+    ["en", "Page not found"],
+    ["es", "Página no encontrada"],
+  ]) {
+    const response = await fetch(`${BASE}/${locale}/no-such-page`);
+    const body = await response.text();
+    const notFoundHead = body.slice(0, body.indexOf("</head>"));
+    check(
+      `[${locale}] 404 page: status 404, title in <head>, office phone link`,
+      response.status === 404 &&
+        notFoundHead.includes(`<title>${title}`) &&
+        body.includes('href="tel:+19084979440"'),
+    );
+  }
 }
 
 main();

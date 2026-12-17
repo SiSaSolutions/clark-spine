@@ -1028,6 +1028,8 @@ const en = {
     title: "Page not found",
     body: "Sorry, we couldn’t find the page you were looking for.",
     cta: "Go to the homepage",
+    help: "Need help? Call the office at {phone}, or visit one of these pages:",
+    linksLabel: "Helpful pages",
   },
 };
 
