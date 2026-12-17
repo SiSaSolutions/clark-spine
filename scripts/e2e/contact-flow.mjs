@@ -228,6 +228,7 @@ async function main() {
     browser = await chromium.launch();
     for (const locale of ["en", "es"]) await formFlow(browser, locale);
     await fallbackChecks(browser);
+    await renderingChecks(browser);
 
     // Server-side egress: only stubbed siteverify calls are allowed.
     const egress = readFileSync(EGRESS_LOG, "utf8")
@@ -533,6 +534,56 @@ async function fallbackChecks(browser) {
     [...csp, ...errors].join(" | "),
   );
   await context.close();
+}
+
+async function renderingChecks(browser) {
+  // Without JavaScript, nothing may stay hidden: the home hero is static and
+  // reveal-on-scroll content has a <noscript> override.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const route of ["/en", "/es", "/en/services"]) {
+    await page.goto(`${BASE}${route}`);
+    const state = await page.evaluate(() => {
+      const opacity = (el) => {
+        let value = 1;
+        for (let e = el; e; e = e.parentElement)
+          value *= Number(getComputedStyle(e).opacity);
+        return value;
+      };
+      const h1 = document.querySelector("h1");
+      const hidden = [...document.querySelectorAll("[data-animate-in]")].filter(
+        (el) => opacity(el) === 0,
+      ).length;
+      return { h1: h1 ? opacity(h1) : 0, hidden };
+    });
+    check(
+      `${route}: content visible without JavaScript`,
+      state.h1 === 1 && state.hidden === 0,
+      JSON.stringify(state),
+    );
+  }
+  await context.close();
+
+  // Search engines read canonical/hreflang/robots from the initial <head>.
+  const googlebot =
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const html = await (
+    await fetch(`${BASE}/en/contact`, { headers: { "user-agent": googlebot } })
+  ).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+  const tags = [
+    "<title>",
+    '<meta name="description"',
+    '<link rel="canonical"',
+    'hrefLang="es"',
+    '<meta name="robots"',
+  ];
+  const missing = tags.filter((tag) => !head.includes(tag));
+  check(
+    "metadata (title, description, canonical, hreflang, robots) in <head> for Googlebot",
+    missing.length === 0,
+    missing.join(", "),
+  );
 }
 
 main();

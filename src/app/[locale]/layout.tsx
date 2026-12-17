@@ -64,6 +64,11 @@ export default async function LocaleLayout({
   return (
     <html lang={localeHtmlLang[locale]} className={`${inter.variable} ${lora.variable}`}>
       <body>
+        {/* Without JavaScript, AnimateIn's server-rendered opacity:0 would
+            never be lifted; show reveal-on-scroll content statically. */}
+        <noscript>
+          <style>{"[data-animate-in]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <JsonLd data={localBusinessJsonLd(locale)} />
         <a
           href="#main-content"
