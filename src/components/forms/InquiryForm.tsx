@@ -7,7 +7,11 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmergencyNotice } from "@/components/ui/EmergencyNotice";
 import { resolveFieldMessage } from "@/lib/inquiry-errors";
-import { inquirySchema, TURNSTILE_ACTION } from "@/lib/schemas/inquiry";
+import {
+  inquirySchema,
+  normalizePhoneInput,
+  TURNSTILE_ACTION,
+} from "@/lib/schemas/inquiry";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
@@ -364,12 +368,13 @@ export function InquiryForm({
             inputMode="numeric"
             autoComplete="tel"
             pattern="[0-9]*"
-            maxLength={10}
             value={values.phone}
             error={errors.phone}
-            // Sanitize every value the field receives — typing, paste, autofill,
-            // and voice input — to at most 10 digits so state stays normalized.
-            onChange={(v) => setField("phone", v.replace(/\D/g, "").slice(0, 10))}
+            // Normalize every value the field receives — typing, paste,
+            // autofill, and voice input — to digits, dropping a leading US
+            // country code. No maxLength: it would cut a formatted paste such
+            // as "(908) 555-0100" before it is normalized.
+            onChange={(v) => setField("phone", normalizePhoneInput(v))}
           />
           <div className="min-w-0 sm:col-span-2">
             <TextField

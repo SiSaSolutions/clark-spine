@@ -1,6 +1,5 @@
 import { ShieldCheck } from "lucide-react";
 
-import { AnimateIn } from "@/components/ui/AnimateIn";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { practice } from "@/data/practice";
@@ -22,7 +21,10 @@ import { localePath } from "@/lib/routes";
  * accessible sizes. min-height (never a fixed height) keeps longer Spanish
  * copy safe: the block grows if text needs more room.
  *
- * Text-first for a fast, stable first paint. Dr. Garabo's portrait lives in the
+ * Text-first for a fast, stable first paint. The hero is deliberately not
+ * wrapped in `AnimateIn`: its server-rendered opacity:0 would keep the
+ * headline invisible until JavaScript hydrates (and forever without it),
+ * delaying Largest Contentful Paint. Dr. Garabo's portrait lives in the
  * About section rather than the hero. Nothing meaningful lives only in an image
  * — every credential is present as text.
  */
@@ -40,7 +42,7 @@ export function HomeHero({ locale, dict }: { locale: Locale; dict: Dictionary })
           className="bg-brand-200/25 pointer-events-none absolute -top-24 -right-24 hidden size-96 rounded-full blur-3xl lg:block"
         />
         <Container className="hero-body desk-short:pt-8 desk-short:pb-8 desk-tiny:pt-5 desk-tiny:pb-5 pt-14 pb-16 sm:pt-16 sm:pb-20 lg:pt-12 lg:pb-12">
-          <AnimateIn className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <div className="mx-auto flex w-full max-w-4xl min-w-0 flex-col items-center text-center">
             <p className="border-brand-200/70 bg-brand-50 text-brand-700 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase">
               <span aria-hidden="true" className="relative flex size-2 shrink-0">
                 <span className="bg-success absolute inset-0 rounded-full opacity-0 motion-safe:animate-[status-pulse_2.8s_ease-out_infinite]" />
@@ -104,7 +106,7 @@ export function HomeHero({ locale, dict }: { locale: Locale; dict: Dictionary })
                 {practice.phone.display}
               </a>
             </p>
-          </AnimateIn>
+          </div>
         </Container>
 
         {/* Credential band — the four primary credibility indicators, anchored to

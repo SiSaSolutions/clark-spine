@@ -11,7 +11,7 @@ The single authority for which checks to run. Pick by scope **and** risk; a smal
 - `npm run email:qa` — email screenshot matrix (clients × widths × light/dark); run after any `src/emails/` change. Real-inbox checks: `docs/email-qa.md`.
 - `npm run build` — runs `check:i18n`, then `next build` (with its lint/type checks; do not disable them). Font downloads may need network. Overwrites `.next`: if a `next dev`/`next start` is running, use `npm run build:verify` (same build into `.next-verify`) instead.
 - `npm run audit:gate` — production advisory gate (CI runs it); dependency changes must pass it or add a reviewed, expiring allow-list entry.
-- `npm run test:e2e` — after `build:verify`: Contact flow in a real browser against `next start` on 127.0.0.1 with capture-only email, in-server egress guard, stubbed Turnstile/Aloha; both locales. Needs `npx playwright install chromium` once.
+- `npm run test:e2e` — after `build:verify`: Contact flow in a real browser against `next start` on 127.0.0.1 with capture-only email, in-server egress guard, stubbed Turnstile/Aloha; both locales. Also checks rendering: content visible with JavaScript disabled, page metadata in `<head>` for Googlebot, and the localized 404 (status, title, phone). Needs `npx playwright install chromium` once.
 
 **Full gate** (defined once here): `npm run lint && npm run typecheck && npm test && npm run build`. Skip a standalone `check:i18n` when this build runs on the same input.
 
@@ -32,7 +32,7 @@ Prettier ignores `*.md`; `format:check` says nothing about Markdown.
 
 Contact form schema, error mapping, inline success, preserved input, and error states (`InquiryForm`, mocked fetch/Turnstile), deployment classification from env maps (`deployment.test.ts`), Turnstile verification incl. hostname/action binding and retries, rate limiting incl. the installed Upstash SDK's timeout (`rate-limit.sdk.test.ts`), request guard (media type, Fetch Metadata/Origin, byte-bounded streams), outgoing Resend requests per delivery mode, partial/ambiguous outcomes, idempotency (`email.test.ts`), email templates, Aloha embed config, mounting/readiness/failure/cleanup/remount (`ReviewWaveEmbed`, mocked vendor), single chat injection, legacy redirects, security headers/CSP origins, locales, SEO metadata and structured data, Patient Center content and insurance, `MobileNav` (including the overlay marker), `EducationCredentials`, `FaqAccordion`, `PracticeLocationGallery`/lightbox.
 
-Also: the contact route through real modules with only HTTP stubbed — replay, concurrency, provider failure, zero sends on every rejection (`src/app/api/inquiry/route.test.ts`); the browser path in `scripts/e2e/contact-flow.mjs`; host-based indexing, robots.txt, and public URL generation.
+Also: the contact route through real modules with only HTTP stubbed — replay, concurrency, provider failure, zero sends on every rejection (`src/app/api/inquiry/route.test.ts`); the browser path in `scripts/e2e/contact-flow.mjs` (plus no-JavaScript visibility, `<head>` metadata, and the 404 page); host-based indexing, robots.txt, and public URL generation.
 
 **Not covered:** real email/Turnstile/Upstash providers and their account settings, Vercel's proxy headers and runtime variables, DNS/deliverability, the live vendor widgets (rendering, language, booking/submission/chat behavior). Mocked tests are not proof of the live integration; see `docs/release-checklist.md`.
 

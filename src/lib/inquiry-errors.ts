@@ -32,6 +32,7 @@ export function resolveFieldMessage(
   switch (field) {
     case "firstName":
     case "lastName":
+      if (code === "required") return messages.required;
       return code === "too_long" ? messages.tooLong : messages.invalidName;
     case "email":
       if (code === "required") return messages.required;

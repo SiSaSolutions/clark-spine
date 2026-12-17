@@ -53,8 +53,7 @@ const props = {
   doorLabel: "Office entrance",
   buildingHint: "Look for the plaza sign beside the walkway.",
   doorHint: "Enter through the door marked Garabo Chiropractic.",
-  viewBuildingLabel: "View a larger photo of the Marcus Plaza sign",
-  viewDoorLabel: "View a larger photo of the office entrance",
+  openPhotoLabel: "Open photo",
   lightboxLabels: {
     previous: "Previous image",
     next: "Next image",
@@ -69,13 +68,22 @@ function renderGallery() {
 }
 
 function getBuildingTrigger() {
-  return screen.getByRole("button", { name: props.viewBuildingLabel });
+  return screen.getByRole("button", { name: /^Open photo: Marcus Plaza/ });
 }
 function getDoorTrigger() {
-  return screen.getByRole("button", { name: props.viewDoorLabel });
+  return screen.getByRole("button", { name: /^Open photo: Office entrance/ });
 }
 
 describe("PracticeLocationGallery", () => {
+  it("names each button with the action followed by its visible caption and hint (Label in Name)", () => {
+    renderGallery();
+    const building = getBuildingTrigger();
+    expect(building).not.toHaveAttribute("aria-label");
+    expect(building).toHaveAccessibleName(
+      `Open photo: ${props.buildingLabel} ${props.buildingHint}`,
+    );
+  });
+
   it("renders two semantic thumbnail buttons and no dialog initially", () => {
     renderGallery();
     expect(getBuildingTrigger()).toBeInTheDocument();

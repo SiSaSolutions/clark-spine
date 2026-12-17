@@ -849,8 +849,7 @@ const es: Dictionary = {
     doorImageAlt: "Puerta de entrada a la oficina de Clark Spine and Pain Relief",
     buildingCaption: "Busque la entrada de Marcus Plaza",
     doorCaption: "Entrada de la oficina",
-    viewBuildingPhoto: "Abrir foto de Marcus Plaza",
-    viewDoorPhoto: "Abrir foto de la entrada de la oficina",
+    openPhoto: "Abrir foto",
     lightbox: {
       previous: "Imagen anterior",
       next: "Imagen siguiente",
@@ -1040,6 +1039,8 @@ const es: Dictionary = {
     title: "Página no encontrada",
     body: "Lo sentimos, no pudimos encontrar la página que buscaba.",
     cta: "Ir a la página de inicio",
+    help: "¿Necesita ayuda? Llame al consultorio al {phone} o visite una de estas páginas:",
+    linksLabel: "Páginas útiles",
   },
 };
 

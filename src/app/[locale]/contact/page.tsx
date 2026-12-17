@@ -280,8 +280,7 @@ export default async function ContactPage({
               doorHint={contact.doorHint}
               buildingCaption={contact.buildingCaption}
               doorCaption={contact.doorCaption}
-              viewBuildingLabel={contact.viewBuildingPhoto}
-              viewDoorLabel={contact.viewDoorPhoto}
+              openPhotoLabel={contact.openPhoto}
               lightboxLabels={contact.lightbox}
             />
           </div>

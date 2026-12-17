@@ -15,9 +15,12 @@ const PANEL_SIZES = "(max-width: 1024px) 50vw, 280px";
 export interface PracticeLocationGalleryProps {
   buildingAlt: string;
   doorAlt: string;
-  /** Accessible button labels (e.g. "Open Marcus Plaza photo"). */
-  viewBuildingLabel: string;
-  viewDoorLabel: string;
+  /**
+   * Visually hidden action announced before each panel's visible caption
+   * (e.g. "Open photo"), so the button's name starts with the action and
+   * still contains its visible text (WCAG 2.5.3 Label in Name).
+   */
+  openPhotoLabel: string;
   /** Visible caption beneath each photo panel (e.g. "Marcus Plaza"). */
   buildingLabel: string;
   doorLabel: string;
@@ -42,8 +45,7 @@ export interface PracticeLocationGalleryProps {
 export function PracticeLocationGallery({
   buildingAlt,
   doorAlt,
-  viewBuildingLabel,
-  viewDoorLabel,
+  openPhotoLabel,
   buildingLabel,
   doorLabel,
   buildingHint,
@@ -62,21 +64,18 @@ export function PracticeLocationGallery({
 
   const panels: {
     src: typeof buildingSign;
-    viewLabel: string;
     caption: string;
     hint: string;
     CaptionIcon: LucideIcon;
   }[] = [
     {
       src: buildingSign,
-      viewLabel: viewBuildingLabel,
       caption: buildingLabel,
       hint: buildingHint,
       CaptionIcon: Building2,
     },
     {
       src: frontDoor,
-      viewLabel: viewDoorLabel,
       caption: doorLabel,
       hint: doorHint,
       CaptionIcon: DoorOpen,
@@ -92,7 +91,6 @@ export function PracticeLocationGallery({
             <button
               key={panel.caption}
               type="button"
-              aria-label={panel.viewLabel}
               onClick={() => setOpenIndex(index)}
               className="group focus-visible:outline-brand-600 hover:bg-brand-50 relative flex w-full cursor-pointer flex-col text-left transition-colors focus-visible:outline-3 focus-visible:-outline-offset-2"
             >
@@ -111,8 +109,8 @@ export function PracticeLocationGallery({
                 />
               </span>
 
-              {/* Decorative expand affordance — the button already carries the
-                  accessible name, so this is aria-hidden. */}
+              {/* Decorative expand affordance — the visually hidden action text
+                  below names the button, so this is aria-hidden. */}
               <span className="bg-surface/80 ring-line text-brand-600 absolute top-2 right-2 rounded-md p-1 opacity-0 shadow-sm ring-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 aria-hidden="true" className="size-4" />
               </span>
@@ -123,6 +121,7 @@ export function PracticeLocationGallery({
                   className="text-brand-600 mt-0.5 size-4 shrink-0"
                 />
                 <span className="min-w-0">
+                  <span className="sr-only">{openPhotoLabel}: </span>
                   <span className="text-ink block text-sm font-medium">
                     {panel.caption}
                   </span>

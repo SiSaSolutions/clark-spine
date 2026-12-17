@@ -839,8 +839,7 @@ const en = {
     doorImageAlt: "Entrance door to the Clark Spine and Pain Relief office",
     buildingCaption: "Look for the Marcus Plaza entrance",
     doorCaption: "Office entrance",
-    viewBuildingPhoto: "Open Marcus Plaza photo",
-    viewDoorPhoto: "Open office entrance photo",
+    openPhoto: "Open photo",
     lightbox: {
       previous: "Previous image",
       next: "Next image",
@@ -1029,6 +1028,8 @@ const en = {
     title: "Page not found",
     body: "Sorry, we couldn’t find the page you were looking for.",
     cta: "Go to the homepage",
+    help: "Need help? Call the office at {phone}, or visit one of these pages:",
+    linksLabel: "Helpful pages",
   },
 };
 
