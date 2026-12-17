@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
   ...(distDir ? { distDir } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
+  // Render <title>, description, canonical, hreflang, and robots metadata in
+  // the initial <head> for every user agent. Next 15 otherwise streams it into
+  // <body> for agents outside its "HTML-limited bots" list — including
+  // Googlebot, whose documented rules accept rel=canonical only in <head>.
+  // Metadata here resolves synchronously, so blocking on it costs no
+  // measurable time.
+  htmlLimitedBots: /.*/,
   // Fail the production build on type or lint errors rather than shipping them.
   typescript: { ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: false },
