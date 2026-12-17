@@ -454,9 +454,12 @@ async function formFlow(browser, locale) {
   await fill(page, locale, values);
   // The widget issues a fresh token after the reset that follows a success.
   await page.waitForFunction(() => (window.__tokensIssued ?? 0) >= 2);
-  const replayResponse = page.waitForResponse((r) => r.url().includes("/api/inquiry"), {
-    timeout: 15_000,
-  });
+  // Settle to null on timeout right away: if no request is sent, this wait
+  // expires while the success wait below is still pending, and an unhandled
+  // rejection would end the run before the diagnostics in the catch block.
+  const replayResponse = page
+    .waitForResponse((r) => r.url().includes("/api/inquiry"), { timeout: 15_000 })
+    .catch(() => null);
   await page.getByRole("button", { name: copy.submit }).click();
   try {
     await page
@@ -464,7 +467,7 @@ async function formFlow(browser, locale) {
       .filter({ hasText: copy.success })
       .waitFor({ timeout: 15_000 });
   } catch (error) {
-    const api = await replayResponse.catch(() => null);
+    const api = await replayResponse;
     const alertText = await page
       .getByRole("alert")
       .first()
@@ -474,8 +477,14 @@ async function formFlow(browser, locale) {
       path: path.join(OUT, `replay-failure-${locale}.png`),
       fullPage: true,
     });
+    const state = await page.evaluate(() => ({
+      tokensIssued: window.__tokensIssued ?? 0,
+      submitDisabled:
+        document.querySelector("form button[type=submit]")?.disabled ?? null,
+      invalid: [...document.querySelectorAll("[aria-invalid=true]")].map((e) => e.name),
+    }));
     throw new Error(
-      `[${locale}] replay: no success (api ${api ? api.status() : "no request"}; alert "${alertText?.trim()}")`,
+      `[${locale}] replay: no success (api ${api ? api.status() : "no request"}; alert "${alertText?.trim()}"; ${JSON.stringify(state)})`,
       { cause: error },
     );
   }
