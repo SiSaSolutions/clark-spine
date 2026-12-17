@@ -39,7 +39,9 @@ export function Logo({
         <span className="font-serif text-xl leading-tight font-bold tracking-tight">
           <span className="text-brand-900">Clark</span>
           <span className="text-brand-500">&nbsp;Spine</span>
-        </span>
+        </span>{" "}
+        {/* The space keeps the two lines separate words in the text content,
+            so the link's name contains its visible label (WCAG 2.5.3). */}
         <span className="text-muted mt-0.5 text-[0.58rem] font-semibold tracking-[0.14em] uppercase">
           and Pain Relief
         </span>

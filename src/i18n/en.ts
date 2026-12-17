@@ -839,8 +839,7 @@ const en = {
     doorImageAlt: "Entrance door to the Clark Spine and Pain Relief office",
     buildingCaption: "Look for the Marcus Plaza entrance",
     doorCaption: "Office entrance",
-    viewBuildingPhoto: "Open Marcus Plaza photo",
-    viewDoorPhoto: "Open office entrance photo",
+    openPhoto: "Open photo",
     lightbox: {
       previous: "Previous image",
       next: "Next image",

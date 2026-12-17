@@ -849,8 +849,7 @@ const es: Dictionary = {
     doorImageAlt: "Puerta de entrada a la oficina de Clark Spine and Pain Relief",
     buildingCaption: "Busque la entrada de Marcus Plaza",
     doorCaption: "Entrada de la oficina",
-    viewBuildingPhoto: "Abrir foto de Marcus Plaza",
-    viewDoorPhoto: "Abrir foto de la entrada de la oficina",
+    openPhoto: "Abrir foto",
     lightbox: {
       previous: "Imagen anterior",
       next: "Imagen siguiente",
