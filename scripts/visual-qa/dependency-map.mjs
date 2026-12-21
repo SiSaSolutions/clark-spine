@@ -321,7 +321,7 @@ export const RULES = [
   // ---- Server-only code with no rendered output ----
   {
     match:
-      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env|redirects)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$/,
+      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env|redirects)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$|^scripts\/(parity|e2e)\//,
     scope: "none",
     reason: "server-only or non-UI code with no visual impact",
   },

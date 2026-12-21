@@ -27,7 +27,9 @@
     "screenshots:reset": "node scripts/visual-qa/cli.mjs --reset",
     "screenshots:dry": "node scripts/visual-qa/cli.mjs --dry-run",
     "screenshots:clean": "node scripts/screenshots-clean.mjs",
+    "screenshots:compare": "node scripts/visual-qa/compare.mjs",
     "visual:qa": "npm run screenshots:all",
+    "parity": "node scripts/parity/cli.mjs",
     "email:dev": "email dev --dir src/emails/previews --port 3030",
     "email:qa": "tsx scripts/email/qa.ts",
     "email:send-test": "tsx --env-file=.env.local scripts/email/send-test.ts"

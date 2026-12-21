@@ -42,7 +42,11 @@ Also: the contact route through real modules with only HTTP stubbed — replay, 
 - Prefer a targeted scope, or dry-run `--changed` and review its reasons first. `--changed` sees every worktree change, including unrelated user work. `none` and `unknown` classifications are heuristics; follow imports and set scope manually.
 - Build once (`npm run build`), then run with `VISUAL_QA_START=1` (starts `next start`; does not build) or an already-running server. Reuse that build for the pass.
 - Never run `screenshots:reset` or `screenshots:clean` unless a full wipe is explicitly requested.
-- Coverage: viewport captures of eight pages (including `/schedule` and `/patient-forms`) × locales × viewports plus the mobile-menu state, with overflow/image/logo/console/layout assertions, embed-host + phone checks on the embed pages, the Contact form's presence, Patient Center action links, and single chat launcher. Vendor widgets load from the network, so captures depend on it. No pixel diffing. Privacy, not-found, below-the-fold content, FAQ, gallery, widget rendering, and fallbacks need direct checks when affected.
+- Coverage: viewport captures of eight pages (including `/schedule` and `/patient-forms`) × locales × viewports plus the mobile-menu state, with overflow/image/logo/console/layout assertions, embed-host + phone checks on the embed pages, the Contact form's presence, Patient Center action links, and single chat launcher. Vendor widgets load from the network, so captures depend on it. The incremental suite does no pixel diffing; widget rendering and live fallbacks need direct checks when affected.
+
+## Parity (`scripts/parity/`, `screenshots:compare`)
+
+For changes that must be invisible (dependency/framework upgrades, refactors): build and serve the base commit and the change with `npm run parity -- build|serve`, then run `screenshots:compare` (full-page pixel diff of every page incl. privacy and 404, both locales, 11 viewports, plus menu/FAQ/lightbox/skip-link/validation/Turnstile-unavailable states), `parity -- http`, `parity -- behavior`, and, for runtime changes, `parity -- perf`. Commands and flags: README "Baseline-vs-candidate parity". Rules: run an A/A comparison first after any machine/browser/Node change; each probe's `--plant` control must fail; any difference is investigated and fixed at its source or reported with evidence — never masked, thresholded away, or "fixed" by editing a stored baseline (`artifacts/screenshots/baseline/<commit>/` is write-once).
 
 ## Failures
 

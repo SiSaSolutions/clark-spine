@@ -39,6 +39,8 @@ import { pathToFileURL } from "node:url";
 
 import { chromium } from "playwright";
 
+import { CONTROLLED, TURNSTILE_STUB } from "../parity/env.mjs";
+
 const ROOT = process.cwd();
 const DIST = ".next-verify";
 const HOST = "127.0.0.1";
@@ -75,25 +77,6 @@ const COPY = {
 };
 
 /** Variables that could change identity, delivery, or providers. */
-const CONTROLLED = [
-  "VERCEL",
-  "VERCEL_ENV",
-  "VERCEL_TARGET_ENV",
-  "VERCEL_REGION",
-  "VERCEL_URL",
-  "VERCEL_BRANCH_URL",
-  "VERCEL_PROJECT_PRODUCTION_URL",
-  "VERCEL_PROJECT_ID",
-  "DEPLOYMENT_ENV",
-  "CI",
-  "RESEND_API_KEY",
-  "RESEND_BASE_URL",
-  "DEV_EMAIL_OVERRIDE",
-  "UPSTASH_REDIS_REST_URL",
-  "UPSTASH_REDIS_REST_TOKEN",
-  "RATE_LIMIT_SALT",
-];
-
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok: Boolean(ok), detail });
@@ -141,26 +124,6 @@ function cspOf(response) {
   const nonce = (directives["script-src"] ?? []).find((v) => v.startsWith("'nonce-"));
   return { header, directives, nonce: nonce?.slice(7, -1) };
 }
-
-const TURNSTILE_STUB = `
-  window.__turnstileRenders = [];
-  window.turnstile = {
-    render(el, opts) {
-      window.__turnstileRenders.push({ action: opts.action, sitekey: opts.sitekey });
-      const box = document.createElement("div");
-      box.textContent = "verification stub";
-      el.appendChild(box);
-      window.__turnstileOpts = opts;
-      setTimeout(() => (window.__tokensIssued = (window.__tokensIssued || 0) + 1, opts.callback("e2e-token-" + Math.random().toString(36).slice(2))), 30);
-      return "w" + window.__turnstileRenders.length;
-    },
-    reset() {
-      const opts = window.__turnstileOpts;
-      if (opts) setTimeout(() => (window.__tokensIssued = (window.__tokensIssued || 0) + 1, opts.callback("e2e-token-" + Math.random().toString(36).slice(2))), 30);
-    },
-    remove() {},
-  };
-`;
 
 async function main() {
   if (!existsSync(path.join(ROOT, DIST, "BUILD_ID"))) {
