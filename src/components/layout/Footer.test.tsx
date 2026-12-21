@@ -46,7 +46,7 @@ describe("Footer", () => {
     expect(terms.map((t) => t.textContent)).toEqual([
       "Lun · Mié · VieLunes, Miércoles, Viernes",
       "Mar · Jue · SábMartes, Jueves, Sábado",
-      "DomingoDomingo",
+      "Domingo",
     ]);
     const first = terms[0]!;
     expect(within(first).getByText("Lunes, Miércoles, Viernes")).toHaveClass("sr-only");
