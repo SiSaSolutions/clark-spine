@@ -1,15 +1,12 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier/flat";
+import { defineConfig, globalIgnores } from "eslint/config";
 
-import { FlatCompat } from "@eslint/eslintrc";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({ baseDirectory: __dirname });
-
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
+export default defineConfig([
+  ...nextVitals,
+  ...nextTypescript,
+  prettier,
   {
     rules: {
       // Enforce `import type` for type-only imports (pairs with verbatimModuleSyntax).
@@ -22,15 +19,11 @@ const eslintConfig = [
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
-  {
-    ignores: [
-      ".next/**",
-      ".next-*/**",
-      "node_modules/**",
-      "coverage/**",
-      "next-env.d.ts",
-    ],
-  },
-];
-
-export default eslintConfig;
+  globalIgnores([
+    ".next/**",
+    ".next-*/**",
+    "node_modules/**",
+    "coverage/**",
+    "next-env.d.ts",
+  ]),
+]);

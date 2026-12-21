@@ -8,6 +8,10 @@ import { locales } from "@/i18n/locales";
 import { requiresDocumentNavigation } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
+function persistLocale(locale: Locale) {
+  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
+
 /**
  * Language toggle: a compact segmented control with one link per locale.
  *
@@ -43,10 +47,6 @@ export function LanguageSelector({
     return `/${locale}${rest}`;
   }
 
-  function persist(locale: Locale) {
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-  }
-
   return (
     <div
       role="group"
@@ -75,7 +75,7 @@ export function LanguageSelector({
             hrefLang={locale}
             lang={locale}
             aria-current={isCurrent ? "true" : undefined}
-            onClick={() => persist(locale)}
+            onClick={() => persistLocale(locale)}
             className={cn(
               "relative z-10 inline-flex min-h-9 min-w-11 items-center justify-center rounded-full px-3 font-medium transition-colors",
               isCurrent ? "text-brand-700" : "text-ink-soft hover:text-ink",

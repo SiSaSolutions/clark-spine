@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ReviewWaveEmbed, resetRenderedEmbedsForTests } from "./ReviewWaveEmbed";
@@ -59,6 +60,15 @@ describe("ReviewWaveEmbed", () => {
     // Inside the dedicated host, so the vendor inserts its markup there.
     expect(script?.parentElement?.getAttribute("data-embed")).toBe("scheduler");
     expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+  });
+
+  it("server-renders without a loading claim or the vendor script", () => {
+    const html = renderToString(
+      <ReviewWaveEmbed widget="scheduler" nonce="n0nce" labels={labels} />,
+    );
+    expect(html).toContain('aria-busy="false"');
+    expect(html).not.toContain(labels.loading);
+    expect(html).not.toContain("<script");
   });
 
   it("clears the loading state once the vendor renders a form", async () => {

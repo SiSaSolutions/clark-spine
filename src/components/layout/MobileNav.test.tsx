@@ -135,6 +135,37 @@ describe("MobileNav", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("closes when the route changes without a menu click (back/forward)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<MobileNav {...props} />);
+
+    await user.click(getTrigger());
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    mockPathname = "/en/about";
+    rerender(<MobileNav {...props} />);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("does not open at the desktop breakpoint", async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      ...original(query),
+      matches:
+        query === "(min-width: 1280px)" || query.includes("prefers-reduced-motion"),
+    }));
+    try {
+      render(<MobileNav {...props} />);
+      await user.click(getTrigger());
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("locks body scroll while open and restores it on close", async () => {
     const user = userEvent.setup();
     render(<MobileNav {...props} />);

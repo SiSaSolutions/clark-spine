@@ -30,6 +30,9 @@ interface NavItem {
   exact?: boolean;
 }
 
+/** Desktop breakpoint (`xl`); the menu exists only below it. */
+const DESKTOP_QUERY = "(min-width: 1280px)";
+
 /** Tween matching the reference menu: deliberate, no bounce. */
 const SLIDE: Transition = { type: "tween", duration: 0.4, ease: "easeInOut" };
 
@@ -83,20 +86,23 @@ export function MobileNav({
   const close = useCallback(() => setOpen(false), []);
 
   // Close on route change (covers link taps, locale switches, and browser
-  // back/forward navigation).
-  useEffect(() => {
+  // back/forward navigation). Adjusted during render, not in an effect.
+  const [shownPathname, setShownPathname] = useState(pathname);
+  if (pathname !== shownPathname) {
+    setShownPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
-  // Close if the viewport grows past the desktop breakpoint while open
-  // (keep in sync with the `xl:hidden` wrapper below).
+  // Never open at desktop width, and close if the viewport grows past the
+  // desktop breakpoint while open (keep in sync with the `xl:hidden` wrapper
+  // below).
+  function toggle() {
+    if (open) close();
+    else if (!window.matchMedia(DESKTOP_QUERY).matches) setOpen(true);
+  }
   useEffect(() => {
     if (!open) return;
-    const mq = window.matchMedia("(min-width: 1280px)");
-    if (mq.matches) {
-      close();
-      return;
-    }
+    const mq = window.matchMedia(DESKTOP_QUERY);
     function onChange(event: MediaQueryListEvent) {
       if (event.matches) close();
     }
@@ -196,7 +202,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? closeLabel : openLabel}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className="text-ink hover:bg-surface-subtle inline-flex min-h-11 min-w-11 items-center justify-center rounded-md"
       >
         <Menu aria-hidden="true" className="size-6" />
