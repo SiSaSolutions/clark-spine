@@ -12,7 +12,7 @@ Next.js App Router and optimized for deployment on Vercel.
 
 | Concern | Choice |
 | --- | --- |
-| Framework | Next.js 15 (App Router, React Server Components) |
+| Framework | Next.js 16 (App Router, React Server Components) |
 | Language | TypeScript (strict) |
 | UI | React 19 |
 | Styling | Tailwind CSS v4 (CSS-first tokens) |
@@ -25,9 +25,17 @@ Next.js App Router and optimized for deployment on Vercel.
 | Scheduling, patient forms, chat | Aloha (ReviewWave) embeds — vendor-hosted, configured in `src/lib/integrations/reviewwave.ts` |
 | Tests | Vitest + Testing Library |
 
-Versions are pinned to a mutually-compatible stable set (see `package.json`).
-The absolute-newest majors (Next 16, TypeScript 7, ESLint 10) were intentionally
-deferred in favor of this proven-compatible baseline; upgrade once validated.
+Versions are the newest mutually compatible stable set (see `package.json`;
+Node from `.nvmrc`). Held back on purpose, re-check when the constraint lifts:
+
+- ESLint 10: `eslint-plugin-react`, `-import`, and `-jsx-a11y` (bundled by
+  `eslint-config-next`) declare ESLint ≤ 9; installing 10 fails `npm ls`.
+- TypeScript 7: `eslint-config-next` and `typescript-eslint` require
+  TypeScript < 6.1.
+- `lucide-react` ≥ 0.545 / 1.x: redraws icons the site uses (20 of 57 render
+  differently in 1.94.0), which would change the approved iconography.
+- `@types/node` > 22: types must not promise APIs newer than the oldest
+  supported runtime (`engines`; confirm the Vercel Node version first).
 
 ## Getting started
 

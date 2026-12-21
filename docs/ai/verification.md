@@ -9,7 +9,7 @@ The single authority for which checks to run. Pick by scope **and** risk; a smal
 - `npm test` — full Vitest suite. Focused: `npm test -- src/components/integrations/ReviewWaveEmbed.test.tsx`.
 - `npm run check:i18n` — dictionary gate (not `src/emails/copy.ts`).
 - `npm run email:qa` — email screenshot matrix (clients × widths × light/dark); run after any `src/emails/` change. Real-inbox checks: `docs/email-qa.md`.
-- `npm run build` — runs `check:i18n`, then `next build` (with its lint/type checks; do not disable them). Font downloads may need network. Overwrites `.next`: if a `next dev`/`next start` is running, use `npm run build:verify` (same build into `.next-verify`) instead.
+- `npm run build` — runs `check:i18n`, `lint`, then `next build` (with its type check; do not disable either). Next.js 16 no longer lints during `next build`, so the script runs lint first. Font downloads may need network. Overwrites `.next`: if a `next dev`/`next start` is running, use `npm run build:verify` (same build into `.next-verify`) instead.
 - `npm run audit:gate` — production advisory gate (CI runs it); dependency changes must pass it or add a reviewed, expiring allow-list entry.
 - `npm run test:e2e` — after `build:verify`: Contact flow in a real browser against `next start` on 127.0.0.1 with capture-only email, in-server egress guard, stubbed Turnstile/Aloha; both locales. Also checks rendering: content visible with JavaScript disabled, page metadata in `<head>` for Googlebot, and the localized 404 (status, title, phone). Needs `npx playwright install chromium` once.
 
