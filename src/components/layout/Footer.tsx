@@ -29,7 +29,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
   return (
     <footer className="border-brand-800 bg-surface-dark text-brand-100 border-t">
-      <Container className="py-10 lg:py-12">
+      <Container className="pt-10 pb-8 lg:pt-12">
         {/* Name + main links */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
           <div className="min-w-0 shrink-0">
@@ -113,22 +113,38 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <Clock aria-hidden="true" className="text-brand-300 mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
               <h2 className="sr-only">{dict.footer.hoursHeading}</h2>
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5">
+              {/* Days | hours. Split-day hours sit as two spaced ranges on one
+                  line (wrapping under each other only on narrow screens), and
+                  "Closed" is muted so the open hours stand out. */}
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-0.5 tabular-nums">
                 {groupedHours().map((group) => {
                   const label = dayGroupLabel(group.days, dict.footer);
+                  const open = group.periods.length > 0 || group.byAppointment;
                   return (
                     <Fragment key={group.days.join("-")}>
                       <dt className="font-medium whitespace-nowrap text-white">
-                        <span aria-hidden="true">{label.short}</span>
-                        <span className="sr-only">{label.full}</span>
+                        {label.short === label.full ? (
+                          label.full
+                        ) : (
+                          <>
+                            <span aria-hidden="true">{label.short}</span>
+                            {/* select-none: copying the hours yields the visible
+                                text only, not both labels run together. */}
+                            <span className="sr-only select-none">{label.full}</span>
+                          </>
+                        )}
                       </dt>
-                      <dd className="text-brand-100">
+                      <dd
+                        className={
+                          open ? "flex flex-wrap gap-x-5 text-white" : "text-brand-200"
+                        }
+                      >
                         {group.periods.length > 0
                           ? group.periods.map((p, i) => (
-                              <Fragment key={p.opens}>
-                                {i > 0 ? ", " : ""}
-                                <span className="whitespace-nowrap">{p.display}</span>
-                              </Fragment>
+                              <span key={p.opens} className="whitespace-nowrap">
+                                {i > 0 ? <span className="sr-only">, </span> : null}
+                                {p.display}
+                              </span>
                             ))
                           : group.byAppointment
                             ? dict.common.byAppointment
@@ -143,8 +159,9 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </div>
 
         {/* Bottom clearance so the last lines can scroll above the fixed
-            vendor chat launcher (bottom-right) instead of sitting under it. */}
-        <div className="text-brand-200 mt-5 space-y-2 pb-20 text-xs">
+            vendor chat launcher (bottom-right) instead of sitting under it.
+            From xl the lines end well left of the launcher, so none is needed. */}
+        <div className="text-brand-200 mt-5 space-y-2 pb-20 text-xs xl:pb-0">
           <p>{dict.footer.disclaimer}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>
