@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
     return [
       {
         // Apply the static, request-independent security headers site-wide.
-        // The per-request, nonce-based Content-Security-Policy is set in middleware.
+        // The per-request, nonce-based Content-Security-Policy is set in src/proxy.ts.
         source: "/:path*",
         headers: staticSecurityHeaders(),
       },

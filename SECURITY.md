@@ -8,7 +8,7 @@ Relief website and the controls implemented against the OWASP Top 10.
 | Area | Control |
 | --- | --- |
 | Transport | HSTS (2 years, `includeSubDomains`, `preload`). HTTPS enforced by Vercel. |
-| Content-Security-Policy | Per-request **nonce-based** CSP with `strict-dynamic`. No `unsafe-eval`/`unsafe-inline` for scripts (dev adds `unsafe-eval` only, for React Refresh). Built in `src/middleware.ts`. |
+| Content-Security-Policy | Per-request **nonce-based** CSP with `strict-dynamic`. No `unsafe-eval`/`unsafe-inline` for scripts (dev adds `unsafe-eval` only, for React Refresh). Built in `src/proxy.ts`. |
 | Clickjacking | CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY`. |
 | MIME sniffing | `X-Content-Type-Options: nosniff`. |
 | Referrer / features | `Referrer-Policy: strict-origin-when-cross-origin`; restrictive `Permissions-Policy`; `Cross-Origin-Opener-Policy: same-origin`. |

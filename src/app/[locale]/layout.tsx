@@ -55,7 +55,7 @@ export default async function LocaleLayout({
 
   const dict = await getDictionary(locale);
   // Read the nonce to opt this route into per-request dynamic rendering, which
-  // is required for the middleware's per-request CSP nonce to reach Next's own
+  // is required for the proxy's per-request CSP nonce to reach Next's own
   // script tags in production. It is also attached to the vendor chat loader.
   // (JSON-LD itself no longer needs the nonce.)
   const nonce = await getNonce();

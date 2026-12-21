@@ -98,7 +98,7 @@ src/
   emails/                   # React Email templates (contact form)
   data/                     # verified practice facts (single source of truth)
   styles/globals.css        # Tailwind v4 tokens + base layer
-  middleware.ts             # locale routing + per-request CSP nonce
+  proxy.ts                  # locale routing + per-request CSP nonce
 scripts/check-translations.ts   # build-time translation gate
 scripts/visual-qa/              # incremental screenshot harness
   scenarios.mjs                 #   scenario registry (routes × locales × viewports × states)
@@ -229,7 +229,7 @@ npm run parity -- perf     --baseline-url=$B --candidate-url=$C --label=my-chang
 - **Security headers** — static headers (HSTS, `X-Content-Type-Options`,
   `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) in
   `next.config.ts`; the strict **Content-Security-Policy** is built per request
-  in `src/middleware.ts`.
+  in `src/proxy.ts`.
 - **CSP** — nonce-based with `strict-dynamic`; **no** `unsafe-inline` or
   `unsafe-eval` for scripts (dev adds `unsafe-eval` for React Refresh only).
   Browser-facing third parties are the Aloha (ReviewWave) embeds, Cloudflare

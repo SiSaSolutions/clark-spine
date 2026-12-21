@@ -24,7 +24,7 @@ function persistLocale(locale: Locale) {
  * Each href swaps only the leading locale segment of the CURRENT path (never a
  * user-supplied destination) and preserves the query string and hash, so the
  * user stays exactly where they were. The cookie write on click persists the
- * choice for the middleware's next locale-less request.
+ * choice for the proxy's next locale-less request.
  */
 export function LanguageSelector({
   currentLocale,

@@ -11,7 +11,8 @@ import { defaultLocale, isLocale, locales } from "@/i18n/locales";
 const LOCALE_COOKIE = "NEXT_LOCALE";
 
 /**
- * Middleware responsibilities:
+ * Proxy (Next.js 16's name for middleware; runs on the Node.js runtime)
+ * responsibilities:
  *  1. Locale routing — redirect locale-less paths to a locale-prefixed URL.
  *     The destination locale is chosen ONLY from the allow-list (cookie →
  *     Accept-Language → default). No part of the redirect target is taken from
@@ -19,7 +20,7 @@ const LOCALE_COOKIE = "NEXT_LOCALE";
  *  2. Per-request CSP nonce — generate a fresh nonce, expose it to the app via
  *     the `x-nonce` request header, and set a strict Content-Security-Policy.
  */
-export function middleware(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse {
   const nonce = generateNonce();
   const isDev = process.env.NODE_ENV !== "production";
   const isHttps = isHttpsRequest(

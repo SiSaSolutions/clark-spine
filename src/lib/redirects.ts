@@ -7,13 +7,13 @@
  * bookmarked thank-you URL cannot imply that a new request succeeded. The
  * locale segment is preserved and limited to the supported locales.
  *
- * Locale-less `/inquiry` is first prefixed by middleware, then matched here.
+ * Locale-less `/inquiry` is first prefixed by the proxy (src/proxy.ts), then matched here.
  * Relative import (no `@/` alias) because `next.config.ts` loads this file.
  *
  * The old Wix site (English only) published the pages in `wixPages`; search
  * engines and bookmarks still hold them. Each maps to the page that replaced
  * it. Locale-less paths go to English, the old site's only language; a path
- * that middleware already prefixed keeps its locale.
+ * that the proxy already prefixed keeps its locale.
  */
 export interface PermanentRedirect {
   source: string;
