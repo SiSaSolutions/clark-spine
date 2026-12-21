@@ -158,6 +158,11 @@ const en = {
           body: "Sciatic nerve pain and radiculopathy.",
         },
         {
+          icon: "orthopedic",
+          title: "Orthopedic injuries",
+          body: "Knee, shoulder, arm, hand, and foot injuries.",
+        },
+        {
           icon: "shockwave",
           title: "Shock wave therapy",
           body: "Acoustic pressure-wave therapy for injured soft tissue, when clinically indicated.",
@@ -430,13 +435,9 @@ const en = {
           },
           {
             icon: "concussion",
-            title: "Concussion (mild TBI)",
-            body: "Evaluation of head and neck injuries after a fall or collision, with prompt referral for imaging or to a specialist when symptoms call for it.",
-            conditions: [
-              "Mild traumatic brain injury (mTBI)",
-              "Post-concussion headaches",
-              "Neck injuries with head trauma",
-            ],
+            title: "Concussion",
+            body: "A concussion can be a traumatic brain injury (TBI) or a mild traumatic brain injury (mTBI). We evaluate head and neck injuries after a fall or collision and refer you to the appropriate specialist when necessary.",
+            conditions: ["Post-concussion headaches", "Neck injuries with head trauma"],
           },
           {
             icon: "anxiety",
@@ -600,8 +601,8 @@ const en = {
         },
         {
           icon: "concussion",
-          title: "Concussion (mild TBI)",
-          body: "A concussion is a mild traumatic brain injury (mTBI) from a blow to the head or a sudden jolt. We evaluate head and neck injuries and refer you promptly for imaging or to a specialist when your symptoms call for it.",
+          title: "Concussion",
+          body: "A concussion from a blow to the head or a sudden jolt can be a traumatic brain injury (TBI) or a mild traumatic brain injury (mTBI). We evaluate head and neck injuries and refer you to the appropriate specialist when necessary.",
         },
         {
           icon: "anxiety",
@@ -1018,7 +1019,7 @@ const en = {
       {
         heading: "Contact",
         body: [
-          "For questions about this policy or about information you provided through this website, please contact the office by phone.",
+          "For questions about this policy or about information you provided through this website, please call the office at (908) 497-9440 or email office@clarkspine.com.",
         ],
       },
     ],

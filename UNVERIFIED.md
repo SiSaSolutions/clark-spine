@@ -11,16 +11,28 @@ The following items remain open:
 
 ## 1. Public email address and Contact form recipient
 
-No public inbox address is displayed; `practice.email` stays `null` until the
-practice supplies one. The general Contact form (Contact page) delivers
-server-side to `INQUIRY_OWNER_EMAIL`.
+**Public address (Dec 2026):** Dr. Garabo approved `office@clarkspine.com` for
+general inquiries (text, Dec 2026). Bill Darron (Darron Networking) set up
+Google Workspace on clarkspine.com and confirmed on 2026-12-18 that mail works
+for both `office@clarkspine.com` (contact/general inquiries) and
+`it@clarkspine.com` (website and service accounts; not published). DNS for
+these records lives in Wix until the Cloudflare move; copy the MX, SPF, DKIM,
+and Google verification records over at cutover. `practice.email` shows the
+office address on the Contact page, in the footer, in the Privacy Policy
+contact section, in the email footer, and in the clinic JSON-LD. Before
+launch, send one test message to it and confirm the office receives it. The
+general Contact form (Contact page) delivers server-side to
+`INQUIRY_OWNER_EMAIL`.
 
-**Recipient (Dec 2026):** Dr. Garabo asked for Contact form messages to go to
-`garabochiro@gmail.com`. During testing and confirmation-email design,
-`INQUIRY_OWNER_EMAIL` is set to the developer inbox (`admin@sisa.dev`); switch
-it to `garabochiro@gmail.com` before launch (see `docs/release-checklist.md`)
-and send one test message the office confirms. That address is a delivery
-target only; it is not published on the site. The
+**Recipient (Dec 2026):** Dr. Garabo first asked for Contact form messages to
+go to `garabochiro@gmail.com`, before the Workspace existed. The Workspace
+setup sent to Bill (Dec 15) defines `office@clarkspine.com` as the inbox for
+contact-form messages, and Dr. Garabo approved that address for general
+inquiries (text, Dec 17). **Confirmed (2026-12-20):** `office@clarkspine.com`
+replaces the Gmail address; launch value `INQUIRY_OWNER_EMAIL` =
+`office@clarkspine.com`. During testing and confirmation-email design, `INQUIRY_OWNER_EMAIL`
+is set to the developer inbox (`admin@sisa.dev`); switch it before launch (see
+`docs/release-checklist.md`) and send one test message the office confirms. The
 former forms-submission address was removed with the document workflow; it is
 not used for Aloha submissions.
 
@@ -63,8 +75,10 @@ The policy also describes the site's cookieless Vercel Web Analytics and Speed
 Insights (added Dec 2026, section "Website analytics", EN/ES); include that
 wording in the practice's review.
 
-**Release blocker (Dec 2026):** no practice-approved wording or effective date
-is on record. Both privacy pages therefore show "Draft pending practice
+**Release blocker (Dec 2026):** Dr. Garabo replied "Privacy Policy looks good
+to me" (text, Dec 17), but the text has changed since (analytics section, and the
+Contact section now lists `office@clarkspine.com`), and no effective date is on
+record. Send him the final text for approval. Both privacy pages therefore show "Draft pending practice
 approval" (EN/ES, `privacy.lastUpdated`) instead of a date. Once the practice
 approves the text, replace that status with the approved effective date in
 both locales; do not backdate it.
@@ -75,11 +89,11 @@ Testimonials and star-rating / review structured data remain excluded. Re-adding
 any testimonial requires verified wording **and** written publication rights from
 each patient. Confirm usage rights for any future photography before publishing.
 
-## 5. "Accepting new patients" availability claim
+## 5. "Accepting new patients" availability claim — resolved
 
-The hero eyebrow now displays "Accepting new patients · Clark, NJ". Confirm with
-the practice that they are actively accepting new patients before launch; remove
-or reword the eyebrow if that is not current.
+The hero eyebrow displays "Accepting new patients · Clark, NJ". Dr. Garabo
+confirmed the practice is accepting new patients (Dec 2026). Remove or reword
+the eyebrow if that changes.
 
 ## 6. Aloha (Review Wave) scheduling, patient forms, and chat
 
@@ -222,10 +236,12 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
 
 ## 10. Audit content changes (Dec 2026) — pending clinician sign-off
 
-- **Concussion** (Services, Auto Accident Care): now described as a mild
-  traumatic brain injury (mTBI), with evaluation and prompt referral for
-  imaging or a specialist, replacing "mild to moderate TBI" (CDC treats
-  concussion as mild TBI, distinct from moderate TBI).
+- **Concussion** (Services, Auto Accident Care): reworded per Dr. Garabo's
+  feedback (Dec 2026): a concussion can be a TBI or an mTBI; the practice
+  evaluates head and neck injuries and refers to the appropriate specialist
+  when necessary. No further clinical detail (he does not treat TBI with
+  bleeding and asked not to describe it on the site). Confirm the final
+  English/Spanish wording with him.
 - **Treatment length FAQ** (Patient Center): "Most patients see significant
   improvement within a few weeks" had no supporting evidence on record and was
   replaced with neutral wording (duration and progress depend on the condition

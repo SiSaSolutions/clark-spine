@@ -10,8 +10,8 @@ import { localePath } from "@/lib/routes";
 
 /**
  * Home services overview. Auto accident injuries is a large featured card (its
- * own CTA into the dedicated page), while back/neck/sciatica, shock wave, and
- * MRI interpretation stay as a balanced supporting grid — so the primary
+ * own CTA into the dedicated page), while back/neck/sciatica, orthopedic injuries,
+ * shock wave, and MRI interpretation stay as a balanced supporting grid — so the primary
  * specialty reads as more important without hiding the general offering.
  */
 export function HomeServices({ locale, dict }: { locale: Locale; dict: Dictionary }) {

@@ -46,11 +46,8 @@ export const practice = {
   fax: {
     display: "(908) 497-9442",
   },
-  /**
-   * Public email is not yet supplied by the practice; no email is shown in the
-   * UI until a public address is confirmed (see UNVERIFIED.md).
-   */
-  email: null as string | null,
+  /** Public general-inquiries inbox, approved by Dr. Garabo (Dec 2026). */
+  email: "office@clarkspine.com",
 
   address: {
     line1: "118 Westfield Avenue",

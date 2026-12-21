@@ -10,7 +10,7 @@ import { localePath, primaryNav } from "@/lib/routes";
 
 /**
  * Site footer, kept compact: practice name and main links on one row, then a
- * contact row between hairlines with phone, address, and office hours (days sharing a
+ * contact row between hairlines with phone, fax, email, address, and office hours (days sharing a
  * schedule grouped into one line), then the disclaimer, copyright, and
  * secondary links. All content is localized; contact data and hours come from
  * the single `practice` source.
@@ -69,6 +69,13 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <span className="text-brand-200 block whitespace-nowrap">
                 {dict.common.fax} {practice.fax.display}
               </span>
+              <a
+                href={`mailto:${practice.email}`}
+                className="text-brand-200 block break-words hover:text-white"
+              >
+                <span className="sr-only">{dict.common.email}: </span>
+                {practice.email}
+              </a>
             </p>
           </div>
 

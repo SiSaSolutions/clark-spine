@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   CalendarCheck,
+  Mail,
   MapPin,
   MessageCircle,
   Phone,
@@ -109,6 +110,17 @@ export default async function ContactPage({
       icon: Send,
       title: contact.methods.message.title,
       body: contact.methods.message.body,
+      detail: (
+        <p className="text-muted mt-3 flex items-center gap-2 text-sm">
+          <Mail aria-hidden className="size-4 shrink-0" />
+          <span className="min-w-0 break-words">
+            {dict.common.email}:{" "}
+            <a href={`mailto:${practice.email}`} className="text-link underline">
+              {practice.email}
+            </a>
+          </span>
+        </p>
+      ),
       action: (
         <a href="#contact-form" className={actionLinkClass}>
           {contact.methods.message.action}

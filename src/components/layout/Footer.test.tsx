@@ -14,6 +14,10 @@ describe("Footer", () => {
       "tel:+19084979440",
     );
     expect(screen.getByText(/Fax \(908\) 497-9442/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /office@clarkspine\.com/ })).toHaveAttribute(
+      "href",
+      "mailto:office@clarkspine.com",
+    );
     expect(screen.getByText(/118 Westfield Avenue, Suites 3 & 4/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Get directions/ })).toHaveAttribute(
       "target",

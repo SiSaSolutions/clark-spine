@@ -43,6 +43,7 @@ export function localBusinessJsonLd(locale: Locale) {
     url: absolute(localePath(locale, "home")),
     telephone: practice.phone.e164,
     faxNumber: practice.fax.display,
+    email: practice.email,
     image: absolute(brandAssets.ogImage),
     logo: absolute(brandAssets.icon512),
     address: {

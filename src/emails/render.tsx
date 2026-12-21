@@ -179,6 +179,7 @@ export async function renderConfirmationEmail({
       labels.practiceName,
       formattedAddress(),
       `${layoutLabels[locale].phone}: ${practice.phone.display}`,
+      `${layoutLabels[locale].email}: ${practice.email}`,
       "",
       labels.body2,
     ].join("\n"),

@@ -17,17 +17,20 @@ export const layoutLabels: Record<
   Locale,
   {
     phone: string;
+    email: string;
     website: string;
     schedule: string;
   }
 > = {
   en: {
     phone: "Phone",
+    email: "Email",
     website: "Visit our website",
     schedule: "Schedule online",
   },
   es: {
     phone: "Teléfono",
+    email: "Correo",
     website: "Visite nuestro sitio web",
     schedule: "Programar en línea",
   },
