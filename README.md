@@ -36,6 +36,10 @@ Node from `.nvmrc`). Held back on purpose, re-check when the constraint lifts:
   differently in 1.94.0), which would change the approved iconography.
 - `@types/node` > 22: types must not promise APIs newer than the oldest
   supported runtime (`engines`; confirm the Vercel Node version first).
+- `jsdom` > 26: from 27 on it reports `display: inline` for spans, and the
+  accessible-name library used by Testing Library (`dom-accessibility-api`,
+  up to 0.7.1) then drops the space after visually hidden prefixes such as
+  "Call: ". Browsers keep it, so tests would stop matching real names.
 
 ## Getting started
 
