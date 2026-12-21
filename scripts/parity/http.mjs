@@ -28,8 +28,17 @@ const PAGES = [
 ];
 const DROP_HEADERS = new Set(["date", "connection", "keep-alive", "transfer-encoding"]);
 
+const BROWSER_UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36";
+
+/**
+ * Raw HTTP request (no redirects followed). Sends a browser User-Agent unless
+ * the caller sets one; `"user-agent": null` sends none at all.
+ */
 export function request(baseUrl, pathname, { method = "GET", headers = {}, body } = {}) {
   const url = new URL(baseUrl);
+  headers = { "user-agent": BROWSER_UA, ...headers };
+  if (headers["user-agent"] === null) delete headers["user-agent"];
   return new Promise((resolve, reject) => {
     const req = http.request(
       { host: url.hostname, port: url.port, path: pathname, method, headers },
@@ -108,7 +117,9 @@ export function analyzeHtml(html, cspNonceValue) {
   const meta = [...head.matchAll(/<meta\b[^>]*>/g)]
     .map((m) => attrs(m[0]))
     .filter((a) => a.name || a.property)
-    .map((a) => ({ key: a.name ?? a.property, content: a.content }));
+    .map((a) => ({ key: a.name ?? a.property, content: a.content }))
+    // Tag order inside <head> carries no meaning for these; compare as a set.
+    .sort((x, y) => `${x.key} ${x.content}`.localeCompare(`${y.key} ${y.content}`));
   const links = [...head.matchAll(/<link\b[^>]*>/g)]
     .map((m) => attrs(m[0]))
     .filter((a) => !["stylesheet", "preload", "modulepreload", "expect"].includes(a.rel))
@@ -118,7 +129,8 @@ export function analyzeHtml(html, cspNonceValue) {
       hreflang: a.hreflang,
       sizes: a.sizes,
       type: a.type,
-    }));
+    }))
+    .sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
   const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => attrs(m[0]));
   const executable = scripts.filter((s) => s.type !== "application/ld+json");
   const jsonLd = [
@@ -166,6 +178,7 @@ function matrix() {
     },
     "html",
   ]);
+  out.push(["page en no user-agent", "/en", { headers: { "user-agent": null } }, "html"]);
   out.push([
     "page en https proxy",
     "/en",
