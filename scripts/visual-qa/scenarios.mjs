@@ -176,3 +176,115 @@ export function selectScenarios(specs) {
   }
   return selected;
 }
+
+// ---------------------------------------------------------------------------
+// Baseline-vs-candidate comparison scenarios (`--compare`; see compare.mjs).
+// Kept separate from SCENARIOS so the incremental suite and its filenames are
+// unchanged. Compare runs capture each scenario from two servers and diff the
+// pixels; they never write to OUT_DIR.
+// ---------------------------------------------------------------------------
+
+/** Pages captured only in compare runs (no mobile menu chrome on the 404). */
+export const COMPARE_EXTRA_ROUTES = [
+  { slug: "privacy", path: "/privacy" },
+  { slug: "not-found", path: "/no-such-page", status: 404 },
+];
+
+const STATE_VIEWPORTS = VIEWPORTS.filter(
+  (v) => (v.width === 1440 && v.height === 900) || (v.width === 390 && v.height === 844),
+);
+
+/**
+ * Interactive states for compare runs. `fullPage` states are static page
+ * states; overlay and focus states are captured at the viewport.
+ */
+export const COMPARE_STATES = [
+  {
+    state: "mobile-menu",
+    route: "home",
+    viewports: MOBILE_MENU_VIEWPORTS,
+    fullPage: false,
+  },
+  {
+    state: "faq-open",
+    route: "patient-center",
+    viewports: STATE_VIEWPORTS,
+    fullPage: true,
+  },
+  {
+    state: "lightbox-open",
+    route: "contact",
+    viewports: STATE_VIEWPORTS,
+    fullPage: false,
+  },
+  {
+    state: "skip-link-focus",
+    route: "home",
+    viewports: STATE_VIEWPORTS,
+    fullPage: false,
+  },
+  {
+    state: "contact-errors",
+    route: "contact",
+    viewports: STATE_VIEWPORTS,
+    fullPage: true,
+  },
+  {
+    state: "turnstile-unavailable",
+    route: "contact",
+    viewports: STATE_VIEWPORTS,
+    fullPage: true,
+  },
+];
+
+/**
+ * Every compare scenario: each route (incl. extras) × locale × viewport as a
+ * full-page default capture, plus the interactive states in both locales.
+ */
+export function buildCompareScenarios() {
+  const routes = [...ROUTES, ...COMPARE_EXTRA_ROUTES];
+  const scenarios = [];
+  for (const locale of LOCALES) {
+    for (const route of routes) {
+      for (const viewport of VIEWPORTS) {
+        const id = `${route.slug}-${locale}-${viewport.class}-${viewport.width}x${viewport.height}-full`;
+        scenarios.push({
+          id,
+          filename: `${id}.png`,
+          routeSlug: route.slug,
+          path: route.path,
+          locale,
+          class: viewport.class,
+          viewportName: `${viewport.width}x${viewport.height}`,
+          width: viewport.width,
+          height: viewport.height,
+          state: "default",
+          fullPage: true,
+        });
+      }
+    }
+    for (const def of COMPARE_STATES) {
+      const route = routes.find((r) => r.slug === def.route);
+      for (const viewport of def.viewports) {
+        const id = `${def.state}-${locale}-${viewport.width}x${viewport.height}`;
+        scenarios.push({
+          id,
+          filename: `${id}.png`,
+          routeSlug: route.slug,
+          path: route.path,
+          locale,
+          class: viewport.class,
+          viewportName: `${viewport.width}x${viewport.height}`,
+          width: viewport.width,
+          height: viewport.height,
+          state: def.state,
+          fullPage: def.fullPage,
+        });
+      }
+    }
+  }
+  return scenarios;
+}
+
+export const COMPARE_SCENARIOS = buildCompareScenarios();
+export const COMPARE_STATE_NAMES = COMPARE_STATES.map((s) => s.state);

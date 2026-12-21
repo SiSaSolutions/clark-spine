@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
 
 /**
- * Next 15 streams page metadata (title, description, canonical, hreflang,
+ * Next.js streams page metadata (title, description, canonical, hreflang,
  * robots) into <body> for user agents that do not match `htmlLimitedBots`.
  * Search engines expect canonical/hreflang/robots in <head>, so the config
  * must block on metadata for every agent, crawlers and browsers alike.

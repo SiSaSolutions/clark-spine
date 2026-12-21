@@ -112,8 +112,14 @@ export function resolveCaptureDir(
   dir: string | undefined,
   root = process.cwd(),
 ): string | null {
-  const resolved = path.resolve(root, dir?.trim() || DEFAULT_CAPTURE_DIR);
-  const base = path.resolve(root);
+  // Runtime paths for the local capture sink only. `turbopackIgnore` (here
+  // and in captureTransport) keeps Turbopack from tracing the whole project
+  // into the API function bundle.
+  const resolved = path.resolve(
+    /*turbopackIgnore: true*/ root,
+    dir?.trim() || DEFAULT_CAPTURE_DIR,
+  );
+  const base = path.resolve(/*turbopackIgnore: true*/ root);
   return resolved.startsWith(base + path.sep) ? resolved : null;
 }
 
@@ -130,7 +136,7 @@ export function captureTransport(dir: string): EmailTransport {
         .update(email.idempotencyKey)
         .digest("hex")
         .slice(0, 16);
-      const base = path.join(dir, `${email.purpose}-${id}`);
+      const base = path.join(/*turbopackIgnore: true*/ dir, `${email.purpose}-${id}`);
       try {
         await mkdir(dir, { recursive: true });
         const record = {

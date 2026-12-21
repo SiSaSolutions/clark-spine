@@ -9,6 +9,7 @@ import {
   REVIEWWAVE_LOADER_SRC,
   type ReviewWaveWidget,
 } from "@/lib/integrations/reviewwave";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export interface ReviewWaveEmbedLabels {
   /** Accessible name for the region that holds the widget. */
@@ -73,8 +74,24 @@ export function ReviewWaveEmbed({
   enabled?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<Status>(enabled ? "idle" : "disabled");
   const embedId = REVIEWWAVE_EMBED_IDS[widget];
+  const hydrated = useHydrated();
+  // The settled result of a mount, tagged with the inputs it belongs to, so
+  // new inputs start over as "loading". Until then the status is derived:
+  // "idle" on the server, during hydration, and before a same-document
+  // reload; "loading" once the browser mounts the widget.
+  const runKey = `${embedId}|${nonce}|${timeoutMs}`;
+  const [outcome, setOutcome] = useState<{
+    runKey: string;
+    status: "ready" | "failed";
+  } | null>(null);
+  const status: Status = !enabled
+    ? "disabled"
+    : outcome?.runKey === runKey
+      ? outcome.status
+      : hydrated && !renderedInDocument.has(embedId)
+        ? "loading"
+        : "idle";
 
   useEffect(() => {
     const host = hostRef.current;
@@ -88,7 +105,7 @@ export function ReviewWaveEmbed({
       return;
     }
 
-    setStatus("loading");
+    const key = `${embedId}|${nonce}|${timeoutMs}`;
     let settled = false;
 
     const settle = (next: "ready" | "failed") => {
@@ -97,7 +114,7 @@ export function ReviewWaveEmbed({
       observer.disconnect();
       window.clearTimeout(timer);
       if (next === "ready") renderedInDocument.add(embedId);
-      setStatus(next);
+      setOutcome({ runKey: key, status: next });
     };
 
     const isRendered = () => host.querySelector(".rw-embed-wrap form") !== null;

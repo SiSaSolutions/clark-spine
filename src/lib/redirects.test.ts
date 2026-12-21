@@ -45,7 +45,7 @@ describe("legacy Wix page redirects", () => {
     expect(resolve("/to-the-patients-of-dr-edward-lubrano")).toBe("/en/about");
   });
 
-  it("keep a locale that middleware already added", () => {
+  it("keep a locale that the proxy already added", () => {
     expect(resolve("/es/contact-us")).toBe("/es/contact");
     expect(resolve("/en/home")).toBe("/en");
   });

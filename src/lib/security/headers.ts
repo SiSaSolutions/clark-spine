@@ -4,7 +4,7 @@
  * Split into two concerns:
  *  - `staticSecurityHeaders()` — request-independent headers applied via
  *    `next.config.ts` `headers()`.
- *  - `buildContentSecurityPolicy()` — the per-request CSP built in middleware
+ *  - `buildContentSecurityPolicy()` — the per-request CSP built in the proxy (src/proxy.ts)
  *    with a fresh nonce so we never need `unsafe-inline` for scripts.
  *
  * Third-party origins: the Aloha (ReviewWave) scheduler, patient intake, and
@@ -42,7 +42,7 @@ const PERMISSIONS_POLICY = [
 
 /**
  * HSTS: enforce HTTPS for two years including subdomains. Deliberately NOT a
- * static header — middleware sends it only on responses served over HTTPS (see
+ * static header — the proxy sends it only on responses served over HTTPS (see
  * `isHttpsRequest`). Keying it on NODE_ENV is not enough: `npm start` runs a
  * production build over plain http://localhost, and Safari/WebKit applies HSTS
  * to `localhost` and persists it for the full max-age, upgrading every request

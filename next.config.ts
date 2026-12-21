@@ -30,18 +30,25 @@ const nextConfig: NextConfig = {
   ...(distDir ? { distDir } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
+  // AGENTS.md is maintained by hand. Stop `next dev` from writing its own
+  // managed sections (agent rules, upgrade reminders) into it.
+  agentRules: false,
   // Render <title>, description, canonical, hreflang, and robots metadata in
-  // the initial <head> for every user agent. Next 15 otherwise streams it into
+  // the initial <head> for every user agent. Next.js otherwise streams it into
   // <body> for agents outside its "HTML-limited bots" list — including
   // Googlebot, whose documented rules accept rel=canonical only in <head>.
   // Metadata here resolves synchronously, so blocking on it costs no
   // measurable time.
   htmlLimitedBots: /.*/,
-  // Fail the production build on type or lint errors rather than shipping them.
+  // Fail the production build on type errors rather than shipping them. Lint
+  // errors fail it too: `npm run build` runs `npm run lint` before `next build`
+  // (Next.js 16 no longer lints during the build).
   typescript: { ignoreBuildErrors: false },
-  eslint: { ignoreDuringBuilds: false },
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    agentUpgrade: false,
   },
   async redirects() {
     return legacyRedirects;
@@ -50,7 +57,7 @@ const nextConfig: NextConfig = {
     return [
       {
         // Apply the static, request-independent security headers site-wide.
-        // The per-request, nonce-based Content-Security-Policy is set in middleware.
+        // The per-request, nonce-based Content-Security-Policy is set in src/proxy.ts.
         source: "/:path*",
         headers: staticSecurityHeaders(),
       },

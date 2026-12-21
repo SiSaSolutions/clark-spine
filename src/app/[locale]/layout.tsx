@@ -55,14 +55,21 @@ export default async function LocaleLayout({
 
   const dict = await getDictionary(locale);
   // Read the nonce to opt this route into per-request dynamic rendering, which
-  // is required for the middleware's per-request CSP nonce to reach Next's own
+  // is required for the proxy's per-request CSP nonce to reach Next's own
   // script tags in production. It is also attached to the vendor chat loader.
   // (JSON-LD itself no longer needs the nonce.)
   const nonce = await getNonce();
   const policy = deploymentPolicy();
 
   return (
-    <html lang={localeHtmlLang[locale]} className={`${inter.variable} ${lora.variable}`}>
+    // data-scroll-behavior: globals.css sets `scroll-behavior: smooth` for
+    // in-page links; this tells Next.js to suspend it during route changes so
+    // a new page starts at the top instantly instead of scrolling there.
+    <html
+      lang={localeHtmlLang[locale]}
+      className={`${inter.variable} ${lora.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
         {/* Without JavaScript, AnimateIn's server-rendered opacity:0 would
             never be lifted; show reveal-on-scroll content statically. */}

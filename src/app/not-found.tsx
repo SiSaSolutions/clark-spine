@@ -14,7 +14,7 @@ import { localeHtmlLang, toLocale } from "@/i18n/locales";
 /**
  * Custom, locale-aware 404. The root layout is a passthrough, so this renders
  * its own <html>/<body>. The active locale comes from the `x-locale` header set
- * by middleware; content is localized and includes a minimal branded header, a
+ * by the proxy (src/proxy.ts); content is localized and includes a minimal branded header, a
  * document title, the office phone, and links to the pages patients most often
  * need, so a stale bookmark or mistyped address is not a dead end. Returns an
  * HTTP 404 status.

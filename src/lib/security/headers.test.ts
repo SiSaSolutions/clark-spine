@@ -79,7 +79,7 @@ describe("buildContentSecurityPolicy", () => {
 });
 
 describe("staticSecurityHeaders", () => {
-  it("never sends HSTS statically (middleware sends it over HTTPS only)", () => {
+  it("never sends HSTS statically (the proxy sends it over HTTPS only)", () => {
     const keys = staticSecurityHeaders().map((h) => h.key);
     expect(keys).not.toContain("Strict-Transport-Security");
     expect(keys).toContain("X-Content-Type-Options");

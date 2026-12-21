@@ -12,7 +12,7 @@ Next.js App Router and optimized for deployment on Vercel.
 
 | Concern | Choice |
 | --- | --- |
-| Framework | Next.js 15 (App Router, React Server Components) |
+| Framework | Next.js 16 (App Router, React Server Components) |
 | Language | TypeScript (strict) |
 | UI | React 19 |
 | Styling | Tailwind CSS v4 (CSS-first tokens) |
@@ -25,9 +25,21 @@ Next.js App Router and optimized for deployment on Vercel.
 | Scheduling, patient forms, chat | Aloha (ReviewWave) embeds — vendor-hosted, configured in `src/lib/integrations/reviewwave.ts` |
 | Tests | Vitest + Testing Library |
 
-Versions are pinned to a mutually-compatible stable set (see `package.json`).
-The absolute-newest majors (Next 16, TypeScript 7, ESLint 10) were intentionally
-deferred in favor of this proven-compatible baseline; upgrade once validated.
+Versions are the newest mutually compatible stable set (see `package.json`;
+Node from `.nvmrc`). Held back on purpose, re-check when the constraint lifts:
+
+- ESLint 10: `eslint-plugin-react`, `-import`, and `-jsx-a11y` (bundled by
+  `eslint-config-next`) declare ESLint ≤ 9; installing 10 fails `npm ls`.
+- TypeScript 7: `eslint-config-next` and `typescript-eslint` require
+  TypeScript < 6.1.
+- `lucide-react` ≥ 0.545 / 1.x: redraws icons the site uses (20 of 57 render
+  differently in 1.94.0), which would change the approved iconography.
+- `@types/node` > 22: types must not promise APIs newer than the oldest
+  supported runtime (`engines`; confirm the Vercel Node version first).
+- `jsdom` > 26: from 27 on it reports `display: inline` for spans, and the
+  accessible-name library used by Testing Library (`dom-accessibility-api`,
+  up to 0.7.1) then drops the space after visually hidden prefixes such as
+  "Call: ". Browsers keep it, so tests would stop matching real names.
 
 ## Getting started
 
@@ -70,6 +82,8 @@ stored preference or the `Accept-Language` header.
 | `npm run screenshots:reset` | Explicit full reset: wipe the screenshot directory, then full suite |
 | `npm run screenshots:dry -- <scope>` | Dry run: report the planned scope without capturing anything |
 | `npm run screenshots:clean` | Delete the generated screenshot set only |
+| `npm run screenshots:compare -- …` | Pixel-compare a baseline and a candidate server (see "Baseline-vs-candidate parity") |
+| `npm run parity -- <build\|serve\|http\|behavior\|perf> …` | Build/serve parity servers and compare HTTP, behavior/a11y, and performance |
 | `npm run email:dev` | Preview the Contact form emails (EN/ES samples) at localhost:3030 |
 | `npm run email:qa` | Screenshot the emails across client approximations, widths, light/dark → `artifacts/email-qa/` |
 | `npm run email:send-test` | Send every email sample to `DEV_EMAIL_OVERRIDE` only, via real Resend (see `docs/email-qa.md`) |
@@ -88,7 +102,7 @@ src/
   emails/                   # React Email templates (contact form)
   data/                     # verified practice facts (single source of truth)
   styles/globals.css        # Tailwind v4 tokens + base layer
-  middleware.ts             # locale routing + per-request CSP nonce
+  proxy.ts                  # locale routing + per-request CSP nonce
 scripts/check-translations.ts   # build-time translation gate
 scripts/visual-qa/              # incremental screenshot harness
   scenarios.mjs                 #   scenario registry (routes × locales × viewports × states)
@@ -97,6 +111,8 @@ scripts/visual-qa/              # incremental screenshot harness
   fs-safety.mjs                 #   path guards + safe per-file replacement
   capture.mjs                   #   Playwright capture + layout assertions
   cli.mjs                       #   command-line entry point
+  compare.mjs, image-diff.mjs   #   baseline-vs-candidate pixel comparison
+scripts/parity/                 # baseline-vs-candidate HTTP, behavior, perf probes
 scripts/screenshots-clean.mjs   # full wipe (reset mode only)
 ```
 
@@ -153,6 +169,50 @@ The harness expects a production server (`npm run build && npm run start`), or
 set `VISUAL_QA_START=1` to have it spawn one (use `VISUAL_QA_PORT` if 3000 is
 taken).
 
+### Baseline-vs-candidate parity (upgrades and refactors)
+
+For changes that must not alter anything a visitor sees, compare a build of
+the change (candidate) with a build of the base commit (baseline), both served
+locally with the same controlled environment (`scripts/parity/env.mjs`:
+capture-only email, stubbed Aloha and Turnstile, in-server egress guard):
+
+```bash
+git worktree add --detach ../clark-spine-baseline <base-commit>   # once; npm ci there
+npm run parity -- build ../clark-spine-baseline     # each side → .next-parity
+npm run parity -- build .
+npm run parity -- serve ../clark-spine-baseline 3201   # keep running
+npm run parity -- serve . 3202                         # keep running
+B=http://127.0.0.1:3201 C=http://127.0.0.1:3202
+npm run screenshots:compare -- --baseline-url=$B --candidate-url=$C --label=my-change
+npm run parity -- http     --baseline-url=$B --candidate-url=$C --label=my-change
+npm run parity -- behavior --baseline-url=$B --candidate-url=$C --label=my-change
+npm run parity -- perf     --baseline-url=$B --candidate-url=$C --label=my-change
+```
+
+- `screenshots:compare` captures every page (plus privacy and the 404) in both
+  locales at all 11 viewports as full-page screenshots, plus interactive
+  states (mobile menu, FAQ open, lightbox open, skip-link focus, contact
+  validation errors, Turnstile unavailable), and diffs them pixel by pixel.
+  Any differing pixel fails; nothing is masked. Report:
+  `artifacts/screenshots/compare/<label>/index.html`. `--store-baseline=<commit>`
+  also stores the baseline captures write-once in
+  `artifacts/screenshots/baseline/<commit>/`.
+- `http` compares status codes, headers, head metadata, JSON-LD, redirects,
+  robots/sitemap/manifest, image optimizer responses, API boundary answers,
+  and CSP nonce discipline. `behavior` compares ARIA snapshots, Tab order, axe
+  violations, keyboard flows, journeys, scroll behavior, no-JavaScript
+  visibility, and motion traces. `perf` runs an interleaved lab comparison
+  (mobile throttled and desktop); pass `--noise=<A/A perf.json>` to flag
+  regressions beyond run-to-run noise.
+- `npm run parity -- emails --baseline-dir=… --candidate-dir=… --label=…`
+  compares the emails two `test:e2e` runs captured (`artifacts/e2e/email-capture`):
+  byte-identical HTML and text apart from the run token, submission
+  reference, and timestamps.
+- Each command accepts `--plant`, which seeds one known difference on the
+  candidate side; a run with it must fail. Exit codes: 0 equal, 1 different,
+  2 inconclusive. Run a baseline-vs-baseline (A/A) comparison first when the
+  machine, browser, or Node version changes.
+
 ## Internationalization
 
 - Locales are defined once in `src/i18n/locales.ts`; every locale check funnels
@@ -173,7 +233,7 @@ taken).
 - **Security headers** — static headers (HSTS, `X-Content-Type-Options`,
   `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) in
   `next.config.ts`; the strict **Content-Security-Policy** is built per request
-  in `src/middleware.ts`.
+  in `src/proxy.ts`.
 - **CSP** — nonce-based with `strict-dynamic`; **no** `unsafe-inline` or
   `unsafe-eval` for scripts (dev adds `unsafe-eval` for React Refresh only).
   Browser-facing third parties are the Aloha (ReviewWave) embeds, Cloudflare

@@ -9,10 +9,11 @@ import {
 } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { markOverlayOpen } from "@/lib/overlay";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export interface LightboxPhoto {
   src: StaticImageData;
@@ -53,12 +54,11 @@ export function ImageLightbox({
 }) {
   const reduceMotion = useReducedMotion();
   const titleId = useId();
-  const [mounted, setMounted] = useState(false);
+  // The portal target (document.body) exists only in the browser.
+  const mounted = useHydrated();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   const total = photos.length;
   const isOpen = index !== null && index >= 0 && index < total && total > 0;

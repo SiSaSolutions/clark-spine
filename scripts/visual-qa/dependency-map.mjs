@@ -50,7 +50,7 @@ export const RULES = [
   // ---- Global: styles, tokens, fonts, root layouts, build config ----
   {
     match:
-      /^src\/styles\/|^src\/lib\/brand\.ts$|^src\/lib\/fonts\.ts$|^src\/app\/layout\.tsx$|^src\/app\/\[locale\]\/layout\.tsx$|^postcss\.config\.|^tailwind\.config\.|^next\.config\.|^src\/middleware\.ts$/,
+      /^src\/styles\/|^src\/lib\/brand\.ts$|^src\/lib\/fonts\.ts$|^src\/app\/layout\.tsx$|^src\/app\/\[locale\]\/layout\.tsx$|^postcss\.config\.|^tailwind\.config\.|^next\.config\.|^src\/proxy\.ts$/,
     scope: "global",
     specs: [{ ...ALL_STATES, reason: "global styles/layout/config affect all routes" }],
     reason: "global styles, tokens, root layout, or config",
@@ -321,7 +321,7 @@ export const RULES = [
   // ---- Server-only code with no rendered output ----
   {
     match:
-      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env|redirects)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$/,
+      /^src\/app\/api\/|^src\/emails\/|^src\/lib\/(email|rate-limit|turnstile|inquiry-errors|request-ip|env|public-env|redirects)\.ts$|^src\/lib\/security\/|^scripts\/(check-translations\.ts|generate-brand-assets\.mjs)$|^scripts\/(parity|e2e)\//,
     scope: "none",
     reason: "server-only or non-UI code with no visual impact",
   },

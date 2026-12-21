@@ -8,6 +8,10 @@ import { locales } from "@/i18n/locales";
 import { requiresDocumentNavigation } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
+function persistLocale(locale: Locale) {
+  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
+
 /**
  * Language toggle: a compact segmented control with one link per locale.
  *
@@ -20,7 +24,7 @@ import { cn } from "@/lib/utils";
  * Each href swaps only the leading locale segment of the CURRENT path (never a
  * user-supplied destination) and preserves the query string and hash, so the
  * user stays exactly where they were. The cookie write on click persists the
- * choice for the middleware's next locale-less request.
+ * choice for the proxy's next locale-less request.
  */
 export function LanguageSelector({
   currentLocale,
@@ -41,10 +45,6 @@ export function LanguageSelector({
 
   function hrefFor(locale: Locale) {
     return `/${locale}${rest}`;
-  }
-
-  function persist(locale: Locale) {
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   }
 
   return (
@@ -75,7 +75,7 @@ export function LanguageSelector({
             hrefLang={locale}
             lang={locale}
             aria-current={isCurrent ? "true" : undefined}
-            onClick={() => persist(locale)}
+            onClick={() => persistLocale(locale)}
             className={cn(
               "relative z-10 inline-flex min-h-9 min-w-11 items-center justify-center rounded-full px-3 font-medium transition-colors",
               isCurrent ? "text-brand-700" : "text-ink-soft hover:text-ink",

@@ -238,7 +238,7 @@ async function interactiveSmoke({ page, scenario, failures }) {
 }
 
 /** Open the mobile menu and wait for it to settle. Returns failure strings. */
-async function openMobileMenu({ page, scenario }) {
+export async function openMobileMenu({ page, scenario }) {
   const failures = [];
   const label = scenario.id;
   const menuBtn = mobileMenuButton(page);
