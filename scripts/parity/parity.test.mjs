@@ -93,9 +93,19 @@ describe("behavior helpers", () => {
   it("accepts motion within tolerance and rejects a different curve or end state", () => {
     const base = { t: [null, 0, 0.5, 1] };
     expect(compareTraces(base, { t: [null, 0.05, 0.55, 1] })).toEqual([]);
-    expect(compareTraces(base, { t: [null, 0, 0.9, 1] })).toHaveLength(1);
+    expect(compareTraces(base, { t: [null, 0, 0.25, 1] })).toHaveLength(1);
     expect(compareTraces(base, { t: [null, 0, 0.5, 0.99] })).toHaveLength(1);
     expect(compareTraces(base, {})).toHaveLength(1);
+  });
+
+  it("tolerates a one-bucket phase offset but not a slower animation", () => {
+    const slide = { t: [null, 1, 0.966, 0.865, 0.7, 0.487, 0.282, 0.121, 0.027, 0, 0] };
+    const shifted = {
+      t: [null, 0.977, 0.889, 0.734, 0.53, 0.32, 0.148, 0.041, 0.001, 0, 0],
+    };
+    const slower = { t: [null, 1, 1, 0.98, 0.95, 0.9, 0.8, 0.7, 0.5, 0.3, 0] };
+    expect(compareTraces(slide, shifted)).toEqual([]);
+    expect(compareTraces(slide, slower)).toHaveLength(1);
   });
 });
 

@@ -520,14 +520,22 @@ export function compareTraces(a, b, tolerance = MOTION_TOLERANCE) {
       out.push({ trace: key, problem: "missing", baseline: x, candidate: y });
       continue;
     }
+    // Sampling starts at an arbitrary point within a frame, so a trace may
+    // be offset by up to one 50 ms bucket: compare each candidate point with
+    // the nearest of the baseline's neighbouring buckets. A different
+    // duration or easing still moves the curve far outside the tolerance.
     let worst = 0;
     for (let i = 0; i < Math.max(x.length, y.length); i++) {
-      if (x[i] === null && y[i] === null) continue;
-      if (x[i] === null || y[i] === null) {
+      const near = [x[i - 1], x[i], x[i + 1]].filter((v) => typeof v === "number");
+      if (y[i] === null || y[i] === undefined) {
+        if (x[i] !== null && x[i] !== undefined && !near.length) worst = Infinity;
+        continue;
+      }
+      if (!near.length) {
         worst = Infinity;
         continue;
       }
-      worst = Math.max(worst, Math.abs(x[i] - y[i]));
+      worst = Math.max(worst, Math.min(...near.map((v) => Math.abs(v - y[i]))));
     }
     // Both traces must also settle on the same final value.
     if (worst > tolerance || x.at(-1) !== y.at(-1))
