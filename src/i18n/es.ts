@@ -288,6 +288,14 @@ const es: Dictionary = {
             main: "Mini-especialización en neurorradiología",
             sub: "Estudio avanzado de imágenes",
           },
+          {
+            main: "Formación en reconstrucción de accidentes",
+            sub: "Cursos de posgrado sobre dinámica de choques y fuerzas de colisión",
+          },
+          {
+            main: "Formación en evaluación de deficiencias",
+            sub: "Cursos sobre las AMA Guides to the Evaluation of Permanent Impairment",
+          },
         ],
       },
     },
@@ -299,15 +307,15 @@ const es: Dictionary = {
       items: [
         {
           title: "Imágenes de columna y MRI",
-          body: "Lectura de estudios de MRI y radiografías de la columna, relacionando lo que muestran las imágenes con lo que usted siente.",
+          body: "Lectura de estudios de MRI y radiografías de la columna, incluidas lesiones nuevas junto a desgaste previo, relacionando los hallazgos con sus síntomas y su examen.",
         },
         {
           title: "Biomecánica de la columna",
-          body: "Cómo se mueve la columna y cómo soporta la carga, para que la atención trate el origen del dolor y no solo la zona adolorida.",
+          body: "Cómo se mueve la columna y se mantiene estable, y cómo las lesiones de ligamentos o discos pueden alterar ese movimiento, para tratar el origen del dolor.",
         },
         {
           title: "Trauma y lesiones por colisión",
-          body: "Evaluación de lesiones por accidentes automovilísticos y caídas, incluidos los síntomas que aparecen días después.",
+          body: "Cómo afectan al cuerpo las fuerzas de un choque, y la evaluación de lesiones por accidentes de auto y caídas, incluidos síntomas que aparecen días después.",
         },
         {
           title: "Evaluación ortopédica y neurológica",

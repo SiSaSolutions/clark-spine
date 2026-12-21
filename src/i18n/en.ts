@@ -282,6 +282,14 @@ const en = {
           { main: "MRI qualified", sub: "Spinal MRI interpretation" },
           { main: "Hospital qualified", sub: "" },
           { main: "Mini-fellowship in neuroradiology", sub: "Advanced imaging study" },
+          {
+            main: "Training in accident reconstruction",
+            sub: "Postgraduate coursework in crash dynamics and collision forces",
+          },
+          {
+            main: "Training in impairment evaluation",
+            sub: "Coursework on the AMA Guides to the Evaluation of Permanent Impairment",
+          },
         ],
       },
     },
@@ -293,15 +301,15 @@ const en = {
       items: [
         {
           title: "Spine imaging and MRI",
-          body: "Reading spinal MRI and X-ray studies and matching what the images show to what you are feeling.",
+          body: "Reading spinal MRI and X-ray studies, including new injuries alongside older wear and tear, and matching the findings to your symptoms and exam.",
         },
         {
           title: "Spinal biomechanics",
-          body: "How the spine moves and carries load, so care addresses the source of the pain rather than only the sore spot.",
+          body: "How the spine moves and stays stable, and how ligament or disc injuries can change that movement, so care targets the source of pain.",
         },
         {
           title: "Trauma and collision injuries",
-          body: "Evaluating injuries from car accidents and falls, including symptoms that surface days after the event.",
+          body: "How crash forces affect the body, and evaluating injuries from car accidents and falls, including symptoms that surface days later.",
         },
         {
           title: "Orthopedic and neurological evaluation",
