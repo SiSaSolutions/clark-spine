@@ -131,10 +131,13 @@ export function analyzeHtml(html, cspNonceValue) {
       type: a.type,
     }))
     .sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
-  const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => attrs(m[0]));
+  // Case-insensitive: a script tag counts whatever its casing.
+  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => attrs(m[0]));
   const executable = scripts.filter((s) => s.type !== "application/ld+json");
   const jsonLd = [
-    ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ...html.matchAll(
+      /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script\s*>/gi,
+    ),
   ].map((m) => JSON.parse(m[1]));
   return {
     lang: html.match(/<html[^>]*\slang="([^"]+)"/)?.[1] ?? null,

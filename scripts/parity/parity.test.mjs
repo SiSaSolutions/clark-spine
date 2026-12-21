@@ -77,6 +77,14 @@ describe("analyzeHtml", () => {
       hasExecutableScripts: true,
     });
   });
+
+  it("counts script tags regardless of case", () => {
+    const upper = html
+      .replace("<script>self", '<SCRIPT nonce="x">self')
+      .replace("</script></body>", "</SCRIPT></body>");
+    expect(analyzeHtml(upper, "n1").scriptsWithoutNonce).toBe(1);
+    expect(analyzeHtml(upper.replace('nonce="x"', ""), "n1").scriptsWithoutNonce).toBe(1);
+  });
 });
 
 describe("behavior helpers", () => {
