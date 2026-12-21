@@ -158,6 +158,11 @@ const es: Dictionary = {
           body: "Dolor del nervio ciático y radiculopatía.",
         },
         {
+          icon: "orthopedic",
+          title: "Lesiones ortopédicas",
+          body: "Lesiones de rodilla, hombro, brazo, mano y pie.",
+        },
+        {
           icon: "shockwave",
           title: "Terapia de ondas de choque",
           body: "Terapia por ondas de presión acústica para tejidos blandos lesionados, cuando esté clínicamente indicada.",
@@ -436,10 +441,9 @@ const es: Dictionary = {
           },
           {
             icon: "concussion",
-            title: "Concusión (TBI leve)",
-            body: "Evaluación de lesiones de cabeza y cuello tras una caída o colisión, con referencia rápida para estudios de imagen o a un especialista cuando los síntomas lo requieran.",
+            title: "Concusión",
+            body: "Una concusión puede ser una lesión cerebral traumática (TBI) o una lesión cerebral traumática leve (mTBI). Evaluamos las lesiones de cabeza y cuello tras una caída o colisión y lo referimos al especialista adecuado cuando sea necesario.",
             conditions: [
-              "Lesión cerebral traumática leve (mTBI)",
               "Dolores post-concusión",
               "Lesiones de cuello con trauma craneal",
             ],
@@ -609,8 +613,8 @@ const es: Dictionary = {
         },
         {
           icon: "concussion",
-          title: "Concusión (TBI leve)",
-          body: "La concusión es una lesión cerebral traumática leve (mTBI) causada por un golpe en la cabeza o una sacudida brusca. Evaluamos las lesiones de cabeza y cuello y lo referimos rápidamente para estudios de imagen o a un especialista cuando sus síntomas lo requieran.",
+          title: "Concusión",
+          body: "Una concusión causada por un golpe en la cabeza o una sacudida brusca puede ser una lesión cerebral traumática (TBI) o una lesión cerebral traumática leve (mTBI). Evaluamos las lesiones de cabeza y cuello y lo referimos al especialista adecuado cuando sea necesario.",
         },
         {
           icon: "anxiety",
@@ -1029,7 +1033,7 @@ const es: Dictionary = {
       {
         heading: "Contacto",
         body: [
-          "Para preguntas sobre esta política o sobre la información que proporcionó a través de este sitio web, comuníquese con la oficina por teléfono.",
+          "Para preguntas sobre esta política o sobre la información que proporcionó a través de este sitio web, llame a la oficina al (908) 497-9440 o escriba a office@clarkspine.com.",
         ],
       },
     ],

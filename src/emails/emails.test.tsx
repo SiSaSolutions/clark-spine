@@ -140,6 +140,7 @@ describe("email footer", () => {
     expect(html).toContain("118 Westfield Avenue, Suites 3 &amp; 4");
     expect(html).toContain('href="tel:+19084979440"');
     expect(html).toContain("Fax (908) 497-9442");
+    expect(html).toContain('href="mailto:office@clarkspine.com"');
     expect(html).toContain("Cómo llegar");
     expect(html).toContain("/es/schedule");
   });

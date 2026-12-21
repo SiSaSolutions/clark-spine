@@ -127,6 +127,10 @@ export function EmailLayout({
                   <span style={noWrap}>
                     {dict.common.fax} {practice.fax.display}
                   </span>
+                  <br />
+                  <Link href={`mailto:${practice.email}`} style={phoneLink}>
+                    {practice.email}
+                  </Link>
                 </Text>
               </Column>
               <Column style={footerColRight} className="em-col" valign="top">

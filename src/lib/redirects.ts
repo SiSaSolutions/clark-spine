@@ -9,6 +9,11 @@
  *
  * Locale-less `/inquiry` is first prefixed by middleware, then matched here.
  * Relative import (no `@/` alias) because `next.config.ts` loads this file.
+ *
+ * The old Wix site (English only) published the pages in `wixPages`; search
+ * engines and bookmarks still hold them. Each maps to the page that replaced
+ * it. Locale-less paths go to English, the old site's only language; a path
+ * that middleware already prefixed keeps its locale.
  */
 export interface PermanentRedirect {
   source: string;
@@ -16,7 +21,28 @@ export interface PermanentRedirect {
   permanent: true;
 }
 
+/** Old Wix page slug → replacement route (without locale). */
+const wixPages: Record<string, string> = {
+  home: "",
+  "contact-us": "/contact",
+  "about-our-practice": "/about",
+  jamesgarabochiropractor: "/about",
+  "to-the-patients-of-dr-edward-lubrano": "/about",
+};
+
+const wixRedirects: PermanentRedirect[] = Object.entries(wixPages).flatMap(
+  ([slug, route]) => [
+    { source: `/${slug}`, destination: `/en${route}`, permanent: true },
+    {
+      source: `/:locale(en|es)/${slug}`,
+      destination: `/:locale${route}`,
+      permanent: true,
+    },
+  ],
+);
+
 export const legacyRedirects: PermanentRedirect[] = [
+  ...wixRedirects,
   {
     source: "/:locale(en|es)/inquiry/thank-you",
     destination: "/:locale/schedule",
