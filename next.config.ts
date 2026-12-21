@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
   ...(distDir ? { distDir } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
+  // AGENTS.md is maintained by hand. Stop `next dev` from writing its own
+  // managed sections (agent rules, upgrade reminders) into it.
+  agentRules: false,
   // Render <title>, description, canonical, hreflang, and robots metadata in
   // the initial <head> for every user agent. Next.js otherwise streams it into
   // <body> for agents outside its "HTML-limited bots" list — including
@@ -43,6 +46,9 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: false },
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    agentUpgrade: false,
   },
   async redirects() {
     return legacyRedirects;
