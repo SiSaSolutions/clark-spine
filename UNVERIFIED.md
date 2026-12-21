@@ -181,7 +181,8 @@ Content intentionally **removed** from the public page in this redesign:
 - The **long postgraduate course list** from the legacy
   `clarkspine.com/jamesgarabochiropractor` page was deliberately **not**
   reproduced. It is condensed into six patient-facing "areas of advanced study"
-  topics. No individual seminar names, dates, or providers are published.
+  topics and two summary training entries (see item 9). No individual seminar
+  names, dates, or providers are published.
 
 No board certification, specialty certification, or treatment-outcome guarantee
 is asserted anywhere on the page or in its structured data.
@@ -220,6 +221,26 @@ Added from Dr. Garabo's "Website Issues" feedback; confirm wording before launch
   sub-label, since its scope was not described), and the Services credentials
   note. Spanish renders it as "calificación hospitalaria (Hospital
   Qualified)". Not added to the Person structured data.
+- **CV-sourced training entries and study descriptions (Dec 2026).** Two
+  entries added to the About "Advanced clinical training" row, both taken from
+  the "SELECTED POST GRADUATE EDUCATION" list on the legacy
+  `clarkspine.com/jamesgarabochiropractor` page:
+  - "Training in accident reconstruction" — the four "Accident
+    Reconstruction: …" courses (2018) and "Crash Dynamics and Its
+    Relationship to Causality" (2016), Academy of Chiropractic Post-Doctoral
+    Division.
+  - "Training in impairment evaluation" — "Impairment Rating" (2018), which
+    covers the AMA Guides to the Evaluation of Permanent Impairment, 6th ed.
+
+  Both are worded as postgraduate coursework: not a certification (the CV uses
+  no certification wording), not a specialty, and not an offered service — the
+  site does not advertise impairment ratings or accident reconstruction. Not
+  added to the Person structured data. The "Spine imaging and MRI", "Spinal
+  biomechanics", and "Trauma and collision injuries" study descriptions were
+  also expanded from the same list (MRI of degenerative disease with
+  overlapping trauma; ligament/disc injury and segmental instability; crash
+  dynamics). They make no claim about establishing injury causation or timing.
+  Pending Dr. Garabo's confirmation of the wording.
 - **New conditions** (Services and Auto Accident Care): orthopedic injuries
   (knees, shoulders, arms, hands, feet), concussion (mTBI/TBI), and anxiety.
   Anxiety is deliberately worded as a symptom taken into account with referral

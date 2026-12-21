@@ -15,6 +15,7 @@ export function SectionHeading({
   align = "start",
   className,
   titleClassName,
+  wide = false,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -24,10 +25,16 @@ export function SectionHeading({
   align?: "start" | "center";
   className?: string;
   titleClassName?: string;
+  /** Widen the text measure so a long heading can stay on one line on desktop. */
+  wide?: boolean;
 }) {
   return (
     <div
-      className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}
+      className={cn(
+        wide ? "max-w-5xl" : "max-w-2xl",
+        align === "center" && "mx-auto text-center",
+        className,
+      )}
     >
       {eyebrow ? (
         <p className="text-brand-600 mb-2 text-sm font-semibold tracking-wide uppercase">

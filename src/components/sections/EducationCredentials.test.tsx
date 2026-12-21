@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EducationCredentials } from "./EducationCredentials";
+import en from "@/i18n/en";
+import es from "@/i18n/es";
 
 const props = {
   eyebrow: "Credentials & training",
@@ -19,7 +21,10 @@ const props = {
     },
     {
       title: "Licensure",
-      items: [{ main: "New Jersey License #MCO-3710", sub: "Active" }],
+      items: [
+        { main: "New Jersey License #MCO-3710", sub: "Active" },
+        { main: "Licensed and practicing since 1989", sub: "" },
+      ],
     },
     {
       title: "Practice leadership",
@@ -37,6 +42,13 @@ const props = {
   ],
 };
 
+function groupRows() {
+  const groupList = screen.getByRole("list", { name: props.heading });
+  return within(groupList)
+    .getAllByRole("listitem")
+    .filter((item) => item.parentElement === groupList);
+}
+
 describe("EducationCredentials", () => {
   it("renders the eyebrow, heading, and intro", () => {
     render(<EducationCredentials {...props} />);
@@ -47,57 +59,104 @@ describe("EducationCredentials", () => {
     expect(screen.getByText(props.intro)).toBeInTheDocument();
   });
 
-  it("labels the section with the heading", () => {
+  it("labels the section with the heading and keeps the deep-link anchor", () => {
     render(<EducationCredentials {...props} />);
     expect(screen.getByRole("region", { name: props.heading })).toBeInTheDocument();
-  });
-
-  it("renders all four credential groups as level-3 headings", () => {
-    render(<EducationCredentials {...props} />);
-    for (const group of props.groups) {
-      expect(
-        screen.getByRole("heading", { level: 3, name: group.title }),
-      ).toBeInTheDocument();
-    }
-  });
-
-  it("renders the four groups as cards in a single list labelled by the heading", () => {
-    render(<EducationCredentials {...props} />);
-    const cardList = screen.getByRole("list", { name: props.heading });
-    const { getAllByRole } = within(cardList);
-    // Direct children of the card list: one list item per credential group.
-    const cards = getAllByRole("listitem").filter(
-      (item) => item.parentElement === cardList,
+    // Services and Auto Accident Care link to #credentials-heading.
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "credentials-heading",
     );
-    expect(cards).toHaveLength(props.groups.length);
   });
 
-  it("renders entries with their supporting detail inside lists", () => {
+  it("renders one row per group, in order, each with a level-3 heading", () => {
     render(<EducationCredentials {...props} />);
-    // The card row itself plus one credential list per group.
-    expect(screen.getAllByRole("list")).toHaveLength(props.groups.length + 1);
-    expect(screen.getByText("Doctor of Chiropractic")).toBeInTheDocument();
-    expect(
-      screen.getByText("Palmer College of Chiropractic · Davenport, IA · 1988"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("New Jersey License #MCO-3710")).toBeInTheDocument();
-    expect(screen.getByText("Trauma qualified")).toBeInTheDocument();
+    const rows = groupRows();
+    expect(rows).toHaveLength(props.groups.length);
+    rows.forEach((row, index) => {
+      expect(
+        within(row).getByRole("heading", { level: 3, name: props.groups[index]!.title }),
+      ).toBeInTheDocument();
+    });
   });
 
-  it("renders the credential cards as a plain responsive grid, not a scroll strip", () => {
+  it("lists every entry of a group in its own nested list, omitting empty details", () => {
     render(<EducationCredentials {...props} />);
-    const cardList = screen.getByRole("list", { name: props.heading });
-    // This section used to be a horizontal snap-scroll strip below lg, which
-    // forced mobile users to swipe sideways to read the credentials. jsdom
-    // computes no layout, so class strings are the only thing a unit test can
-    // hold here; the real guard is the visual-QA scrollWidth <= innerWidth
-    // assertion at 320px.
-    expect(cardList).not.toHaveAttribute("tabindex");
-    expect(cardList.className).not.toMatch(/overflow-x|snap-|scroll-p|-mx-/);
-    for (const card of within(cardList).getAllByRole("listitem")) {
-      // `min-w-0` is required on grid children; a non-zero min-width is what
-      // used to force each card wider than a narrow viewport.
-      expect(card.className).not.toMatch(/basis-\[|min-w-[1-9]|shrink-0/);
+    const rows = groupRows();
+    rows.forEach((row, index) => {
+      const group = props.groups[index]!;
+      const entries = within(row).getAllByRole("listitem");
+      expect(entries).toHaveLength(group.items.length);
+      group.items.forEach((item, itemIndex) => {
+        const entry = entries[itemIndex]!;
+        expect(within(entry).getByText(item.main)).toBeInTheDocument();
+        // Main line plus a detail line only when there is a detail.
+        expect(entry.querySelectorAll("p")).toHaveLength(item.sub ? 2 : 1);
+        if (item.sub) expect(within(entry).getByText(item.sub)).toBeInTheDocument();
+      });
+    });
+  });
+
+  it("wraps detail lines only between long parts, never before a separator", () => {
+    render(<EducationCredentials {...props} />);
+    const detail = screen.getByText(/^Clark Spine and Pain Relief/);
+    // Separator sticks to the part before it; the short place and the date
+    // range that ends the line stay together, so "– Present" cannot orphan.
+    expect(detail.textContent).toBe(
+      "Clark Spine and Pain Relief\u00a0· Clark,\u00a0NJ\u00a0·\u00a01991\u00a0–\u00a0Present",
+    );
+  });
+
+  it("hides the decorative icon rail from assistive technology", () => {
+    render(<EducationCredentials {...props} />);
+    for (const row of groupRows()) {
+      const rail = row.firstElementChild;
+      expect(rail).toHaveAttribute("aria-hidden", "true");
+      expect(rail?.textContent).toBe("");
     }
   });
+
+  it("keeps every entry in normal page flow, not a scroll strip", () => {
+    render(<EducationCredentials {...props} />);
+    const groupList = screen.getByRole("list", { name: props.heading });
+    // jsdom computes no layout, so class strings are the only thing a unit
+    // test can hold here; the real guard is the visual-QA
+    // scrollWidth <= innerWidth assertion at 320px.
+    for (const list of [groupList, ...within(groupList).getAllByRole("list")]) {
+      expect(list).not.toHaveAttribute("tabindex");
+      expect(list.className).not.toMatch(
+        /overflow-x|snap-|scroll-p|-mx-|line-clamp|truncate/,
+      );
+    }
+  });
+});
+
+describe("About credentials dictionary content", () => {
+  for (const [locale, dict] of [
+    ["en", en],
+    ["es", es],
+  ] as const) {
+    const { credentials, focus } = dict.about;
+    const groups = [
+      credentials.education,
+      credentials.licensure,
+      credentials.leadership,
+      credentials.training,
+    ];
+
+    it(`${locale}: has 14 entries split 2 / 2 / 3 / 7 across four groups`, () => {
+      expect(groups.map((group) => group.items.length)).toEqual([2, 2, 3, 7]);
+    });
+
+    it(`${locale}: presents the CV additions as coursework, not certification`, () => {
+      const training = JSON.stringify(credentials.training.items);
+      expect(training).toMatch(/reconstru/i);
+      expect(training).toContain("AMA Guides to the Evaluation of Permanent Impairment");
+      expect(training).not.toMatch(/certif/i);
+    });
+
+    it(`${locale}: keeps six areas of advanced study`, () => {
+      expect(focus.items).toHaveLength(6);
+    });
+  }
 });
