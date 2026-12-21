@@ -273,6 +273,15 @@ async function flows(browser, baseUrl, snap) {
         await page.goto(`${baseUrl}/${locale}/contact`, { waitUntil: "networkidle" });
         await page.locator("main form button[type='submit']").click();
         await page.locator("main form [aria-invalid='true']").first().waitFor();
+        // Focus moves to the first invalid field a frame or two later; let it
+        // settle (a wrong or missing move still shows after the wait).
+        await page
+          .waitForFunction(
+            () => document.activeElement?.matches("[aria-invalid='true']"),
+            null,
+            { timeout: 2000 },
+          )
+          .catch(() => {});
         return {
           invalid: await page
             .locator("main form [aria-invalid='true']")
