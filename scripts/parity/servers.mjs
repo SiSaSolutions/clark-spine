@@ -20,7 +20,10 @@ function run(cmd, args, { cwd, env, logFile }) {
     child.stderr.on("data", (d) => chunks.push(d));
     child.on("close", (code) => {
       const output = Buffer.concat(chunks).toString();
-      if (logFile) writeFileSync(logFile, output);
+      if (logFile) {
+        mkdirSync(path.dirname(logFile), { recursive: true });
+        writeFileSync(logFile, output);
+      }
       if (code === 0) resolve(output);
       else
         reject(
