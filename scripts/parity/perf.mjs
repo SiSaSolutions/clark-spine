@@ -172,6 +172,8 @@ export function stats(values) {
 }
 
 export async function run({
+  routes: routeFilter,
+  profiles: profileFilter,
   "baseline-url": baselineUrl,
   "candidate-url": candidateUrl,
   outDir,
@@ -180,16 +182,24 @@ export async function run({
   noise,
 }) {
   const n = Number(runs);
+  // Optional narrowing (e.g. to settle one flagged cell with more runs).
+  const ROUTES_RUN = routeFilter ? routeFilter.split(",") : ROUTES;
+  const PROFILES_RUN = Object.fromEntries(
+    Object.entries(PROFILES).filter(
+      ([name]) => !profileFilter || profileFilter.split(",").includes(name),
+    ),
+  );
   const sides = { baseline: baselineUrl, candidate: candidateUrl };
   const raw = { baseline: {}, candidate: {} };
   const server = { baseline: {}, candidate: {} };
 
   // Warm both servers.
   for (const url of Object.values(sides))
-    for (const route of ROUTES) for (let i = 0; i < 3; i++) await ttfbOnce(url, route);
+    for (const route of ROUTES_RUN)
+      for (let i = 0; i < 3; i++) await ttfbOnce(url, route);
 
   // Server-only TTFB, alternating.
-  for (const route of ROUTES) {
+  for (const route of ROUTES_RUN) {
     for (const side of Object.keys(sides)) server[side][route] = [];
     for (let i = 0; i < 30; i++) {
       const order = i % 2 ? ["candidate", "baseline"] : ["baseline", "candidate"];
@@ -203,10 +213,10 @@ export async function run({
   let completed = 0;
   try {
     for (let i = 0; i < n; i++) {
-      for (const [profileName, profile] of Object.entries(PROFILES)) {
-        for (const route of ROUTES) {
+      for (const [profileName, profile] of Object.entries(PROFILES_RUN)) {
+        for (const route of ROUTES_RUN) {
           const order =
-            (i + ROUTES.indexOf(route)) % 2
+            (i + ROUTES_RUN.indexOf(route)) % 2
               ? ["candidate", "baseline"]
               : ["baseline", "candidate"];
           for (const side of order) {
@@ -242,7 +252,7 @@ export async function run({
     }
   }
   const serverSummary = {};
-  for (const route of ROUTES) {
+  for (const route of ROUTES_RUN) {
     const a = stats(server.baseline[route]);
     const b = stats(server.candidate[route]);
     serverSummary[route] = {
@@ -283,7 +293,7 @@ export async function run({
   const result = {
     probe: "perf",
     runsPerCell: n,
-    expected: n * ROUTES.length * 2 * 2,
+    expected: n * ROUTES_RUN.length * Object.keys(PROFILES_RUN).length * 2,
     completed,
     errors,
     flags,
