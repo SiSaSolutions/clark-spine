@@ -67,7 +67,9 @@ export default async function LocaleLayout({
         {/* Without JavaScript, AnimateIn's server-rendered opacity:0 would
             never be lifted; show reveal-on-scroll content statically. */}
         <noscript>
-          <style>{"[data-animate-in]{opacity:1!important;transform:none!important}"}</style>
+          <style>
+            {"[data-animate-in]{opacity:1!important;transform:none!important}"}
+          </style>
         </noscript>
         <JsonLd data={localBusinessJsonLd(locale)} />
         <a
